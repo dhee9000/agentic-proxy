@@ -1,0 +1,9 @@
+model_provider = "agentic-proxy"
+
+[model_providers.agentic-proxy]
+name = "agentic-proxy"
+base_url = "https://HUB.TAILNET.ts.net:8317/v1"
+wire_api = "responses"
+requires_openai_auth = false
+supports_websockets = true
+experimental_bearer_token = "CHANGE-ME-access-key"

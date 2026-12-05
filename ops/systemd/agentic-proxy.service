@@ -1,0 +1,17 @@
+[Unit]
+Description=agentic-proxy (CLIProxyAPI fork) hub
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/agentic-proxy
+ExecStart=%h/agentic-proxy/cli-proxy-api --config %h/agentic-proxy/config.yaml
+Restart=always
+RestartSec=3
+Environment=MANAGEMENT_STATIC_PATH=%h/agentic-proxy/static
+# Uncomment to keep the hub alive through transient DNS blips at boot.
+# ExecStartPre=/bin/sh -c 'until getent hosts api.anthropic.com; do sleep 2; done'
+
+[Install]
+WantedBy=default.target

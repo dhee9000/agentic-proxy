@@ -1,0 +1,7 @@
+{
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://HUB.TAILNET.ts.net:8317",
+    "ANTHROPIC_AUTH_TOKEN": "CHANGE-ME-access-key"
+  },
+  "promptCacheTtl": "1h"
+}

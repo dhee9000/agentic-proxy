@@ -1,0 +1,61 @@
+# agentic-proxy hub config (CLIProxyAPI v8 layout).
+# Copy to ~/agentic-proxy/config.yaml and fill in the two secrets.
+config-version: 8
+
+server:
+  # Bind to loopback only; Tailscale serve is the front door.
+  host: "127.0.0.1"
+  port: 8317
+  trusted-proxies: ["127.0.0.1", "::1"]
+
+management:
+  # Needed so the panel and T3 Code can reach the hub over the tailnet.
+  allow-remote: true
+  # Shared with T3 Code "Add hub". Hashed on first start.
+  secret-key: "CHANGE-ME-management-secret"
+  # agentic-proxy ships its own panel; do not pull the upstream one.
+  embedded-panel: true
+  disable-auto-update-panel: true
+
+access:
+  # What Claude Code and Codex send as their bearer token.
+  api-keys:
+    - "CHANGE-ME-access-key"
+
+routing:
+  # agentic-proxy addition. Falls back to round-robin on a stock build.
+  strategy: "soonest-reset-first"
+  # Keep every thread on one account so prompt caches survive.
+  session-affinity: true
+  session-affinity-ttl: "1h"
+  session-affinity-subagents: true
+  session-affinity-rebind-on: "quota"
+  retry:
+    request-retry: 3
+    max-retry-interval: 30
+  cooldown:
+    save-cooldown-status: true
+  # agentic-proxy addition: quota store and poller (see docs/agentic-proxy/PLAN.md E2).
+  quota:
+    enabled: true
+    poll-interval: "3m"
+    retention-days: 90
+
+observability:
+  logs:
+    debug: false
+    logging-to-file: true
+    logs-max-total-size-mb: 512
+    request-log: false
+  usage:
+    usage-statistics-enabled: true
+  # agentic-proxy addition: ClickHouse sink (see PLAN.md E5). Disabled until the host is up.
+  clickhouse:
+    enabled: false
+    url: "http://clickhouse.lan:8123"
+    database: "agentic_proxy"
+    bodies: true
+    batch-size: 500
+    flush-interval: "5s"
+    spool-dir: "~/.cli-proxy-api/clickhouse-spool"
+    spool-max-mb: 512
