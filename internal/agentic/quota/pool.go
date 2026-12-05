@@ -179,11 +179,13 @@ func BuildPool(snaps []AccountSnapshot, samples SampleSource, opts PoolOptions) 
 	if len(result.Projected) == 0 || !result.Projected[0].At.Equal(opts.Now) {
 		result.Projected = append([]Point{{At: opts.Now, Remaining: round2(result.Remaining)}}, result.Projected...)
 	}
-	for _, p := range result.Projected {
-		if p.Remaining <= 0.5 {
-			t := p.At
-			result.KPIs.PoolEmptyAt = &t
-			break
+	if result.Capacity > 0 {
+		for _, p := range result.Projected {
+			if p.Remaining <= 0.5 {
+				t := p.At
+				result.KPIs.PoolEmptyAt = &t
+				break
+			}
 		}
 	}
 	for _, acct := range accounts {

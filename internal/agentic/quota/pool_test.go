@@ -125,6 +125,13 @@ func TestBuildPoolSessionKindAndNoSamples(t *testing.T) {
 	}
 }
 
+func TestBuildPoolEmptyProviderHasNoKPIs(t *testing.T) {
+	result, errPool := BuildPool(nil, nil, PoolOptions{Provider: "claude"})
+	if errPool != nil || result.Capacity != 0 || result.KPIs.PoolEmptyAt != nil || len(result.Projected) != 1 {
+		t.Fatalf("result = %#v err=%v", result, errPool)
+	}
+}
+
 func TestGoverningWindowFallsBackToKind(t *testing.T) {
 	snap := AccountSnapshot{Windows: []Window{{ID: "custom", Kind: KindWeekly}, {ID: "seven_day_opus", Kind: KindWeekly, Model: "opus"}}}
 	w, ok := GoverningWindow(snap, KindWeekly)
