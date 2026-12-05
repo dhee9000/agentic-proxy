@@ -93,6 +93,8 @@ type Server struct {
 	mgmtV8 *managementv8.Handler
 	// managementV8Routes registers fork-provided routes under /v8/management.
 	managementV8Routes func(*gin.RouterGroup)
+	// embeddedPanel, when set, is served at /management.html in place of the downloaded asset.
+	embeddedPanel []byte
 
 	// pluginHost owns dynamic plugin Management API route dispatch.
 	pluginHost *pluginhost.Host
@@ -256,6 +258,7 @@ func NewServer(cfg *config.Config, authManager *auth.Manager, accessManager *sdk
 	s.mgmt = managementHandlers.NewHandler(cfg, configFilePath, authManager)
 	s.mgmtV8 = managementv8.NewHandler(authManager)
 	s.managementV8Routes = optionState.managementV8Routes
+	s.embeddedPanel = optionState.embeddedPanel
 	s.mgmt.SetPluginHost(optionState.pluginHost)
 	s.mgmt.SetConfigReloadHook(optionState.configReloadHook)
 	if optionState.localPassword != "" {
