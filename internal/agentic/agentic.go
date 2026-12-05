@@ -11,6 +11,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/agentic/audit"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/agentic/clickhouse"
+	"github.com/router-for-me/CLIProxyAPI/v8/internal/agentic/panel"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/agentic/quota"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/api"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/config"
@@ -25,6 +26,8 @@ type Extensions struct {
 	Quota      *quota.Service
 	Sessions   *audit.SessionTracker
 	ClickHouse *clickhouse.Service
+	// Panel holds the embedded dashboard HTML when management.embedded-panel is on.
+	Panel []byte
 
 	mu      sync.RWMutex
 	manager *coreauth.Manager
@@ -34,6 +37,12 @@ type Extensions struct {
 // with a logged warning so the proxy still starts.
 func New(cfg *config.Config) *Extensions {
 	ext := &Extensions{Sessions: audit.NewSessionTracker(0)}
+	if panel.Enabled(cfg) {
+		ext.Panel = panel.Bytes()
+		// The embedded asset replaces the GitHub download, so never auto-update it.
+		cfg.RemoteManagement.DisableAutoUpdatePanel = true
+		log.Infof("agentic: serving embedded management panel (%d bytes)", len(ext.Panel))
+	}
 	if quota.Enabled(cfg) {
 		svc, errQuota := quota.New(cfg)
 		if errQuota != nil {
@@ -99,6 +108,9 @@ func (e *Extensions) ServerOptions() []api.ServerOption {
 		options = append(options, api.WithRequestLoggerFactory(func(cfg *config.Config, configPath string) logging.RequestLogger {
 			return e.ClickHouse.WrapLogger(api.DefaultRequestLoggerFactory(cfg, configPath))
 		}))
+	}
+	if len(e.Panel) > 0 {
+		options = append(options, api.WithEmbeddedManagementPanel(e.Panel))
 	}
 	return options
 }

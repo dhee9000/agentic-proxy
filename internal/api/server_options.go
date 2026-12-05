@@ -29,10 +29,19 @@ type serverOptionConfig struct {
 	configReloadHook      func(context.Context, *config.Config)
 	exampleAPIKeySafeMode bool
 	managementV8Routes    func(*gin.RouterGroup)
+	embeddedPanel         []byte
 }
 
 // ServerOption customises HTTP server construction.
 type ServerOption func(*serverOptionConfig)
+
+// WithEmbeddedManagementPanel serves the given HTML at /management.html instead
+// of the downloaded upstream panel. Used by agentic-proxy's embedded dashboard.
+func WithEmbeddedManagementPanel(data []byte) ServerOption {
+	return func(cfg *serverOptionConfig) {
+		cfg.embeddedPanel = data
+	}
+}
 
 func defaultRequestLoggerFactory(cfg *config.Config, configPath string) logging.RequestLogger {
 	configDir := filepath.Dir(configPath)

@@ -662,6 +662,9 @@ type RemoteManagement struct {
 	PanelGitHubRepository string `yaml:"panel-github-repository"`
 	// BaseURL specifies the base URL of the remote management API for TUI client mode (e.g. "https://proxy.example.com").
 	BaseURL string `yaml:"base-url,omitempty" json:"base-url,omitempty"`
+	// EmbeddedPanel serves the agentic-proxy panel compiled into the binary at /management.html
+	// instead of downloading the upstream panel from GitHub (fork addition).
+	EmbeddedPanel bool `yaml:"embedded-panel,omitempty" json:"embedded-panel,omitempty"`
 }
 
 // QuotaExceeded defines the behavior when API quota limits are exceeded.
