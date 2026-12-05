@@ -38,13 +38,20 @@ complete. Companion docs:
 - Follow AGENTS.md: moego json/ojson/base64/regexp only, no `log.Fatal`, no
   wall-clock sleeps in tests, `gofmt`, `go build ./cmd/server` after every
   change.
-- The dashboard is a fork of
-  [Cli-Proxy-API-Management-Center](https://github.com/router-for-me/Cli-Proxy-API-Management-Center)
-  (React + Vite + TS, zustand, react-router, i18next, no chart lib yet) built
-  to a single `management.html`. Proposed repo: `dhee9000/agentic-proxy-panel`.
-  The proxy already supports `management.panel-github-repository`, so the
-  backend needs no change to serve it. Alternative if we want one repo:
-  `go:embed` the built panel and add a `/management.html` override.
+- The dashboard lives **in this repo**. The upstream panel
+  ([Cli-Proxy-API-Management-Center](https://github.com/router-for-me/Cli-Proxy-API-Management-Center),
+  React + Vite + TS, zustand, react-router, i18next, no chart lib) is vendored
+  into `web/panel/` with `git subtree` so upstream panel fixes can still be
+  pulled (`git subtree pull --prefix web/panel <panel-remote> main --squash`).
+  The Vite build emits a single `management.html` into
+  `internal/agentic/panel/dist/`, which is `go:embed`ded and served at
+  `/management.html` when `management.embedded-panel: true` (fork default).
+  That flag also disables the GitHub auto-updater in
+  `internal/managementasset`. A separate panel repo can be split out later
+  if it ever becomes worth maintaining.
+- Dev loop before the hub exists: run the proxy on the Mac with
+  `CGO_ENABLED=0 go run ./cmd/server --config config.dev.yaml` and
+  `cd web/panel && bun run dev` with the Vite proxy pointed at `:8317`.
 
 ## Upstream facts that shape the design
 
@@ -170,12 +177,19 @@ Everything else needs reliable per-account window state with history.
   so affinity regressions are visible (Theo's audit).
 - Tests with a mock clock and synthetic window sets.
 
-### E4. Quota dashboard (TypeScript, separate panel repo)
+### E4. Quota dashboard (TypeScript, `web/panel/` in this repo)
 
-Fork the Management Center and rebuild `src/features/quota` to match the
-screenshot. Keep the rest of the panel as is so upstream panel merges stay
-cheap.
+Vendor the Management Center with `git subtree`, then rebuild
+`src/features/quota` to match the screenshot. Keep the rest of the panel as
+is so subtree pulls stay cheap.
 
+- Embedding (Go side, small): `internal/agentic/panel` with
+  `//go:embed dist/management.html`, a route override for
+  `/management.html`, and `management.embedded-panel` config flag that
+  short-circuits `managementasset` download and auto-update. A `make panel`
+  target (or `go generate`) runs the Vite build; CI builds the panel before
+  `go build` so the embedded file is never stale. Commit the built
+  `dist/management.html` so `go build` works without Node.
 - Data: switch the quota page from per-account `api-call` fan-out
   (`useQuotaBatchLoader.ts`) to `GET /v8/management/agentic/quota/accounts`
   and `.../pool`. Keep the old loader as a fallback when the agentic
@@ -189,14 +203,13 @@ cheap.
   solid line, projected dashed line, "Now" divider, refill annotations and
   tooltips; collapsible per-account cards below (nicknames, last polled,
   percent left, reset countdown); Codex table (plan badge, 7-day limit,
-  credits, resets with "Use reset"); xAI/Kimi/Meta on-demand cards.
+  credits, resets with "Use reset"). xAI/Kimi/Meta cards stay as upstream
+  ships them (low priority).
 - Chart library: the panel has none. Recommend uPlot (small, fast, canvas)
   or a hand-rolled SVG chart; avoid pulling in recharts for one view.
 - Dark theme matches the existing panel theme tokens; coral for Claude,
   blue for Codex.
-- Build and release: GitHub Action that builds `management.html` and
-  publishes a release so the proxy's auto-updater pulls it via
-  `management.panel-github-repository: dhee9000/agentic-proxy-panel`.
+- Branding: rename the wordmark to agentic-proxy; everything else stays.
 
 ### E5. ClickHouse request and response logging (Go)
 
@@ -222,6 +235,12 @@ cheap.
 - Config under `observability.clickhouse` (dsn, database, batch size, flush
   interval, bodies on/off, retention days). Schema bootstrap on start
   (`CREATE TABLE IF NOT EXISTS`), versioned migrations in `migrations/`.
+- ClickHouse runs on a separate LAN host (not live yet). Until then,
+  develop against `docker run clickhouse/clickhouse-server` locally; ship
+  `ops/clickhouse/docker-compose.yml` and `ops/clickhouse/config.d/` with
+  the recommended settings (ZSTD, TTL, listen on the LAN only) for that
+  host. The sink must tolerate the host being down: buffer to a bounded
+  on-disk spool (default 512 MB) and replay when it comes back.
 - `skills/cliproxy-data/`: a Claude Code and T3 Code skill with canned
   queries (tokens by category stacked bar, failure audit by tool call,
   cache hit ratio per session, cost-equivalent estimate) so the archive is
@@ -262,24 +281,32 @@ cheap.
 
 | Phase | Epics | Outcome |
 | --- | --- | --- |
-| 0 | E1, E7 | Hub running on the home box, clients wired, T3 Code sees pooled limits through the stock endpoints. Nothing forked yet needs to be in production. |
+| 0 | E7, E1 | Dev config on the Mac; T3 compat regression tests; ops scripts and hub config template ready for the lab box when it comes online. |
 | 1 | E2 | Quota store and poller live; `t3-source` endpoint; data accumulating for charts. |
-| 2 | E3, E6 | Soonest-reset-first in production with affinity audit endpoint. |
-| 3 | E4 | Panel fork released; dashboard matches screenshot. |
-| 4 | E5 | ClickHouse sink on the NAS; `cliproxy-data` skill. |
+| 2 | E3, E6 | Soonest-reset-first with affinity audit endpoint. |
+| 3 | E4 | Panel vendored and embedded; dashboard matches screenshot. |
+| 4 | E5 | ClickHouse sink with spool; `cliproxy-data` skill. Needs the ClickHouse host, but can be built against a local container. |
 
-Phase 0 can start today. Phases 1 and 2 are the core Go work. Phase 3 and 4
-are independent of each other and could run in parallel threads.
+Nothing above needs the hub machine to exist. All of it can be developed and
+tested on the Mac with one or two real accounts in a dev `auths/` dir, then
+moved to the Linux hub (systemd user unit, Tailscale serve) once the lab is
+online. E3, E4 and E5 are independent of each other and can run as parallel
+threads once E2 lands.
+
+## Decisions (2026-12-05)
+
+- ClickHouse: separate machine on the home LAN, not live yet. Sink must spool
+  while it is down.
+- Panel: embedded in this repo (`web/panel/` via git subtree, `go:embed`).
+  No separate repo for now.
+- Hub: a Linux box with systemd in the home lab, not online yet. Develop on
+  the Mac meanwhile.
+- Providers: Claude and Codex first. xAI, Kimi, Meta, Antigravity are
+  wanted eventually but not prioritized; keep the quota store
+  provider-agnostic so they slot in later.
 
 ## Open questions
 
-1. Where does ClickHouse run (NAS, the hub box itself, Docker)? Affects DSN
-   defaults and whether we ship a compose file.
-2. Panel as a second repo (`agentic-proxy-panel`) or embedded in this one?
-   Second repo is recommended above; it mirrors how upstream ships it.
-3. Which providers matter beyond Claude and Codex? Theo also pools xAI, Kimi
-   and Meta Muse. The quota store should be provider-agnostic but the poller
-   and dashboard will only be built for what you use.
-4. Which machine is the hub, and is it Linux? The ops scripts assume
-   systemd user units; macOS would use `brew services`.
-5. Chart library preference for the panel (uPlot vs hand-rolled SVG).
+1. Chart library for the panel (uPlot vs hand-rolled SVG). Default: uPlot.
+2. Whether to keep the `cli-proxy-api` binary name for installer
+   compatibility or rename to `agentic-proxy`. Default: keep.
