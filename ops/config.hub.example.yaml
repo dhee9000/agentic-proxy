@@ -40,6 +40,10 @@ routing:
     enabled: true
     poll-interval: "3m"
     retention-days: 90
+    # Remaining % below which soonest-reset-first moves a credential to the back of the line.
+    headroom-percent: 5
+    # Scale pooled capacity by plan (Theo shows "Pro Max = 2.5x"). Keys are lower-case plan types.
+    plan-weights: {}
 
 observability:
   logs:
@@ -54,6 +58,8 @@ observability:
     enabled: false
     url: "http://clickhouse.lan:8123"
     database: "agentic_proxy"
+    username: "agentic"
+    password: "CHANGE-ME-clickhouse"
     bodies: true
     batch-size: 500
     flush-interval: "5s"

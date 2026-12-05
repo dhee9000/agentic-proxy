@@ -5,12 +5,16 @@ package agentic
 
 import (
 	"context"
+	"strings"
+	"sync"
 
 	"github.com/gin-gonic/gin"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/agentic/audit"
+	"github.com/router-for-me/CLIProxyAPI/v8/internal/agentic/clickhouse"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/agentic/quota"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/api"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/config"
+	"github.com/router-for-me/CLIProxyAPI/v8/internal/logging"
 	coreauth "github.com/router-for-me/CLIProxyAPI/v8/sdk/cliproxy/auth"
 	"github.com/router-for-me/CLIProxyAPI/v8/sdk/cliproxy/usage"
 	log "github.com/sirupsen/logrus"
@@ -18,8 +22,12 @@ import (
 
 // Extensions holds every fork subsystem for one process.
 type Extensions struct {
-	Quota    *quota.Service
-	Sessions *audit.SessionTracker
+	Quota      *quota.Service
+	Sessions   *audit.SessionTracker
+	ClickHouse *clickhouse.Service
+
+	mu      sync.RWMutex
+	manager *coreauth.Manager
 }
 
 // New prepares the extensions for cfg. Failures degrade to a disabled subsystem
@@ -35,7 +43,37 @@ func New(cfg *config.Config) *Extensions {
 			log.Infof("agentic: quota store at %s", quota.DBPath(cfg))
 		}
 	}
+	ch, errCH := clickhouse.New(cfg, ext.resolveEmail)
+	if errCH != nil {
+		log.Warnf("agentic: clickhouse sink disabled: %v", errCH)
+	} else if ch != nil {
+		ext.ClickHouse = ch
+		log.Infof("agentic: clickhouse sink -> %s/%s", ch.Settings().URL, ch.Settings().Database)
+	}
 	return ext
+}
+
+// resolveEmail maps a credential ID to its email for archived rows.
+func (e *Extensions) resolveEmail(authID string) string {
+	e.mu.RLock()
+	manager := e.manager
+	e.mu.RUnlock()
+	if manager == nil {
+		return ""
+	}
+	auth, ok := manager.GetByID(authID)
+	if !ok || auth == nil {
+		return ""
+	}
+	if auth.Metadata != nil {
+		if v, ok := auth.Metadata["email"].(string); ok && strings.TrimSpace(v) != "" {
+			return strings.TrimSpace(v)
+		}
+	}
+	if auth.Attributes != nil {
+		return strings.TrimSpace(auth.Attributes["email"])
+	}
+	return ""
 }
 
 // ServerOptions returns the API server options that mount the fork routes.
@@ -43,7 +81,7 @@ func (e *Extensions) ServerOptions() []api.ServerOption {
 	if e == nil {
 		return nil
 	}
-	return []api.ServerOption{
+	options := []api.ServerOption{
 		api.WithManagementV8Routes(func(group *gin.RouterGroup) {
 			if e.Quota != nil {
 				e.Quota.RegisterRoutes(group)
@@ -52,8 +90,17 @@ func (e *Extensions) ServerOptions() []api.ServerOption {
 			if e.Sessions != nil {
 				e.Sessions.RegisterRoutes(group)
 			}
+			if e.ClickHouse != nil {
+				e.ClickHouse.RegisterRoutes(group)
+			}
 		}),
 	}
+	if e.ClickHouse != nil {
+		options = append(options, api.WithRequestLoggerFactory(func(cfg *config.Config, configPath string) logging.RequestLogger {
+			return e.ClickHouse.WrapLogger(api.DefaultRequestLoggerFactory(cfg, configPath))
+		}))
+	}
+	return options
 }
 
 // Bind attaches the extensions to the built auth manager.
@@ -61,6 +108,9 @@ func (e *Extensions) Bind(manager *coreauth.Manager) {
 	if e == nil {
 		return
 	}
+	e.mu.Lock()
+	e.manager = manager
+	e.mu.Unlock()
 	if e.Quota != nil {
 		e.Quota.Bind(manager)
 		// Lets the soonest-reset-first selector read window state regardless of
@@ -80,12 +130,19 @@ func (e *Extensions) Start(ctx context.Context) {
 	if e.Sessions != nil {
 		usage.RegisterNamedPlugin("agentic-sessions", e.Sessions)
 	}
+	if e.ClickHouse != nil {
+		e.ClickHouse.Start(ctx)
+		usage.RegisterNamedPlugin("agentic-clickhouse", e.ClickHouse.Joiner())
+	}
 }
 
 // Close releases resources.
 func (e *Extensions) Close() {
 	if e == nil {
 		return
+	}
+	if e.ClickHouse != nil {
+		e.ClickHouse.Close()
 	}
 	if e.Quota != nil {
 		coreauth.SetResetOracle(nil)

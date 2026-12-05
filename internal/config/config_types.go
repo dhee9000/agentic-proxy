@@ -1374,3 +1374,30 @@ func (m OpenAICompatibilityModel) GetIsCompat() bool               { return m.Is
 func (m OpenAICompatibilityModel) GetUseMaxCompletionTokens() bool { return m.UseMaxCompletionTokens }
 
 func (m OpenAICompatibilityModel) GetThinking() *registry.ThinkingSupport { return m.Thinking }
+
+// ClickHouseConfig controls the agentic-proxy ClickHouse request/response sink.
+type ClickHouseConfig struct {
+	// Enabled turns the sink on. Default: false.
+	Enabled bool `yaml:"enabled" json:"enabled"`
+	// URL is the ClickHouse HTTP interface, e.g. http://clickhouse.lan:8123.
+	URL string `yaml:"url,omitempty" json:"url,omitempty"`
+	// Database is created on start if missing. Default: agentic_proxy.
+	Database string `yaml:"database,omitempty" json:"database,omitempty"`
+	// Username and Password are sent as X-ClickHouse-User / X-ClickHouse-Key.
+	Username string `yaml:"username,omitempty" json:"username,omitempty"`
+	Password string `yaml:"password,omitempty" json:"password,omitempty"`
+	// Bodies captures full request/response payloads. Default: true.
+	Bodies *bool `yaml:"bodies,omitempty" json:"bodies,omitempty"`
+	// BatchSize is the number of rows per INSERT. Default: 500.
+	BatchSize int `yaml:"batch-size,omitempty" json:"batch-size,omitempty"`
+	// FlushInterval bounds how long rows wait before an INSERT. Default: 5s.
+	FlushInterval string `yaml:"flush-interval,omitempty" json:"flush-interval,omitempty"`
+	// SpoolDir holds batches while ClickHouse is unreachable. Default: <auth-dir>/clickhouse-spool.
+	SpoolDir string `yaml:"spool-dir,omitempty" json:"spool-dir,omitempty"`
+	// SpoolMaxMB caps the on-disk spool; oldest batches are dropped past it. Default: 512.
+	SpoolMaxMB int `yaml:"spool-max-mb,omitempty" json:"spool-max-mb,omitempty"`
+	// RetentionDays sets the table TTL. Default: 0 (keep forever).
+	RetentionDays int `yaml:"retention-days,omitempty" json:"retention-days,omitempty"`
+	// MaxBodyBytes truncates any single captured payload. Default: 4 MiB.
+	MaxBodyBytes int `yaml:"max-body-bytes,omitempty" json:"max-body-bytes,omitempty"`
+}

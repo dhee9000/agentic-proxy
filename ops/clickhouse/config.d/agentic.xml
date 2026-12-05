@@ -1,0 +1,9 @@
+<clickhouse>
+    <!-- Listen on all interfaces so the hub can reach it over the LAN/tailnet.
+         Keep the box firewalled to the tailnet; the sink authenticates with user/password. -->
+    <listen_host>0.0.0.0</listen_host>
+    <!-- Compressed bodies dominate disk; keep merges from thrashing on a NAS. -->
+    <background_pool_size>4</background_pool_size>
+    <max_server_memory_usage_to_ram_ratio>0.6</max_server_memory_usage_to_ram_ratio>
+    <logger><level>warning</level></logger>
+</clickhouse>

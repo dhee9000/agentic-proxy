@@ -1,3 +1,31 @@
+# agentic-proxy
+
+A fork of [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI) that
+replicates Theo Browne's private "Prox" hub: one residential box pooling
+several Claude and Codex subscriptions for every machine on your tailnet.
+
+What the fork adds on top of upstream:
+
+- **Quota store and poller** (`routing.quota`): every credential's 5-hour,
+  7-day, and model-scoped windows, with history, pooled capacity,
+  burn rate, and projections. `GET /v8/management/agentic/quota/{accounts,pool}`.
+- **`soonest-reset-first` routing**: drains the credential whose weekly window
+  resets soonest; session affinity keeps threads pinned.
+  `GET /v8/management/agentic/routing/plan` explains the order.
+- **Session audit**: `GET /v8/management/agentic/sessions` shows account hops
+  and prompt-cache read/write per thread.
+- **ClickHouse archive** (`observability.clickhouse`): every request and
+  response, joined with token usage, batched and spooled. Query it with the
+  `cliproxy-data` skill in `skills/`.
+- **Embedded dashboard** (`management.embedded-panel`): the Management Center
+  panel vendored under `web/panel/` with a rebuilt Quota Management page.
+- **T3 Code hub compatibility** pinned by tests.
+
+Start here: [docs/agentic-proxy/PLAN.md](docs/agentic-proxy/PLAN.md),
+[ops/README.md](ops/README.md). Build with `CGO_ENABLED=0 go build ./cmd/server`.
+
+---
+
 # CLI Proxy API
 
 English | [中文](README_CN.md) | [日本語](README_JA.md)

@@ -1,0 +1,19 @@
+# ClickHouse for agentic-proxy request logging. Run on the LAN analytics box.
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8
+    container_name: agentic-clickhouse
+    restart: unless-stopped
+    ports:
+      - "8123:8123"   # HTTP (used by the proxy sink and the cliproxy-data skill)
+      - "9000:9000"   # native (clickhouse-client)
+    environment:
+      CLICKHOUSE_DB: agentic_proxy
+      CLICKHOUSE_USER: agentic
+      CLICKHOUSE_PASSWORD: change-me
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    volumes:
+      - ./data:/var/lib/clickhouse
+      - ./config.d:/etc/clickhouse-server/config.d:ro
+    ulimits:
+      nofile: { soft: 262144, hard: 262144 }

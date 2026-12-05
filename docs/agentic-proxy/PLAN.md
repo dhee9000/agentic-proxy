@@ -8,6 +8,23 @@ complete. Companion docs:
 - [t3code-hub-contract.md](t3code-hub-contract.md): endpoints T3 Code needs.
 - `assets/theo-prox-quota-2026-10.png`: the dashboard we are rebuilding.
 
+## Status (2026-12-05)
+
+| Epic | State |
+| --- | --- |
+| E7 T3 compat tests | done (`t3code_compat_test.go`) |
+| E1 ops templates | done (`ops/`) |
+| E2 quota store + poller | done (`internal/agentic/quota`) |
+| E3 soonest-reset-first | done (`sdk/cliproxy/auth/selector_soonest_reset.go`, oracle in quota) |
+| E6 affinity audit | done (`internal/agentic/audit`, routing plan endpoint, pinned-thread test) |
+| E5 ClickHouse sink | done (`internal/agentic/clickhouse`, `ops/clickhouse`, `skills/cliproxy-data`); needs a live ClickHouse to validate end to end |
+| E4 dashboard | in progress (`web/panel`, `internal/agentic/panel`) |
+| E8 branding/docs | README banner and AGENTS.md notes done |
+
+Not yet exercised against real accounts: the poller against live Claude/Codex
+usage endpoints and the header observer on real traffic. First run on the Mac
+with one credential and watch `GET /v8/management/agentic/quota/accounts`.
+
 ## Goals
 
 1. One always-on residential hub pooling several Claude and Codex

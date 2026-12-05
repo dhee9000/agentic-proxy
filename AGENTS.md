@@ -62,3 +62,11 @@ go build -o test-output ./cmd/server && rm test-output # Verify compile (REQUIRE
 - Avoid wall-clock `time.Sleep` in TTL, expiration, ordering, or cache-eviction unit tests due to platform timer granularity (e.g. Windows default timer resolution of ~15.6ms) and CI jitter under load; prefer controllable clocks (`nowFunc` / mock clock), explicit timestamp manipulation, or deterministic synchronization primitives.
 - Note: if modifying features that involve CLIProxyAPIHome, check if corresponding updates are needed in the CLIProxyAPIHome repository.
 - Endpoints under the `/v0/management` base URL are deprecated and no longer maintained. For any feature changes, do not modify endpoints under `/v0/management` unless necessary to fix compilation errors.
+
+## agentic-proxy fork notes
+
+- Fork-only Go code lives under `internal/agentic/` (`quota`, `audit`, `clickhouse`, `panel`) and is wired from `internal/agentic/agentic.go` via `internal/cmd/run.go`. Keep upstream edits to the minimum hook points already in place: `api.WithManagementV8Routes`, `api.WithRequestLoggerFactory`, `api.DefaultRequestLoggerFactory`, `Service.AuthManager`, `coreauth.SetResetOracle`, and the `soonest-reset-first` strategy cases.
+- New management endpoints go under `/v8/management/agentic/...`. Do not remove or change `/v0/management/{auth-files,auth-files/models,api-call,reset-quota}`: T3 Code depends on them (`internal/api/handlers/management/t3code_compat_test.go`).
+- Build and test with `CGO_ENABLED=0` (no cgo dependencies are allowed in the fork).
+- The dashboard source is vendored in `web/panel/` (git subtree of Cli-Proxy-API-Management-Center); the built `management.html` is committed under `internal/agentic/panel/dist/` and embedded. Run `make panel` after UI changes.
+- Plan and research: `docs/agentic-proxy/`. Ops templates: `ops/`.

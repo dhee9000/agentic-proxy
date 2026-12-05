@@ -155,3 +155,9 @@ func WithManagementV8Routes(fn func(*gin.RouterGroup)) ServerOption {
 		cfg.managementV8Routes = fn
 	}
 }
+
+// DefaultRequestLoggerFactory exposes the stock file-based request logger so
+// fork extensions can wrap it (agentic-proxy ClickHouse sink).
+func DefaultRequestLoggerFactory(cfg *config.Config, configPath string) logging.RequestLogger {
+	return defaultRequestLoggerFactory(cfg, configPath)
+}
