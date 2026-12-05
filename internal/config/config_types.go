@@ -682,7 +682,9 @@ type QuotaExceeded struct {
 // RoutingConfig configures how credentials are selected for requests.
 type RoutingConfig struct {
 	// Strategy selects the credential selection strategy.
-	// Supported values: "round-robin" (default), "weighted-round-robin", "fill-first".
+	// Supported values: "round-robin" (default), "weighted-round-robin", "fill-first",
+	// and the agentic-proxy addition "soonest-reset-first" (drain the credential whose
+	// weekly quota window resets soonest; requires routing.quota to be enabled).
 	Strategy string `yaml:"strategy,omitempty" json:"strategy,omitempty"`
 
 	// SessionAffinity enables universal session-sticky routing for all clients.
@@ -740,6 +742,9 @@ type AgenticQuotaConfig struct {
 	DBPath string `yaml:"db-path,omitempty" json:"db-path,omitempty"`
 	// PlanWeights scales an account's share of pooled capacity by plan type (e.g. {"pro": 1, "max": 2.5}).
 	PlanWeights map[string]float64 `yaml:"plan-weights,omitempty" json:"plan-weights,omitempty"`
+	// HeadroomPercent is the remaining percentage below which soonest-reset-first treats a
+	// credential as exhausted and moves it to the back of the drain order. Default: 5.
+	HeadroomPercent *float64 `yaml:"headroom-percent,omitempty" json:"headroom-percent,omitempty"`
 }
 
 // OAuthModelAlias defines a model ID alias for a specific channel.
