@@ -60,8 +60,20 @@ import type { QuotaProviderType } from './providers/types';
 import { useDevinQuotaAutoLoad } from './providers/devin/useDevinQuotaAutoLoad';
 import { useQuotaActions } from './hooks/useQuotaActions';
 import { useQuotaBatchLoader } from './hooks/useQuotaBatchLoader';
+import { PooledQuotaSection } from './pooled/PooledQuotaSection';
+import { DEFAULT_POOL_QUERY, usePooledQuota, type PoolQuery } from './pooled/usePooledQuota';
 import { readQuotaUiState, writeQuotaUiState } from './uiState';
 import styles from './QuotaPage.module.scss';
+
+const SHOW_EMAILS_KEY = 'agentic.quota.showEmails';
+
+function readShowEmails(): boolean {
+  try {
+    return localStorage.getItem(SHOW_EMAILS_KEY) !== '0';
+  } catch {
+    return true;
+  }
+}
 
 const TAB_IDS: string[] = ['all', ...QUOTA_TAB_ORDER];
 const SKELETON_CARD_COUNT = 6;
@@ -94,6 +106,23 @@ export function QuotaPage() {
   const revealRef = useRevealGroup<HTMLDivElement>();
 
   const disableControls = connectionStatus !== 'connected';
+
+  /* ---------- agentic-proxy pooled view + privacy toggle ---------- */
+
+  const [showEmails, setShowEmails] = useState<boolean>(readShowEmails);
+  const toggleShowEmails = useCallback(() => {
+    setShowEmails((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(SHOW_EMAILS_KEY, next ? '1' : '0');
+      } catch {
+        /* ignore storage failures */
+      }
+      return next;
+    });
+  }, []);
+  const [poolQuery, setPoolQuery] = useState<PoolQuery>(DEFAULT_POOL_QUERY);
+  const pooled = usePooledQuota(connectionStatus === 'connected', poolQuery);
 
   /* ---------- 文件列表 ---------- */
 
@@ -366,6 +395,7 @@ export function QuotaPage() {
         key={key}
         entry={entry}
         quota={getQuota(entry)}
+        maskNames={!showEmails}
         resolvedTheme={resolvedTheme}
         canRefresh={canUseActions && !entry.file.disabled}
         resetting={resettingQuotaName === getQuotaCacheKey(entry.file)}
@@ -391,9 +421,12 @@ export function QuotaPage() {
         totalCount={entries.length}
         loadedCount={loadedCount}
         attentionCount={attentionCount}
-        refreshing={loading || batchLoading}
+        refreshing={loading || batchLoading || pooled.refreshing}
         disableControls={disableControls}
         onRefreshPage={handleRefreshPage}
+        onRefreshAll={pooled.available ? () => void pooled.refreshAll().then(handleRefreshPage) : undefined}
+        showEmails={showEmails}
+        onToggleShowEmails={toggleShowEmails}
       />
 
       <section className={styles.workbench}>
@@ -407,6 +440,15 @@ export function QuotaPage() {
             onChange={handleTabChange}
           />
         </div>
+
+        <PooledQuotaSection
+          state={pooled}
+          query={poolQuery}
+          onQueryChange={setPoolQuery}
+          showEmails={showEmails}
+          providerFilter={tab}
+          disableControls={disableControls}
+        />
 
         <div className={styles.toolbar}>
           <div className={styles.search}>

@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { IconRefreshCw } from '@/components/ui/icons';
+import { IconEye, IconEyeOff, IconRefreshCw } from '@/components/ui/icons';
 import { useCountUp } from '@/hooks/motion';
 import styles from './QuotaHeader.module.scss';
+import agenticStyles from './QuotaHeaderAgentic.module.scss';
 
 export type QuotaHeaderProps = {
   totalCount: number;
@@ -10,6 +11,11 @@ export type QuotaHeaderProps = {
   refreshing: boolean;
   disableControls: boolean;
   onRefreshPage: () => void;
+  /** agentic-proxy: re-poll every credential on the hub, then refresh the page. */
+  onRefreshAll?: () => void;
+  /** agentic-proxy: privacy toggle for emails / filenames. */
+  showEmails?: boolean;
+  onToggleShowEmails?: () => void;
 };
 
 /**
@@ -20,8 +26,17 @@ export type QuotaHeaderProps = {
  * （标题 0ms → meta 70ms → 动作 140ms → tabs 210ms）。
  */
 export function QuotaHeader(props: QuotaHeaderProps) {
-  const { totalCount, loadedCount, attentionCount, refreshing, disableControls, onRefreshPage } =
-    props;
+  const {
+    totalCount,
+    loadedCount,
+    attentionCount,
+    refreshing,
+    disableControls,
+    onRefreshPage,
+    onRefreshAll,
+    showEmails = true,
+    onToggleShowEmails,
+  } = props;
   const { t } = useTranslation();
   // 批量结果陆续落地时，「已加载」是页面上唯一滚动的数字
   const displayLoadedCount = useCountUp(loadedCount);
@@ -55,14 +70,25 @@ export function QuotaHeader(props: QuotaHeaderProps) {
         </p>
       </div>
       <div className={styles.actions} data-reveal>
+        {onToggleShowEmails && (
+          <button
+            type="button"
+            className={agenticStyles.secondaryAction}
+            aria-pressed={showEmails}
+            onClick={onToggleShowEmails}
+          >
+            {showEmails ? <IconEyeOff size={14} /> : <IconEye size={14} />}
+            {t(showEmails ? 'quota_management.hide_emails' : 'quota_management.show_emails')}
+          </button>
+        )}
         <button
           type="button"
           className={styles.primaryAction}
-          onClick={onRefreshPage}
+          onClick={onRefreshAll ?? onRefreshPage}
           disabled={disableControls || refreshing}
         >
           <IconRefreshCw size={14} className={refreshing ? styles.spinning : undefined} />
-          {t('quota_management.refresh_page_quotas')}
+          {t(onRefreshAll ? 'quota_management.refresh_all_credentials' : 'quota_management.refresh_page_quotas')}
         </button>
       </div>
     </header>

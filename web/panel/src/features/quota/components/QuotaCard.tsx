@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { IconChevronDown, IconRefreshCw } from '@/components/ui/icons';
 import type { ClaudeQuotaState, CodexQuotaState, ResolvedTheme } from '@/types';
 import { getQuotaDisplayName } from '@/utils/quota/identity';
+import { maskIdentity } from '../pooled/mask';
 import {
   getAuthFileIcon,
   getThemeSurfaceIconBackground,
@@ -48,6 +49,8 @@ export type QuotaCardProps = {
   onToggleGlance?: () => void;
   /** Codex only: credentials in the panel sharing this account user's credit setting. */
   creditOverageSharedCount?: number;
+  /** agentic-proxy: mask emails/filenames ("Show emails" off). */
+  maskNames?: boolean;
   onRefresh: () => void;
   onReset: () => void;
 };
@@ -63,6 +66,7 @@ export function QuotaCard(props: QuotaCardProps) {
     glance,
     onToggleGlance,
     creditOverageSharedCount = 1,
+    maskNames = false,
     onRefresh,
     onReset,
   } = props;
@@ -71,7 +75,8 @@ export function QuotaCard(props: QuotaCardProps) {
   const file = entry.file;
   const retainedClaudeUsage =
     entry.type === 'claude' && hasClaudeUsageData(quota as ClaudeQuotaState | undefined);
-  const displayName = getQuotaDisplayName(file);
+  const rawDisplayName = getQuotaDisplayName(file);
+  const displayName = maskNames ? maskIdentity(rawDisplayName) : rawDisplayName;
 
   // Capture the entrance delay only at mount, without a render-time ref read.
   const [mountEntranceDelayMs] = useState<number | null>(entranceDelayMs ?? null);
