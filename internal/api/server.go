@@ -91,6 +91,8 @@ type Server struct {
 	// management handler
 	mgmt   *managementHandlers.Handler
 	mgmtV8 *managementv8.Handler
+	// managementV8Routes registers fork-provided routes under /v8/management.
+	managementV8Routes func(*gin.RouterGroup)
 
 	// pluginHost owns dynamic plugin Management API route dispatch.
 	pluginHost *pluginhost.Host
@@ -253,6 +255,7 @@ func NewServer(cfg *config.Config, authManager *auth.Manager, accessManager *sdk
 	// Initialize management handler
 	s.mgmt = managementHandlers.NewHandler(cfg, configFilePath, authManager)
 	s.mgmtV8 = managementv8.NewHandler(authManager)
+	s.managementV8Routes = optionState.managementV8Routes
 	s.mgmt.SetPluginHost(optionState.pluginHost)
 	s.mgmt.SetConfigReloadHook(optionState.configReloadHook)
 	if optionState.localPassword != "" {

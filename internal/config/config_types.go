@@ -724,6 +724,22 @@ type RoutingConfig struct {
 	// Matching ignores case and thinking suffixes (e.g. "claude-fable-5-2(high)" matches
 	// "claude-fable-5-2"). Empty by default. Ignored when SessionAffinity is false.
 	SessionAffinityRebindOnModels []string `yaml:"session-affinity-rebind-on-models,omitempty" json:"session-affinity-rebind-on-models,omitempty"`
+	// Quota configures the agentic-proxy quota store and poller (fork addition).
+	Quota *AgenticQuotaConfig `yaml:"quota,omitempty" json:"quota,omitempty"`
+}
+
+// AgenticQuotaConfig controls the agentic-proxy quota store and usage poller.
+type AgenticQuotaConfig struct {
+	// Enabled toggles the quota store, header observer, and poller. Default: true.
+	Enabled *bool `yaml:"enabled,omitempty" json:"enabled,omitempty"`
+	// PollInterval is how often each Claude/Codex credential's usage endpoint is polled. Default: 3m.
+	PollInterval string `yaml:"poll-interval,omitempty" json:"poll-interval,omitempty"`
+	// RetentionDays bounds how long quota samples are kept. Default: 90.
+	RetentionDays int `yaml:"retention-days,omitempty" json:"retention-days,omitempty"`
+	// DBPath overrides the bbolt file location. Default: <auth-dir>/agentic-quota.db.
+	DBPath string `yaml:"db-path,omitempty" json:"db-path,omitempty"`
+	// PlanWeights scales an account's share of pooled capacity by plan type (e.g. {"pro": 1, "max": 2.5}).
+	PlanWeights map[string]float64 `yaml:"plan-weights,omitempty" json:"plan-weights,omitempty"`
 }
 
 // OAuthModelAlias defines a model ID alias for a specific channel.

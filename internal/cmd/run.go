@@ -10,6 +10,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/router-for-me/CLIProxyAPI/v8/internal/agentic"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/api"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/config"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/pluginhost"
@@ -32,6 +33,9 @@ func StartService(cfg *config.Config, configPath string, localPassword string) e
 // StartServiceWithPluginHost builds and runs the proxy service with a shared plugin host.
 // Startup and runtime failures are returned after cleanup; cancellation is a normal shutdown.
 func StartServiceWithPluginHost(cfg *config.Config, configPath string, localPassword string, host *pluginhost.Host, serverOptions ...api.ServerOption) error {
+	ext := agentic.New(cfg)
+	defer ext.Close()
+	serverOptions = append(serverOptions, ext.ServerOptions()...)
 	builder := cliproxy.NewBuilder().
 		WithConfig(cfg).
 		WithConfigPath(configPath).
@@ -61,6 +65,8 @@ func StartServiceWithPluginHost(cfg *config.Config, configPath string, localPass
 		log.Errorf("failed to build proxy service: %v", err)
 		return err
 	}
+	ext.Bind(service.AuthManager())
+	ext.Start(runCtx)
 
 	err = service.Run(runCtx)
 	if err != nil && !errors.Is(err, context.Canceled) {
@@ -78,6 +84,8 @@ func StartServiceBackground(cfg *config.Config, configPath string, localPassword
 
 // StartServiceBackgroundWithPluginHost starts the proxy service with a shared plugin host.
 func StartServiceBackgroundWithPluginHost(cfg *config.Config, configPath string, localPassword string, host *pluginhost.Host, serverOptions ...api.ServerOption) (cancel func(), done <-chan struct{}) {
+	ext := agentic.New(cfg)
+	serverOptions = append(serverOptions, ext.ServerOptions()...)
 	builder := cliproxy.NewBuilder().
 		WithConfig(cfg).
 		WithConfigPath(configPath).
@@ -95,12 +103,16 @@ func StartServiceBackgroundWithPluginHost(cfg *config.Config, configPath string,
 	service, err := builder.Build()
 	if err != nil {
 		log.Errorf("failed to build proxy service: %v", err)
+		ext.Close()
 		close(doneCh)
 		return cancelFn, doneCh
 	}
+	ext.Bind(service.AuthManager())
+	ext.Start(ctx)
 
 	go func() {
 		defer close(doneCh)
+		defer ext.Close()
 		if err := service.Run(ctx); err != nil && !errors.Is(err, context.Canceled) {
 			log.Errorf("proxy service exited with error: %v", err)
 		}

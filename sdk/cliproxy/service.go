@@ -198,3 +198,12 @@ func (s *Service) ResultPolicy() coreauth.ResultPolicy {
 	}
 	return s.coreManager.ResultPolicy()
 }
+
+// AuthManager exposes the core auth manager so fork extensions (agentic-proxy)
+// can attach hooks and read credential state after Build and before Run.
+func (s *Service) AuthManager() *coreauth.Manager {
+	if s == nil {
+		return nil
+	}
+	return s.coreManager
+}

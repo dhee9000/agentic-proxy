@@ -33,6 +33,9 @@ func (s *Server) registerManagementV8Routes() {
 	v8.GET("/server/latest-version", s.mgmt.GetLatestVersion)
 	v8.POST("/requests/api-call", s.mgmt.APICall)
 	v8.POST("/routing/cooldown/reset", s.mgmt.ResetQuota)
+	if s.managementV8Routes != nil {
+		s.managementV8Routes(v8)
+	}
 	mgmtV8 := s.mgmtV8
 	if mgmtV8 == nil {
 		var authMgr *coreauth.Manager

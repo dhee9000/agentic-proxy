@@ -28,6 +28,7 @@ type serverOptionConfig struct {
 	pluginHost            *pluginhost.Host
 	configReloadHook      func(context.Context, *config.Config)
 	exampleAPIKeySafeMode bool
+	managementV8Routes    func(*gin.RouterGroup)
 }
 
 // ServerOption customises HTTP server construction.
@@ -144,5 +145,13 @@ func WithConfigReloadHook(hook func(context.Context, *config.Config)) ServerOpti
 func WithExampleAPIKeySafeMode() ServerOption {
 	return func(cfg *serverOptionConfig) {
 		cfg.exampleAPIKeySafeMode = true
+	}
+}
+
+// WithManagementV8Routes registers additional routes under /v8/management that
+// share the management key middleware. Used by agentic-proxy extensions.
+func WithManagementV8Routes(fn func(*gin.RouterGroup)) ServerOption {
+	return func(cfg *serverOptionConfig) {
+		cfg.managementV8Routes = fn
 	}
 }
