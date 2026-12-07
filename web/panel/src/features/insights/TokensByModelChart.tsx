@@ -10,6 +10,9 @@ import { useTranslation } from 'react-i18next';
 import { parseClickHouseTime, type AgenticSeriesRow } from '@/services/api/agenticRequests';
 import { formatCompact } from '@/features/requests/format';
 import { MAX_SERIES, OTHER_KEY, seriesColor } from './palette';
+
+/** Rows archived without a model name (failed before routing). */
+const UNKNOWN_KEY = '\u0000unknown';
 import { useIsDark } from './useIsDark';
 import styles from './Insights.module.scss';
 
@@ -42,7 +45,7 @@ function buildStack(rows: AgenticSeriesRow[], bucketSeconds: number, fromMs: num
   buckets.forEach((t, i) => index.set(t, i));
 
   const perModel = new Map<string, number>();
-  rows.forEach((row) => perModel.set(row.model || '—', (perModel.get(row.model || '—') ?? 0) + row.tokens));
+  rows.forEach((row) => perModel.set(row.model || UNKNOWN_KEY, (perModel.get(row.model || UNKNOWN_KEY) ?? 0) + row.tokens));
   const ranked = [...perModel.entries()].sort((a, b) => b[1] - a[1]).map(([model]) => model);
   const models = ranked.slice(0, MAX_SERIES);
   if (ranked.length > MAX_SERIES) models.push(OTHER_KEY);
@@ -54,7 +57,7 @@ function buildStack(rows: AgenticSeriesRow[], bucketSeconds: number, fromMs: num
     const t = parseClickHouseTime(row.bucket);
     if (t === null) return;
     const bi = index.get(Math.floor(t / bucketMs) * bucketMs);
-    const mi = slot.get(row.model || '—');
+    const mi = slot.get(row.model || UNKNOWN_KEY);
     if (bi === undefined || mi === undefined) return;
     values[mi][bi] += row.tokens;
   });
@@ -130,7 +133,8 @@ export function TokensByModelChart({ rows, bucketSeconds, fromMs, toMs, locale }
     [n, plotW]
   );
 
-  const labelFor = (model: string) => (model === OTHER_KEY ? t('insights.other') : model);
+  const labelFor = (model: string) =>
+    model === OTHER_KEY ? t('insights.other') : model === UNKNOWN_KEY ? t('insights.unknown') : model;
   const empty = rows.length === 0;
   const tooltipLeft = hover === null ? 0 : Math.min(Math.max(x(hover) - 120, PAD.left), WIDTH - 260);
 

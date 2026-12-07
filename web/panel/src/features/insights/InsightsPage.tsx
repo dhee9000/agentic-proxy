@@ -6,13 +6,19 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { IconEye, IconEyeOff, IconRefreshCw } from '@/components/ui/icons';
+import { Select } from '@/components/ui/Select';
 import { useHeaderRefresh } from '@/hooks/useHeaderRefresh';
 import { useNow } from '@/hooks/useNow';
 import { useAuthStore } from '@/stores';
 import { useShowEmails } from '@/features/quota/pooled/showEmails';
 import headerStyles from '@/features/quota/components/QuotaHeader.module.scss';
 import agenticStyles from '@/features/quota/components/QuotaHeaderAgentic.module.scss';
-import type { AgenticInsightsTotals, BreakdownDimension, PeriodSelection } from '@/services/api/agenticRequests';
+import type {
+  AgenticInsightsTotals,
+  BreakdownDimension,
+  PeriodSelection,
+  RequestFilters,
+} from '@/services/api/agenticRequests';
 import { PeriodControl } from '@/features/requests/PeriodControl';
 import { ArchiveState } from '@/features/requests/ArchiveState';
 import { DEFAULT_PERIOD, periodRange } from '@/features/requests/period';
@@ -73,7 +79,32 @@ export function InsightsPage() {
   const [period, setPeriod] = useState<PeriodSelection>(DEFAULT_PERIOD);
   const [compare, setCompare] = useState(true);
   const [dimension, setDimension] = useState<BreakdownDimension>('model');
-  const data = useInsights(connected, period, {}, dimension);
+  const [filters, setFilters] = useState<RequestFilters>({});
+  const [modelDraft, setModelDraft] = useState('');
+  const data = useInsights(connected, period, filters, dimension);
+
+  // Filter choices come from what the archive has seen in this period.
+  const seriesRows = data.series.data?.rows;
+  const breakdownRows = data.breakdown.data?.rows;
+  const models = useMemo(() => {
+    const seen = new Set<string>();
+    seriesRows?.forEach((row) => {
+      if (row.model) seen.add(row.model);
+    });
+    if (filters.model) seen.add(filters.model);
+    return [...seen].sort();
+  }, [seriesRows, filters.model]);
+  const providers = useMemo(() => {
+    const seen = new Set<string>(['claude', 'codex']);
+    if (dimension === 'provider') {
+      breakdownRows?.forEach((row) => {
+        if (row.key) seen.add(row.key);
+      });
+    }
+    if (filters.provider) seen.add(filters.provider);
+    return [{ value: '', label: t('insights.provider_all') }, ...[...seen].sort().map((value) => ({ value, label: value }))];
+  }, [breakdownRows, dimension, filters.provider, t]);
+  const applyModel = () => setFilters((prev) => ({ ...prev, model: modelDraft.trim() || undefined }));
 
   useHeaderRefresh(data.reload, connected);
 
@@ -126,8 +157,33 @@ export function InsightsPage() {
         </div>
       </header>
 
-      <div className={tableStyles.filters}>
+      <div className={tableStyles.filters} role="search" aria-label={t('requests.filters')}>
         <PeriodControl value={period} onChange={setPeriod} disabled={!connected} />
+        <Select
+          value={filters.provider ?? ''}
+          options={providers}
+          onChange={(value) => setFilters((prev) => ({ ...prev, provider: value || undefined }))}
+          ariaLabel={t('insights.filter_provider')}
+          size="sm"
+          className={tableStyles.filterSelect}
+        />
+        <input
+          className={tableStyles.filterInput}
+          list="agentic-insights-models"
+          placeholder={t('insights.filter_model')}
+          aria-label={t('insights.filter_model')}
+          value={modelDraft}
+          onChange={(event) => setModelDraft(event.target.value)}
+          onBlur={applyModel}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') applyModel();
+          }}
+        />
+        <datalist id="agentic-insights-models">
+          {models.map((model) => (
+            <option key={model} value={model} />
+          ))}
+        </datalist>
         <label className={styles.compareToggle}>
           <input type="checkbox" checked={compare} onChange={(event) => setCompare(event.target.checked)} />
           {t('insights.compare_previous')}
