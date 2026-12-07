@@ -67,11 +67,9 @@
     "unsaved_changes_message": "你有未儲存的變更，離開後將遺失這些變更。確定要離開嗎？"
   },
   "title": {
-    "login": "agentic-proxy",
-    "abbr": "CPAMC"
+    "login": "agentic-proxy"
   },
   "splash": {
-    "title": "CLI Proxy API",
     "subtitle": "管理中心"
   },
   "login": {
@@ -111,7 +109,6 @@
   },
   "nav": {
     "dashboard": "儀表板",
-    "quick_start": "快速開始",
     "ai_providers": "AI 供應商",
     "auth_files": "驗證檔案",
     "oauth": "OAuth 登入",
@@ -125,14 +122,13 @@
   },
   "nav_groups": {
     "operate": "運行",
-    "gateway": "閘道",
     "observe": "觀測",
     "plugin_pages": "插件",
-    "control": "控制"
+    "control": "控制",
+    "connect": "接入"
   },
   "nav_meta": {
     "dashboard": "運行總覽",
-    "quick_start": "APIKEY.FUN 快速設定",
     "ai_providers": "上游模型路由",
     "auth_files": "Auth 檔案與憑證",
     "oauth": "OAuth 授權登入",
@@ -932,7 +928,6 @@
     "kimi_ai_oauth_polling_error": "檢查驗證狀態失敗:",
     "kimi_oauth_title": "Kimi 中國站（kimi.com）",
     "kimi_oauth_button": "登入 Kimi 中國站",
-    "kimi_sign_up_button": "立即註冊",
     "kimi_oauth_hint": "僅限 kimi.com 中國站帳號；國際站帳號請使用 kimi.ai 入口。",
     "kimi_open_link": "開啟連結",
     "kimi_copy_link": "複製連結",
@@ -987,10 +982,6 @@
     "remote_access_disabled": "遠端存取不支援此登入方式，請從本地（localhost）存取",
     "kimi_oauth_name": "Kimi 中國站",
     "kimi_ai_oauth_name": "Kimi 國際站",
-    "sponsor_site_china": "中國站",
-    "sponsor_site_international": "國際站",
-    "sponsor_kimi_caption": "裝置碼登入 · 兩站帳號互不相通",
-    "sponsor_sign_up": "註冊開放平台",
     "method_device": "裝置碼",
     "method_browser": "瀏覽器授權",
     "method_plugin": "插件",
@@ -1013,7 +1004,6 @@
     "login_proxy_clear": "清除",
     "login_proxy_invalid": "代理 URL 無效。請使用 http、https、socks5 或 socks5h 並填寫主機（socks5 需要連接埠），不能包含路徑或查詢參數。",
     "login_proxy_in_use": "本次登入透過代理",
-    "sign_up_prompt": "還沒有帳號？",
     "copied": "已複製",
     "login_another_account": "登入另一個帳號",
     "view_auth_files": "查看驗證檔案"
@@ -1484,7 +1474,6 @@
         "network": {
           "title": "網路設定",
           "proxy_url": "代理 URL",
-          "proxy_url_sponsor_hint": "沒有合適的代理？",
           "request_retry": "請求重試次數",
           "max_retry_credentials": "最大重試憑證數",
           "max_retry_credentials_hint": "留空表示不設定；設為 0 或負整數表示嘗試所有可用憑證。",
@@ -2090,7 +2079,6 @@
     "models_catalog_refresh_success": "模型目錄已更新。",
     "models_catalog_refresh_failed": "模型目錄更新失敗",
     "title": "系統資訊",
-    "about_title": "CLI Proxy API Management Center",
     "models_title": "可用模型清單",
     "models_desc": "缺新模型時，先更新模型目錄，再重新整理清單。",
     "models_loading": "正在載入可用模型…",
@@ -2103,15 +2091,12 @@
     "version_check_error": "檢查更新失敗",
     "version_current_missing": "未取得到伺服器版本號，暫無法比對",
     "version_unknown": "未知",
-    "quick_links_title": "快速連結",
-    "link_main_repo": "主程式儲存庫",
-    "link_webui_repo": "WebUI 儲存庫",
-    "link_docs": "使用教學",
     "clear_login_title": "本地登入資訊",
     "clear_login_desc": "清理本地儲存的登入資訊並登出。",
     "clear_login_button": "清理登入資訊",
     "clear_login_confirm": "確認清理本地登入資訊並登出？",
-    "models_catalog_sources_link": "目錄來源"
+    "models_catalog_sources_link": "目錄來源",
+    "upstream": "Upstream: CLIProxyAPI"
   },
   "notification": {
     "trusted_proxies_restart_required": "可信任代理設定已儲存，重新啟動後端後生效。",
@@ -2325,11 +2310,9 @@
     },
     "categories": {
       "title": "供應商",
-      "quickFill": "快速接入",
       "activeCount": "{{active}}/{{total}} 活躍"
     },
     "providerNames": {
-      "aiCodeMirror": "AIcodemirror",
       "meta": "Muse (Meta)",
       "gemini": "Gemini",
       "interactions": "Interactions API",
@@ -2337,11 +2320,7 @@
       "xai": "xAI",
       "claude": "Claude",
       "vertex": "Vertex",
-      "openaiCompatibility": "OpenAI 相容",
-      "apikeyFun": "APIKEY.FUN",
-      "fennoAI": "FennoAI",
-      "qiniuCloud": "七牛雲",
-      "kimi": "Kimi"
+      "openaiCompatibility": "OpenAI 相容"
     },
     "table": {
       "metrics": {
@@ -2355,75 +2334,6 @@
       "filterPlaceholder": "搜尋金鑰、位址、前綴…",
       "emptyBrand": "尚未新增 {{provider}} 設定",
       "noMatch": "沒有符合篩選條件的資源"
-    },
-    "sponsor": {
-      "protocolSummary": "Anthropic / OpenAI / Gemini / Codex API (Responses)",
-      "detailHint": "{{provider}} 會按協議分別寫入對應的 API Key 設定,此處只做聚合管理。",
-      "registerLink": "點此註冊",
-      "registerNow": "立即註冊",
-      "dashboardLink": "控制面板",
-      "emptyRegisterHint": "尚未新增設定",
-      "apiKeyHint": "此金鑰只會寫入目前選擇的分組/協議設定。",
-      "usageCheck": "查詢額度",
-      "usageChecking": "查詢中",
-      "usageRemaining": "剩餘額度: {{amount}} {{unit}}",
-      "usageBreakdown": "已用 {{used}} / 總額 {{limit}}",
-      "usageStatus": "狀態: {{status}}",
-      "usageInvalid": "Key 無效",
-      "usageEmpty": "端點未回傳額度資料",
-      "usageApiKeyRequired": "API 金鑰必填",
-      "ambiguousProtocols": "多個群組符合以下通訊協定：{{protocols}}。請在對應的供應商編輯器中編輯這些群組。",
-      "aggregationConflict": "此聚合提供商包含多筆後端設定或多個 OpenAI 金鑰。為避免資料遺失，請在原始碼設定中編輯。",
-      "partialMutationWarning": "操作失敗，但一個或多個協議可能已更新。已重新讀取最新設定，請檢查後再重試。",
-      "groupedKeysTitle": "分組金鑰",
-      "groupedKeysHint": "平台建立 Key 時可能需要選擇分組,這裡每個分組金鑰只管理一個協議,模型也只從該協議拉取。",
-      "groupedKey": "分組金鑰 #{{index}}",
-      "addGroupedKey": "新增分組金鑰",
-      "removeGroupedKey": "刪除分組金鑰",
-      "protocol": "分組/協議",
-      "protocolEndpoint": "目前協議位址",
-      "urlMode": "{{provider}} URL",
-      "urlHint": "不同 URL 的使用規範一致,儲存時只會寫入目前分組協議對應位址。",
-      "urlOptions": {
-        "aiCodeMirrorGlobal": "全球高保線路",
-        "aiCodeMirrorDomestic": "國內優化線路",
-        "standard": "普通 URL",
-        "direct": "專線直連 URL",
-        "domestic": "中國大陸線路",
-        "overseas": "海外線路",
-        "mainlandChina": "中國大陸（推薦）",
-        "global": "全球"
-      },
-      "urlOptionDescriptions": {
-        "aiCodeMirrorGlobal": "適用於全球存取的高防護線路。",
-        "aiCodeMirrorDomestic": "針對中國大陸網路最佳化的線路。",
-        "domestic": "面向中國大陸使用者和部署在中國大陸網路環境中的業務，通常可獲得更低延遲。",
-        "overseas": "面向海外部署、跨境存取或需要存取境外模型的業務。",
-        "mainlandChinaRecommended": "推薦中國大陸使用者和部署在中國大陸網路環境中的業務使用。",
-        "global": "適用於全球其他地區的使用者和部署環境。"
-      },
-      "modelsTitle": "協議模型設定",
-      "modelsHint": "可分別限制或別名映射 Codex API、Anthropic、Gemini 與 OpenAI 相容入口的模型。",
-      "protocolModels": {
-        "codex": "Codex API 模型",
-        "anthropic": "Anthropic 模型",
-        "gemini": "Gemini 模型",
-        "openai": "OpenAI 相容模型"
-      },
-      "validation": {
-        "keyRequired": "請為每個分組金鑰填寫 API Key。",
-        "protocolDuplicate": "每個協議只能新增一個分組金鑰。"
-      },
-      "openaiEntries": "OpenAI 相容金鑰數",
-      "codexEntries": "Codex API 金鑰數",
-      "anthropicEntries": "Anthropic 金鑰數",
-      "geminiEntries": "Gemini 金鑰數",
-      "protocols": {
-        "anthropic": "Anthropic",
-        "openai": "OpenAI 相容",
-        "gemini": "Gemini",
-        "codexResponses": "Codex API (Responses)"
-      }
     },
     "status": {
       "active": "活躍",
@@ -2596,15 +2506,11 @@
       "requests": "請求記錄"
     },
     "picker": {
-      "featured": "快速接入",
-      "featuredBadge": "推薦",
-      "oneKey": "一個 Key 接入 {{count}} 種協定",
       "official": "官方 API",
       "custom": "自訂",
       "connect": "接入",
       "connected": "已接入 {{count}}",
-      "onboardingTitle": "接入第一個 AI 提供商",
-      "moreQuickConnect": "更多快速接入"
+      "onboardingTitle": "接入第一個 AI 提供商"
     }
   },
   "claude_reset": {
@@ -2713,5 +2619,56 @@
     "remove_pattern": "刪除第 {{row}} 列正規規則",
     "move_up": "上移第 {{row}} 列正規規則",
     "move_down": "下移第 {{row}} 列正規規則"
+  },
+  "connect": {
+    "how_to_connect": "How to Connect",
+    "run_on_hub": "Run on the hub host",
+    "copy_command": "Copy command",
+    "upload_service_account": "Upload service account JSON",
+    "links": {
+      "anthropic_console": "Anthropic Console: API Keys",
+      "openai_platform": "OpenAI Platform: API Keys",
+      "gcp_service_accounts": "Google Cloud: Service Accounts",
+      "gcp_vertex_api": "Google Cloud: Vertex AI API",
+      "ai_studio": "Google AI Studio: API Keys",
+      "kimi_console": "Kimi Code Console",
+      "moonshot_platform": "Moonshot Platform: API Keys",
+      "xai_console": "xAI Console: API Keys"
+    },
+    "guides": {
+      "claude": {
+        "step_1": "Run the login on the hub host and finish in the browser.",
+        "step_2": "For a metered key instead, create one in the Anthropic console and add it under Providers."
+      },
+      "codex": {
+        "step_1": "Run the login on the hub host; it opens the ChatGPT sign-in.",
+        "step_2": "For a metered key instead, create one on the OpenAI platform and add it under Providers."
+      },
+      "vertex": {
+        "step_1": "Create a service account in Google Cloud IAM and download its JSON key.",
+        "step_2": "Grant it the Vertex AI User role.",
+        "step_3": "Enable the Vertex AI API for the project.",
+        "step_4": "Upload the JSON here, or import it on the hub host."
+      },
+      "gemini": {
+        "step_1": "Create an API key in Google AI Studio.",
+        "step_2": "Add it under Providers."
+      },
+      "kimi": {
+        "step_1": "Sign in with the device code here, or run the login on the hub host.",
+        "step_2": "Manage the Kimi Code plan in its console.",
+        "step_3": "For a metered Moonshot key, create one on the platform and add it as an OpenAI Compatible provider with base URL https://api.moonshot.ai/v1."
+      },
+      "xai": {
+        "step_1": "Run the login on the hub host and finish in the browser.",
+        "step_2": "For a metered key instead, create one in the xAI console and add it under Providers."
+      },
+      "antigravity": {
+        "step_1": "Run the login on the hub host and finish with your Google account."
+      },
+      "copilot": {
+        "step_1": "Run the login on the hub host and enter the device code on GitHub."
+      }
+    }
   }
 }

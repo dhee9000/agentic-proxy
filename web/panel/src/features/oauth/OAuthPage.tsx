@@ -1,15 +1,15 @@
-import { useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useRevealGroup } from '@/hooks/motion';
 import { useAuthStore, useThemeStore } from '@/stores';
 import iconVertex from '@/assets/icons/vertex.svg';
 import iconCodex from '@/assets/icons/codex.svg';
-import { KIMI_DISPLAY_NAME } from '@/features/providers/kimi';
+import { ConnectGuide } from '@/features/providers/connect/ConnectGuide';
+import { GUIDE_FOR_OAUTH_PROVIDER } from '@/features/providers/connect/connectGuides';
 import { OAuthHeader } from './components/OAuthHeader';
 import { LoginProxyField } from './components/LoginProxyField';
 import { ProviderTile } from './components/ProviderTile';
-import { SponsorCard, type SponsorCardSite } from './components/SponsorCard';
 import { OAuthFlowDialog, type DialogHeading } from './components/OAuthFlowDialog';
 import { VertexImportDialog } from './components/VertexImportDialog';
 import { SiwcBindDialog } from './components/SiwcBindDialog';
@@ -20,7 +20,6 @@ import {
 } from './hooks/useOAuthFlows';
 import { useVertexImport } from './hooks/useVertexImport';
 import {
-  isSponsor,
   OAUTH_PROVIDERS,
   resolveThemedIcon,
   supportsManualCallback,
@@ -28,21 +27,23 @@ import {
 } from './providers';
 import styles from './OAuthPage.module.scss';
 
-/** 对话框焦点标识：Vertex 不是 OAuth 提供商，用保留 id 避免与提供商冲突。 */
+/** Dialog focus id: Vertex is not an OAuth provider, so a reserved id avoids clashes. */
 const VERTEX_DIALOG_ID = '__vertex__';
 const VERTEX_LABEL = 'Vertex AI';
 
 type DialogTarget = { kind: 'oauth'; id: string } | { kind: 'vertex' };
 
 /**
- * OAuth 登录：提供商画廊（一屏看全）+ 聚焦的授权对话框。
+ * OAuth sign-in: the provider gallery (one screen) plus a focused authorization dialog.
  *
- * 点磁贴即开始登录；对话框可随时关闭，授权在后台继续，磁贴副行实时反映进度。
- * 对话框关闭后保留最后一个目标，让退出动画期间内容不消失。
+ * Clicking a tile starts the login; the dialog can be closed at any time while authorization
+ * continues in the background and the tile caption reflects progress. The last target is kept
+ * after closing so the content survives the exit animation.
  */
 export function OAuthPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const apiBase = useAuthStore((state) => state.apiBase);
   const resolvedTheme = useThemeStore((state) => state.resolvedTheme);
   const revealRef = useRevealGroup<HTMLDivElement>();
@@ -58,7 +59,8 @@ export function OAuthPage() {
   const [dialog, setDialog] = useState<DialogTarget | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [siwcOpen, setSiwcOpen] = useState(false);
-  // 每次打开换新 key 重新挂载（全新选择与会话）；关闭后保持挂载，让退出动画走完
+  // Remount with a fresh key on every open (new selection and session); stay mounted after
+  // closing so the exit animation can finish.
   const [siwcKey, setSiwcKey] = useState(0);
   const openSiwc = () => {
     setSiwcKey((key) => key + 1);
@@ -104,11 +106,6 @@ export function OAuthPage() {
   const signInNoteOf = (card: OAuthProviderCard) =>
     card.kind === 'builtin' && card.signInNoteKey ? t(card.signInNoteKey) : undefined;
 
-  const sponsorOf = (card: OAuthProviderCard) =>
-    isSponsor(card)
-      ? { url: card.sponsor.signUpUrl, label: t('auth_login.kimi_sign_up_button') }
-      : undefined;
-
   const tileStatusLabel = (status: ProviderFlowState['status']) =>
     status === 'waiting'
       ? t('auth_login.tile_waiting')
@@ -122,7 +119,7 @@ export function OAuthPage() {
     focusedRef.current = card.id;
     setDialog({ kind: 'oauth', id: card.id });
     setDialogOpen(true);
-    // 已有进行中/失败/刚成功的尝试 → 只是重新打开查看；否则立即开始登录
+    // An attempt in progress, failed or just succeeded is only reopened; otherwise start now.
     if (!flows.states[card.id]?.status) void flows.startAuth(card.id);
   };
 
@@ -131,6 +128,15 @@ export function OAuthPage() {
     setDialog({ kind: 'vertex' });
     setDialogOpen(true);
   };
+
+  // Deep link from the Providers page: /oauth?import=vertex opens the upload directly.
+  const importParam = searchParams.get('import');
+  useEffect(() => {
+    if (importParam !== 'vertex') return;
+    openVertex();
+    setSearchParams({}, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [importParam]);
 
   const closeDialog = () => {
     if (dialog?.kind === 'oauth') flows.dismissSuccess(dialog.id);
@@ -144,23 +150,11 @@ export function OAuthPage() {
   const dialogCard =
     dialog?.kind === 'oauth' ? providerCards.find((card) => card.id === dialog.id) : undefined;
   const providerCount = providerCards.length;
-  const sponsorCards = providerCards.filter(isSponsor);
-  const regularCards = providerCards.filter((card) => !isSponsor(card));
-  // 赞助商卡占级联的第 0 位，其余磁贴顺延
-  const tileIndexOffset = sponsorCards.length > 0 ? 1 : 0;
 
-  const sponsorSites: SponsorCardSite[] = sponsorCards.map((card) => {
-    const status = flows.states[card.id]?.status;
-    return {
-      id: card.id,
-      name: labelOf(card),
-      region: t(card.sponsor.siteKey),
-      domain: card.domain ?? '',
-      status,
-      statusLabel: tileStatusLabel(status),
-      signUpUrl: card.sponsor.signUpUrl,
-    };
-  });
+  const guideOf = (card: OAuthProviderCard) => {
+    const guideId = card.kind === 'builtin' ? GUIDE_FOR_OAUTH_PROVIDER[card.id] : undefined;
+    return guideId ? <ConnectGuide id={guideId} /> : undefined;
+  };
 
   const renderTile = (card: OAuthProviderCard, index: number) => {
     const status = flows.states[card.id]?.status;
@@ -170,10 +164,11 @@ export function OAuthPage() {
         label={labelOf(card)}
         caption={captionOf(card)}
         icon={iconOf(card)}
-        index={index + tileIndexOffset}
+        index={index}
         status={status}
         statusLabel={tileStatusLabel(status)}
         onOpen={() => openProvider(card)}
+        guide={guideOf(card)}
       />
     );
   };
@@ -189,28 +184,14 @@ export function OAuthPage() {
         addedCount={flows.addedCount}
       />
 
-      {/* 可选登录代理：在点磁贴之前设好，不改变一键登录的快路径 */}
+      {/* Optional login proxy: set before clicking a tile; the one-click path is unchanged. */}
       <LoginProxyField
         value={flows.loginProxy}
         rejectedValue={flows.loginProxyRejected}
         onChange={flows.setLoginProxy}
       />
 
-      {/* 赞助商独占首行：一张品牌卡收拢两站入口，其余提供商在下方紧凑网格 */}
-      {sponsorCards.length > 0 && (
-        <SponsorCard
-          title={KIMI_DISPLAY_NAME}
-          caption={t('auth_login.sponsor_kimi_caption')}
-          icon={iconOf(sponsorCards[0])}
-          signUpLabel={t('auth_login.sponsor_sign_up')}
-          sites={sponsorSites}
-          onOpen={(siteId) => {
-            const card = sponsorCards.find((sponsor) => sponsor.id === siteId);
-            if (card) openProvider(card);
-          }}
-        />
-      )}
-      <div className={styles.grid}>{regularCards.map(renderTile)}</div>
+      <div className={styles.grid}>{providerCards.map(renderTile)}</div>
 
       <section className={styles.section} aria-labelledby={otherMethodsId}>
         <h2 className={styles.sectionLabel} id={otherMethodsId} data-reveal>
@@ -221,14 +202,24 @@ export function OAuthPage() {
             label={VERTEX_LABEL}
             caption={t('vertex_import.file_label')}
             icon={iconVertex}
-            index={regularCards.length + tileIndexOffset}
+            index={providerCards.length}
             onOpen={openVertex}
+            guide={
+              <ConnectGuide
+                id="vertex"
+                action={{
+                  label: t('connect.upload_service_account'),
+                  onClick: openVertex,
+                  opensDialog: true,
+                }}
+              />
+            }
           />
           <ProviderTile
             label={t('siwc.bind')}
             caption={t('siwc.tile_caption')}
             icon={iconCodex}
-            index={regularCards.length + tileIndexOffset + 1}
+            index={providerCards.length + 1}
             onOpen={openSiwc}
           />
         </div>
@@ -243,7 +234,6 @@ export function OAuthPage() {
           text={(suffix) => flows.providerText(dialogCard.id, suffix)}
           supportsCallback={supportsManualCallback(dialogCard)}
           signInNote={signInNoteOf(dialogCard)}
-          sponsor={sponsorOf(dialogCard)}
           onStart={() => void flows.startAuth(dialogCard.id)}
           onCancel={() => void flows.cancelAuth(dialogCard.id)}
           onCallbackChange={(value) => flows.setCallbackInput(dialogCard.id, value)}

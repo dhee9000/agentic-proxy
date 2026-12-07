@@ -1,13 +1,8 @@
 /**
- * AI 提供商 Workbench 视图模型(归一化各 brand 的异构 config)
+ * Provider workbench view model (normalizes each brand's heterogeneous config).
  */
 
-import type {
-  GeminiKeyConfig,
-  OpenAIProviderConfig,
-  ProviderKeyConfig,
-  ProviderSource,
-} from '@/types';
+import type { ProviderSource } from '@/types';
 import type { MemberModes } from '@/services/api/nativeProviderGroups';
 import type { ThinkingLevel } from './thinkingLevels';
 import type { RuntimePolicyDraft } from './runtimePolicy';
@@ -22,14 +17,7 @@ export type ProviderBrand =
   | 'xai'
   | 'claude'
   | 'vertex'
-  | 'openaiCompatibility'
-  | 'apikeyFun'
-  | 'fennoAI'
-  | 'qiniuCloud'
-  | 'aiCodeMirror'
-  | 'kimi';
-
-export type SponsorProviderBrand = 'apikeyFun' | 'fennoAI' | 'qiniuCloud' | 'aiCodeMirror' | 'kimi';
+  | 'openaiCompatibility';
 
 export const PROVIDER_SORT_BY_VALUES = ['name', 'priority', 'recent-success'] as const;
 export type ProviderSortBy = (typeof PROVIDER_SORT_BY_VALUES)[number];
@@ -45,42 +33,7 @@ export type ProviderResourceSelector =
   | { brand: 'xai'; apiKey: string; baseUrl?: string; index: number }
   | { brand: 'claude'; apiKey: string; baseUrl?: string; index: number }
   | { brand: 'vertex'; apiKey: string; baseUrl?: string; index: number }
-  | { brand: 'openaiCompatibility'; name: string; index: number }
-  | {
-      brand: 'apikeyFun';
-      openaiIndices: number[];
-      claudeIndices: number[];
-      codexIndices: number[];
-      geminiIndices: number[];
-    }
-  | {
-      brand: 'fennoAI';
-      openaiIndices: number[];
-      claudeIndices: number[];
-      codexIndices: number[];
-      geminiIndices: number[];
-    }
-  | {
-      brand: 'qiniuCloud';
-      openaiIndices: number[];
-      claudeIndices: number[];
-      codexIndices: number[];
-      geminiIndices: number[];
-    }
-  | {
-      brand: 'aiCodeMirror';
-      openaiIndices: number[];
-      claudeIndices: number[];
-      codexIndices: number[];
-      geminiIndices: number[];
-    }
-  | {
-      brand: 'kimi';
-      openaiIndices: number[];
-      claudeIndices: number[];
-      codexIndices: number[];
-      geminiIndices: number[];
-    };
+  | { brand: 'openaiCompatibility'; name: string; index: number };
 
 export interface ProviderResourceFlags {
   cloakEnabled?: boolean;
@@ -90,39 +43,39 @@ export interface ProviderResourceFlags {
 }
 
 export interface ProviderResource {
-  /** 稳定 id,用作 React key 与选中态判断 */
+  /** Stable id used as React key and for selection state. */
   id: string;
   brand: ProviderBrand;
-  /** 在原数组中的下标 */
+  /** Index in the original array. */
   originalIndex: number;
-  /** 表格 key 列显示名(OpenAI=name,其余=null) */
+  /** Display name for the key column (OpenAI: name, others: null). */
   name: string | null;
-  /** 备用展示文字(API 密钥脱敏或 fallback) */
+  /** Fallback display text (masked API key or placeholder). */
   identifier: string;
-  /** apiKey 脱敏预览,展示用 */
+  /** Masked API key preview for display. */
   apiKeyPreview: string | null;
-  /** 用于 selector 的真实 apiKey;OpenAI 因为多密钥这里返回 null */
+  /** Real apiKey for the selector; OpenAI returns null because it has several keys. */
   apiKey: string | null;
   authIndex: string | null;
   baseUrl: string | null;
   proxyUrl: string | null;
   prefix: string | null;
   modelCount: number;
-  /** 去重后的模型名, 供筛选/搜索用 */
+  /** Deduplicated model names for filtering and search. */
   models: string[];
-  /** 排序用优先级,未配置时为 0 */
+  /** Sort priority, 0 when not configured. */
   priority: number;
   headerCount: number;
   excludedModelCount: number;
-  /** 仅 OpenAI 有意义,其它 brand 该字段不展示但保留 */
+  /** Only meaningful for OpenAI; kept but hidden for other brands. */
   apiKeyEntryCount: number;
-  /** 是否被禁用(各 brand 判定规则不同) */
+  /** Disabled flag (each brand has its own rule). */
   disabled: boolean;
-  /** 额外能力旗标 */
+  /** Extra capability flags. */
   flags: ProviderResourceFlags;
-  /** 删除/更新使用的 selector */
+  /** Selector used by delete and update. */
   selector: ProviderResourceSelector;
-  /** 原始 raw config,Sheet 表单初始化用 */
+  /** Raw backend config used to initialize the sheet form. */
   raw: unknown;
 }
 
@@ -136,7 +89,6 @@ export interface NativeSection {
 }
 
 export interface ProviderGroup {
-  ambiguousProtocols?: SponsorProtocol[];
   nativeSections?: NativeSection[];
   id: ProviderBrand;
   resources: ProviderResource[];
@@ -147,16 +99,9 @@ export interface ProviderSnapshot {
   groups: ProviderGroup[];
 }
 
-export interface SponsorProviderRaw {
-  openai: Array<{ config: OpenAIProviderConfig; index: number }>;
-  claude: Array<{ config: ProviderKeyConfig; index: number }>;
-  codex: Array<{ config: ProviderKeyConfig; index: number }>;
-  gemini: Array<{ config: GeminiKeyConfig; index: number }>;
-}
-
 /**
- * 通用 Sheet 表单值。
- * Gemini/Codex/Claude/Vertex/OpenAI 共用基础字段,各自启用 advanced 区。
+ * Shared sheet form values.
+ * Gemini/Codex/Claude/Vertex/OpenAI share the base fields and enable their own advanced areas.
  */
 export interface ModelEntryInput extends ModelOptionsInput {
   /** Only used by the OAuth alias editor. */
@@ -170,23 +115,6 @@ export interface ModelEntryInput extends ModelOptionsInput {
   thinkingJson?: string;
   thinkingLevels?: ThinkingLevel[];
   thinkingLevelsTouched?: boolean;
-}
-
-export type SponsorProtocol = 'openai' | 'codex' | 'claude' | 'gemini';
-
-export interface SponsorKeyEntryInput extends ProviderBehaviorOptions {
-  protocol: SponsorProtocol;
-  apiKey: string;
-  existingApiKey?: string;
-  baseUrl: string;
-  proxyUrl: string;
-  prefix: string;
-  disabled: boolean;
-  disableCooling?: boolean;
-  runtimePolicy?: RuntimePolicyDraft;
-  priority?: number;
-  weight?: number;
-  models: ModelEntryInput[];
 }
 
 export interface ApiKeyEntryInput {
@@ -210,9 +138,9 @@ export interface CloakInput {
 
 export interface ProviderEntryFormInput extends ProviderBehaviorOptions, NativeKeyOptions {
   memberModes?: MemberModes;
-  /** OpenAI 创建时只在 apiKeyEntries 中传 */
+  /** On OpenAI create the key is passed only through apiKeyEntries. */
   apiKey: string;
-  /** OpenAI 必填,其余 brand 不展示 */
+  /** Required for OpenAI, hidden for other brands. */
   name: string;
   baseUrl: string;
   proxyUrl: string;
@@ -223,19 +151,17 @@ export interface ProviderEntryFormInput extends ProviderBehaviorOptions, NativeK
   priority?: number;
   weight?: number;
 
-  /** 高级折叠区 */
+  /** Advanced section. */
   models: ModelEntryInput[];
   headers: Array<{ key: string; value: string }>;
   excludedModelsText: string;
 
-  /** Codex 专属 */
+  /** Codex only. */
   websockets?: boolean;
-  /** Claude 专属 */
+  /** Claude only. */
   cloak?: CloakInput;
   fingerprintProfile?: string;
   /** Temporary selection for connectivity tests only; never persisted in backend config. */
   testModel?: string;
   apiKeyEntries?: ApiKeyEntryInput[];
-  /** APIKEY.FUN stores one grouped key per platform protocol. */
-  sponsorKeyEntries?: SponsorKeyEntryInput[];
 }

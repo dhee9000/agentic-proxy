@@ -5,8 +5,6 @@ import { IconLoader2, IconPencil } from '@/components/ui/icons';
 import type { ProviderRecentUsageMap } from '@/components/providers/utils';
 import { useNotificationStore } from '@/stores';
 import { PROVIDER_DESCRIPTORS } from '../descriptors';
-import { allSponsorProtocolsBlocked } from '../sponsorBundle';
-import { isMultiProtocolSponsorBrand } from '../sponsorDefinitions';
 import type {
   NativeSection,
   ProviderBrand,
@@ -17,7 +15,6 @@ import type {
 import type { UseProviderWorkbenchResult } from '../useProviderWorkbench';
 import { BaseProviderForm } from './forms/BaseProviderForm';
 import { ResourceDetailView } from './ResourceDetailView';
-import { SponsorProviderForm } from './forms/SponsorProviderForm';
 import { BrandLogo } from '../components/BrandLogo';
 import { ProviderPicker } from '../components/ProviderPicker';
 import formStyles from './forms/sharedForm.module.scss';
@@ -94,13 +91,7 @@ export function ProviderSheet({
   const descriptor = PROVIDER_DESCRIPTORS[state.brand];
   const isEditingForm = state.mode !== 'pick' && state.mode !== 'detail';
   const formMutating = submitting || mutationDisabled;
-  const ambiguousProtocols = workbench.snapshot?.groups.find(
-    (group) => group.id === state.brand
-  )?.ambiguousProtocols;
-  const sponsorBlocked =
-    isMultiProtocolSponsorBrand(state.brand) &&
-    allSponsorProtocolsBlocked(state.brand, ambiguousProtocols);
-  const submitDisabled = sponsorBlocked || formMutating || (state.mode === 'edit' && !isDirty);
+  const submitDisabled = formMutating || (state.mode === 'edit' && !isDirty);
 
   const confirmDiscardIfDirty = useCallback((): Promise<boolean> => {
     if (!isEditingForm || !isDirty || submitting) {
@@ -217,21 +208,6 @@ export function ProviderSheet({
           mutating={formMutating}
           formId={formId}
           onNativeSubmit={handleNativeSubmit}
-          onDirtyChange={handleDirtyChange}
-        />
-      );
-    }
-    if (isMultiProtocolSponsorBrand(state.brand)) {
-      return (
-        <SponsorProviderForm
-          ambiguousProtocols={ambiguousProtocols}
-          key={viewKey}
-          brand={state.brand}
-          resource={state.resource}
-          mode={state.mode}
-          mutating={formMutating}
-          formId={formId}
-          onSubmit={state.mode === 'create' ? handleCreate : handleUpdate}
           onDirtyChange={handleDirtyChange}
         />
       );

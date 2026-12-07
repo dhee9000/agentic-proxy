@@ -95,18 +95,14 @@ describe('system page', () => {
     );
   });
 
-  test('quick links are titles only; the destructive clear-login note stays visible', async () => {
+  test('the about card attributes the upstream once; the destructive clear-login note stays visible', async () => {
     await i18n.changeLanguage('en');
     const html = stripSvg(renderPage(SystemPage));
-    const quickLinks = html.slice(html.indexOf(i18n.t('system_info.quick_links_title')));
-    const cards = quickLinks.match(/<a href="https:[\s\S]*?<\/a>/g) ?? [];
-    expect(cards).toHaveLength(3);
-    for (const card of cards) {
-      // Icon, then a content block holding only the title line.
-      expect(card).toMatch(/<div[^>]*><svg\/><\/div><div><div>[^<]+<svg\/><\/div><\/div><\/a>$/);
-    }
-    // The title row directly precedes the links: no description paragraph between them.
-    expect(quickLinks).toMatch(/^[^<]*<\/div><\/div><div><a href=/);
+    const upstream = html.match(/<a[^>]*href="https:\/\/github\.com\/router-for-me\/CLIProxyAPI"[^>]*>/g) ?? [];
+    expect(upstream).toHaveLength(1);
+    expect(html).toContain(i18n.t('system_info.upstream'));
+    // The upstream repositories are attribution, not product identity: no link cards remain.
+    expect(html).not.toContain('Cli-Proxy-API-Management-Center');
     expect(html).toMatch(new RegExp(`<p[^>]*>${i18n.t('system_info.clear_login_desc')}</p>`));
   });
 });

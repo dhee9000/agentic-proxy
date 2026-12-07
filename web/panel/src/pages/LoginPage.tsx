@@ -11,7 +11,7 @@ import { prefersReducedMotion } from '@/hooks/motion';
 import { detectApiBaseFromLocation, normalizeApiBase } from '@/utils/connection';
 import { LANGUAGE_LABEL_KEYS, LANGUAGE_ORDER } from '@/utils/constants';
 import { isSupportedLanguage } from '@/utils/language';
-import { INLINE_LOGO_JPEG } from '@/assets/logoInline';
+import { Brand, Wordmark } from '@/components/common/Brand';
 import type { ApiError } from '@/types';
 import { LegacyBackendError } from '@/services/api/legacyBackendProbe';
 import { DotMatrixHero } from './login/DotMatrixHero';
@@ -21,15 +21,10 @@ import styles from './LoginPage.module.scss';
 
 export type LoginPhase = 'idle' | 'connecting' | 'success' | 'exiting';
 
-/** 左上角品牌名：产品全称，所有语言下保持英文，不走 i18n */
-export const LOGIN_BRAND_NAME = 'agentic-proxy';
-
-/** 语言下拉层最小宽度：最长的语言名（繁體中文（台灣））单行显示 */
+/** Minimum width of the language dropdown so the longest language name fits on one line. */
 const LANGUAGE_DROPDOWN_MIN_WIDTH = 180;
 
-/**
- * 将 API 错误转换为本地化的用户友好消息
- */
+/** Convert an API error into a localized, user-friendly message. */
 function getLocalizedErrorMessage(error: unknown, t: (key: string) => string): string {
   if (error instanceof LegacyBackendError) return t('login.error_legacy_backend');
   const apiError = error as Partial<ApiError>;
@@ -59,7 +54,7 @@ function getLocalizedErrorMessage(error: unknown, t: (key: string) => string): s
     return `HTTP ${status}: ${summary}${backendDetail}`;
   };
 
-  // 根据 HTTP 状态码判断
+  // By HTTP status
   if (status === 401) {
     return withHttpStatus(t('login.error_unauthorized'));
   }
@@ -73,7 +68,7 @@ function getLocalizedErrorMessage(error: unknown, t: (key: string) => string): s
     return withHttpStatus(t('login.error_server'));
   }
 
-  // 根据 axios 错误码判断
+  // By axios error code
   if (code === 'ECONNABORTED' || message.toLowerCase().includes('timeout')) {
     return t('login.error_timeout');
   }
@@ -84,12 +79,12 @@ function getLocalizedErrorMessage(error: unknown, t: (key: string) => string): s
     return t('login.error_ssl');
   }
 
-  // 检查 CORS 错误
+  // CORS
   if (message.toLowerCase().includes('cors') || message.toLowerCase().includes('cross-origin')) {
     return t('login.error_cors');
   }
 
-  // 默认错误消息
+  // Default
   return withHttpStatus(t('login.error_invalid'));
 }
 
@@ -105,7 +100,8 @@ export function LoginPage() {
   const restoreSession = useAuthStore((state) => state.restoreSession);
 
   const detectedBase = useMemo(() => detectApiBaseFromLocation(), []);
-  // 首帧即用已保存的连接信息填好表单：没有可恢复会话时表单直接出现，不闪启动画面
+  // Prefill the form from the saved connection on the first frame: with no restorable session
+  // the form appears directly instead of flashing the splash screen.
   const [apiBase, setApiBase] = useState(() => useAuthStore.getState().apiBase || detectedBase);
   const [managementKey, setManagementKey] = useState(
     () => useAuthStore.getState().managementKey || ''
@@ -117,7 +113,7 @@ export function LoginPage() {
     return remembered || Boolean(key);
   });
   const [phase, setPhase] = useState<LoginPhase>('idle');
-  // 仅在确实会自动登录时显示启动画面
+  // Only show the splash when auto-login will actually run.
   const [autoLoading, setAutoLoading] = useState(() =>
     useAuthStore.getState().hasRestorableSession()
   );
@@ -175,14 +171,15 @@ export function LoginPage() {
         const autoLoggedIn = await restoreSession();
         if (autoLoggedIn) {
           setAutoLoginSuccess(true);
-          // 每次打开都会经过启动画面：网络快时补足最短停留，避免一闪而过；网络慢时不再额外等待
+          // Every open passes through the splash: pad to the minimum hold on fast networks so it
+          // does not flash by; on slow networks do not wait any longer.
           const { splashMin } = getLoginTransitionTimings(prefersReducedMotion());
           const elapsed = performance.now() - splashStartedAt;
           leaveTo(redirectTarget, Math.max(0, splashMin - elapsed));
         } else {
-          // 按最新的已保存信息回填表单（restoreSession 可能迁移了旧版存储）。
-          // 自动登录被 401 拒绝时全局会登出并清空存储，此时保留首帧填入的地址与密钥，
-          // 用户修正后即可直接重试，自定义地址也不会丢失。
+          // Refill the form from the latest saved values (restoreSession may have migrated old
+          // storage). When auto-login is rejected with 401 the app logs out and clears storage;
+          // keep the first-frame address and key so the user can correct and retry.
           const stored = useAuthStore.getState();
           setApiBase((previous) => stored.apiBase || previous || detectedBase);
           setManagementKey((previous) => stored.managementKey || previous);
@@ -207,7 +204,7 @@ export function LoginPage() {
     }
 
     const baseToUse = apiBase ? normalizeApiBase(apiBase) : detectedBase;
-    // 先进入 connecting：登录成功瞬间 isAuthenticated 变真时不会被立即重定向打断
+    // Enter connecting first so the redirect does not interrupt the moment isAuthenticated flips.
     setPhase('connecting');
     setError('');
     try {
@@ -251,15 +248,10 @@ export function LoginPage() {
       </div>
 
       <div className={styles.formPanel}>
-        {/* 自动登录启动页自带大徽标与品牌名，此时不再渲染顶栏，避免重复 */}
+        {/* The auto-login splash carries the brand itself; skip the top bar to avoid repeating it. */}
         {!showSplash && (
           <header className={styles.topBar}>
-            <div className={styles.brandMark}>
-              <img src={INLINE_LOGO_JPEG} alt="" className={styles.brandLogo} />
-              <span className={styles.brandName} title={LOGIN_BRAND_NAME}>
-                {LOGIN_BRAND_NAME}
-              </span>
-            </div>
+            <Brand markSize={32} className={styles.brandMark} />
             <Select
               className={styles.languageSelect}
               dropdownClassName={styles.languageDropdown}
@@ -277,9 +269,8 @@ export function LoginPage() {
         <main className={styles.main}>
           {showSplash ? (
             <div className={styles.splash} role="status" aria-live="polite">
-              <img src={INLINE_LOGO_JPEG} alt="" className={styles.splashLogo} />
+              <Brand markSize={32} className={styles.splashBrand} />
               <div className={styles.splashText}>
-                <h1 className={styles.splashTitle}>{t('splash.title')}</h1>
                 <p className={styles.splashSubtitle}>{t('splash.subtitle')}</p>
               </div>
               <div className={styles.splashLoader} aria-hidden="true">
@@ -288,7 +279,9 @@ export function LoginPage() {
             </div>
           ) : (
             <div className={styles.column}>
-              <h1 className={styles.title}>{t('splash.subtitle')}</h1>
+              <h1 className={styles.title}>
+                <Wordmark />
+              </h1>
               <LoginForm
                 apiBase={apiBase}
                 detectedBase={detectedBase}

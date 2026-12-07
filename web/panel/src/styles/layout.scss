@@ -19,8 +19,8 @@
   min-height: 100vh;
   height: 100vh;
   overflow: hidden;
-  // 与 .page-transition__layer 的不透明填充保持同色：外壳一旦用渐变，
-  // main-content 的 padding 圈就会和内容层拼出一道 4~7 级色差的硬边，看着像每页都有边框。
+  // Same colour as the opaque fill of .page-transition__layer: with a gradient on the shell the
+  // main-content padding ring would meet the content layer in a visible hard edge.
   background: var(--bg-secondary);
   color: var(--text-primary);
 
@@ -448,37 +448,13 @@
   .sidebar-brand {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     min-width: 0;
     flex: 1;
+    min-height: 30px;
     padding: 0 6px;
+    font-size: 17px;
     color: var(--text-primary);
-  }
-
-  .sidebar-brand-logo {
-    width: 30px;
-    height: 30px;
-    object-fit: contain;
-    border-radius: 7px;
-    box-shadow: none;
-    flex-shrink: 0;
-  }
-
-  .sidebar-brand-text {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    line-height: 1.15;
-  }
-
-  .sidebar-brand-title {
-    min-width: 0;
-    overflow: hidden;
-    color: var(--text-primary);
-    font-size: 15px;
-    font-weight: 800;
-    letter-spacing: 0;
-    white-space: nowrap;
   }
 
   .nav-section {
@@ -641,7 +617,7 @@
       }
     }
 
-    // 「你在这里」：强调色只在这里出现一次，淡底 + 强调色文字。
+    // "You are here": the accent appears once, as a tinted background with accent text.
     &.active {
       background: color-mix(in srgb, var(--primary-color) 11%, transparent);
       color: var(--primary-active);
@@ -961,8 +937,8 @@
   }
 }
 
-// 仅桌面端：移动端侧栏本身依赖 transform 收起，不叠加入场。
-// 总时长不超过揭幕时长（640ms），揭幕结束时类名撤销不会跳变。
+// Desktop only: the mobile sidebar collapses via transform and gets no entrance.
+// Total duration stays under the reveal (640ms) so removing the class does not jump.
 @keyframes shellSidebarIn {
   from {
     opacity: 0;

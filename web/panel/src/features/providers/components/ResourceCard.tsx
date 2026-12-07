@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { IconEye, IconPencil, IconTrash2 } from '@/components/ui/icons';
 import { ToggleSwitch } from '@/components/ui/ToggleSwitch';
 import { ProviderStatusBar } from '@/components/providers/ProviderStatusBar';
-import { getSponsorBaseUrl, isSponsorResource, type ResourceUsage } from '../resourceView';
+import type { ResourceUsage } from '../resourceView';
 import type { ProviderResource } from '../types';
 import styles from './ResourceCard.module.scss';
 import statusBarStyles from './providerStatusBar.module.scss';
@@ -12,7 +12,7 @@ interface ResourceCardProps {
   resource: ProviderResource;
   selected: boolean;
   disableMutations: boolean;
-  /** Recent request health; null for sponsor bundles and before usage loads. */
+  /** Recent request health; null before usage loads. */
   usage: ResourceUsage | null;
   /** One-shot cascade delay on first data arrival; omitted afterwards. */
   enterDelayMs?: number;
@@ -41,15 +41,10 @@ export function ResourceCard({
 }: ResourceCardProps) {
   const { t } = useTranslation();
   const titleId = useId();
-  const sponsor = isSponsorResource(resource);
-  const protocols = resource.flags.protocols ?? [];
-
   const named = Boolean(resource.name);
   const title = resource.name ?? resource.apiKeyPreview ?? resource.identifier;
   const subParts: string[] = [];
-  if (sponsor) {
-    subParts.push(resource.apiKeyPreview ?? t('providersPage.status.notConfigured'));
-  } else if (resource.brand === 'openaiCompatibility') {
+  if (resource.brand === 'openaiCompatibility') {
     const extra = resource.apiKeyEntryCount > 1 ? ` +${resource.apiKeyEntryCount - 1}` : '';
     subParts.push(`${resource.apiKeyPreview ?? '—'}${extra}`);
   } else {
@@ -58,12 +53,7 @@ export function ResourceCard({
   }
 
   let endpoint: ReactNode;
-  const sponsorBaseUrl = sponsor ? getSponsorBaseUrl(resource) : null;
-  if (sponsorBaseUrl) {
-    endpoint = sponsorBaseUrl;
-  } else if (sponsor) {
-    endpoint = <span className={styles.endpointNote}>{t('providersPage.status.notSet')}</span>;
-  } else if (resource.baseUrl) {
+  if (resource.baseUrl) {
     endpoint = resource.baseUrl;
   } else if (resource.brand === 'claude') {
     endpoint = (
@@ -75,9 +65,8 @@ export function ResourceCard({
   } else {
     endpoint = <span className={styles.endpointNote}>{t('providersPage.status.notSet')}</span>;
   }
-  const endpointTitle = sponsor
-    ? (sponsorBaseUrl ?? undefined)
-    : (resource.baseUrl ?? (resource.brand === 'claude' ? CLAUDE_DEFAULT_BASE_URL : undefined));
+  const endpointTitle =
+    resource.baseUrl ?? (resource.brand === 'claude' ? CLAUDE_DEFAULT_BASE_URL : undefined);
 
   const chips: ReactNode[] = [];
   if (resource.prefix) {
@@ -99,28 +88,22 @@ export function ResourceCard({
       {label}
     </span>
   );
-  if (sponsor) {
-    protocols.forEach((protocol) =>
-      chips.push(tag(protocol, t(`providersPage.sponsor.protocols.${protocol}`)))
-    );
-  } else {
-    chips.push(metric('models', t('providersPage.table.metrics.models'), resource.modelCount));
-    if (resource.brand === 'openaiCompatibility') {
-      chips.push(metric('keys', t('providersPage.table.metrics.keys'), resource.apiKeyEntryCount));
-    }
-    chips.push(metric('headers', t('providersPage.table.metrics.headers'), resource.headerCount));
-    if (resource.priority !== 0) {
-      chips.push(metric('priority', t('providersPage.toolbar.sort.priority'), resource.priority));
-    }
-    if ((resource.brand === 'codex' || resource.brand === 'xai') && resource.flags.websockets) {
-      chips.push(tag('ws', t('providersPage.table.websocketsTag')));
-    }
-    if (resource.brand === 'claude' && resource.flags.cloakEnabled) {
-      chips.push(tag('cloak', t('providersPage.table.cloakTag')));
-    }
-    if (resource.brand === 'claude' && resource.flags.claudeCodeCliProfile) {
-      chips.push(tag('cli-profile', t('providersPage.table.cliProfileTag')));
-    }
+  chips.push(metric('models', t('providersPage.table.metrics.models'), resource.modelCount));
+  if (resource.brand === 'openaiCompatibility') {
+    chips.push(metric('keys', t('providersPage.table.metrics.keys'), resource.apiKeyEntryCount));
+  }
+  chips.push(metric('headers', t('providersPage.table.metrics.headers'), resource.headerCount));
+  if (resource.priority !== 0) {
+    chips.push(metric('priority', t('providersPage.toolbar.sort.priority'), resource.priority));
+  }
+  if ((resource.brand === 'codex' || resource.brand === 'xai') && resource.flags.websockets) {
+    chips.push(tag('ws', t('providersPage.table.websocketsTag')));
+  }
+  if (resource.brand === 'claude' && resource.flags.cloakEnabled) {
+    chips.push(tag('cloak', t('providersPage.table.cloakTag')));
+  }
+  if (resource.brand === 'claude' && resource.flags.claudeCodeCliProfile) {
+    chips.push(tag('cli-profile', t('providersPage.table.cliProfileTag')));
   }
 
   const cardClass = [

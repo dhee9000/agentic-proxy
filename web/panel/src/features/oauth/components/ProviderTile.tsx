@@ -1,10 +1,10 @@
-import { useId, useState, type CSSProperties } from 'react';
+import { useId, useState, type CSSProperties, type ReactNode } from 'react';
 import { IconPlus } from '@/components/ui/icons';
 import type { ProviderFlowState } from '../hooks/useOAuthFlows';
 import { BrandGlyph } from './BrandGlyph';
 import styles from './ProviderTile.module.scss';
 
-/** 首屏磁贴级联：起点让位给头部（140ms），级差 30ms，整组封顶 360ms。 */
+/** First-screen cascade: starts after the header (140ms), 30ms steps, capped at 360ms. */
 const TILE_BASE_DELAY_MS = 140;
 const TILE_STAGGER_MS = 30;
 const TILE_MAX_DELAY_MS = 360;
@@ -17,12 +17,14 @@ export interface ProviderTileProps {
   status?: ProviderFlowState['status'];
   statusLabel?: string;
   onOpen: () => void;
+  /** Optional "How to Connect" disclosure rendered under the tile row. */
+  guide?: ReactNode;
 }
 
 /**
- * 提供商磁贴：整块可点（stretched button），点击即开始登录并打开授权对话框。
- * 副行平时说明登录方式，登录进行中改为实时状态 —— 对话框关着也能看到后台进度。
- * 赞助商不走磁贴，见 SponsorCard。
+ * Provider tile: the whole block is clickable (stretched button); clicking starts the login
+ * and opens the authorization dialog. The caption describes the login method and switches to
+ * live status while a login runs, so background progress is visible with the dialog closed.
  */
 export function ProviderTile({
   label,
@@ -32,9 +34,10 @@ export function ProviderTile({
   status,
   statusLabel,
   onOpen,
+  guide,
 }: ProviderTileProps) {
   const captionId = useId();
-  // 挂载时捕获延迟：之后的重渲染（状态轮询）不重播入场
+  // Capture the delay on mount: later re-renders (status polling) do not replay the entrance.
   const [enterDelay] = useState(
     () => `${Math.min(TILE_BASE_DELAY_MS + index * TILE_STAGGER_MS, TILE_MAX_DELAY_MS)}ms`
   );
@@ -72,6 +75,7 @@ export function ProviderTile({
       <span className={styles.trail} aria-hidden="true">
         <IconPlus size={15} />
       </span>
+      {guide ? <div className={styles.guide}>{guide}</div> : null}
     </div>
   );
 }

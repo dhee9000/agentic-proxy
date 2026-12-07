@@ -8,72 +8,21 @@
   outline: none;
 }
 
-/* ---------- 合作方说明条：只在有注册入口时出现 ---------- */
+/* ---------- Connect guidance: a small disclosure above the toolbar ---------- */
 
-.note {
+.guideRow {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px 10px 10px;
-  border-radius: 12px;
-  border: 1px solid var(--border-color);
-  background: color-mix(in srgb, var(--bg-primary) 70%, transparent);
-}
-
-.noteKimi {
-  border-color: color-mix(in srgb, #3b82f6 26%, var(--border-color));
-  background: color-mix(in srgb, #3b82f6 5%, var(--bg-primary));
-}
-
-.noteText {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  flex: 1;
   min-width: 0;
 }
 
-.noteTitle {
-  font-size: 13.5px;
-  font-weight: 650;
-  color: var(--text-primary);
+.emptyGuide {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: 4px;
 }
 
-.linkPill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-  padding: 7px 12px;
-  border-radius: $radius-full;
-  border: 1px solid var(--border-primary);
-  background: var(--bg-secondary);
-  color: var(--text-primary);
-  font-size: 12.5px;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-  transition:
-    border-color var(--dur-hover) var(--ease-out-strong),
-    transform var(--dur-press) var(--ease-out-strong);
-
-  &:active {
-    transform: scale(0.97);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--primary-color);
-    outline-offset: 2px;
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .linkPill:hover {
-    border-color: var(--text-secondary);
-  }
-}
-
-/* ---------- 工具栏行：筛选在左，为当前品牌追加在右 ---------- */
+/* ---------- Toolbar row: filters left, add-for-brand right ---------- */
 
 .toolbarRow {
   display: flex;
@@ -87,7 +36,7 @@
   }
 }
 
-/* ---------- 网格 ---------- */
+/* ---------- Grid ---------- */
 
 .grid {
   display: grid;
@@ -96,7 +45,7 @@
   align-items: stretch;
 }
 
-/* ---------- 空状态 ---------- */
+/* ---------- Empty state ---------- */
 
 .empty {
   display: flex;
@@ -192,23 +141,14 @@
 }
 
 @include mobile {
-  .note {
-    flex-wrap: wrap;
-  }
-
-  .linkPill {
-    margin-left: 40px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .linkPill,
   .primaryPill,
   .ghostPill {
     transition: none;
   }
 
-  .linkPill:active,
   .primaryPill:active:not(:disabled),
   .ghostPill:active:not(:disabled) {
     transform: none;
