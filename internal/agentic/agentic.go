@@ -99,9 +99,8 @@ func (e *Extensions) ServerOptions() []api.ServerOption {
 			if e.Sessions != nil {
 				e.Sessions.RegisterRoutes(group)
 			}
-			if e.ClickHouse != nil {
-				e.ClickHouse.RegisterRoutes(group)
-			}
+			// Nil-safe: a disabled sink still serves the status route.
+			e.ClickHouse.RegisterRoutes(group)
 		}),
 	}
 	if e.ClickHouse != nil {
