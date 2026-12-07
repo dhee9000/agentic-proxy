@@ -144,6 +144,9 @@
 
   .actions {
     justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: 100%;
   }
 }
 
