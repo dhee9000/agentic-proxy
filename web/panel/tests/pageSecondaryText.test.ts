@@ -36,27 +36,29 @@ const sectionFrom = (html: string, marker: string) => {
 };
 
 describe('dashboard', () => {
-  test('KPI cards are a label, a number and one line of context; no InfoTips', async () => {
+  test('hero keeps the verdict title, glass panel and pulse; KPI cards are label, number, context', async () => {
     await i18n.changeLanguage('en');
     const html = renderPage(DashboardPage);
     expect(infoTipNames(html)).toEqual([]);
+    expect(html).toMatch(/<h1[^>]*>Waiting to connect<span[^>]*>\.<\/span><\/h1>/);
+    expect(html).toContain(`>${i18n.t('dashboard.hero_requests_label')}</span>`);
 
     const kpis = stripSvg(sectionFrom(html, `aria-label="${i18n.t('dashboard_v2.kpi_aria')}"`));
     const cards = kpis.match(/<article\b[\s\S]*?<\/article>/g) ?? [];
-    expect(cards).toHaveLength(4);
+    expect(cards).toHaveLength(5);
     for (const card of cards) {
       expect(card).toMatch(
-        /^<article[^>]*><span>[^<]+<\/span><span><strong[^>]*>[^<]+<\/strong><\/span><span>[^<]+<\/span><\/article>$/
+        /^<article[^>]*><span>[^<]+<\/span><span><strong>[^<]+<\/strong><\/span><span>[^<]+<\/span>/
       );
     }
     expect(cards[0]).toContain(`>${i18n.t('dashboard_v2.kpi_requests')}</span>`);
-    expect(cards[3]).toContain(`>${i18n.t('dashboard_v2.credentials_empty')}</span>`);
+    expect(cards[1]).toContain(`>${i18n.t('dashboard_v2.kpi_success_rate')}</span>`);
+    expect(cards[4]).toContain(`>${i18n.t('dashboard_v2.credentials_empty')}</span>`);
   });
 
-  test('card headers are a title with a meta line or link; empty states speak in the product voice', async () => {
+  test('panel headers are a title with a meta line or link; empty states speak in the product voice', async () => {
     await i18n.changeLanguage('en');
     const html = stripSvg(renderPage(DashboardPage));
-    expect(html).toMatch(/<header[^>]*><h1>Dashboard<\/h1>/);
     for (const title of ['quota_title', 'live_title', 'recent_title']) {
       expect(html).toMatch(
         new RegExp(`<header[^>]*><h2>${i18n.t(`dashboard_v2.${title}`)}</h2>(<span>|<a )`)

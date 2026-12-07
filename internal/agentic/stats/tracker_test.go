@@ -56,6 +56,9 @@ func TestSummarizeTodayWithComparison(t *testing.T) {
 	if s.Trend[13].Tokens["claude-fable-5-1"] != 1110 || s.Trend[15].Tokens["gpt-5.5"] != 40 {
 		t.Fatalf("trend = %+v", s.Trend)
 	}
+	if s.Trend[13].Models["claude-fable-5-1"] != 1110 || s.Trend[13].Clients["sk-…0001"] != 1110 || s.Trend[15].Clients["sk-…0002"] != 40 {
+		t.Fatalf("trend rows = %+v", s.Trend[13])
+	}
 	if strings.Join(s.ClientOptions, ",") != "sk-…0001,sk-…0002" {
 		t.Fatalf("client options = %v", s.ClientOptions)
 	}

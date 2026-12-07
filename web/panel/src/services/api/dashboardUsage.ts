@@ -33,7 +33,11 @@ export interface UsageTrendPoint {
   at: string;
   requests: number;
   failed: number;
+  /** Tokens folded to the chart series (top models plus "other"). */
   tokens: Record<string, number>;
+  /** Unfolded per-model and per-client tokens for row sparklines. */
+  models?: Record<string, number>;
+  clients?: Record<string, number>;
 }
 
 export interface UsageSummary {

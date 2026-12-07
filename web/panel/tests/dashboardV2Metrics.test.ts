@@ -9,6 +9,7 @@ import {
   isSubscriptionAccount,
   liveSessions,
   pickWindow,
+  rowSeries,
   sharePercents,
 } from '../src/features/dashboard/metrics';
 import type { AgenticAccount } from '../src/services/api/agenticQuota';
@@ -161,5 +162,25 @@ describe('live sessions and shares', () => {
     expect(formatTimeLeft(now + 30_000, now)).toBe('1m');
     expect(formatTimeLeft(now - 1, now)).toBe('now');
     expect(formatTimeLeft(null, now)).toBe('—');
+  });
+});
+
+describe('row sparklines', () => {
+  test('use per-row tokens when attributed and request counts otherwise', () => {
+    const trend = [
+      {
+        at: 'a',
+        requests: 5,
+        failed: 0,
+        tokens: { m1: 10, other: 3 },
+        models: { m1: 10, m2: 3 },
+        clients: { c1: 13 },
+      },
+      { at: 'b', requests: 7, failed: 1, tokens: { m1: 0, other: 8 }, models: { m2: 8 }, clients: { c1: 8 } },
+      { at: 'c', requests: 2, failed: 0, tokens: { m1: 4 } },
+    ];
+    expect(rowSeries(trend, 'models', 'm2')).toEqual([3, 8, 2]);
+    expect(rowSeries(trend, 'models', 'm1')).toEqual([10, 0, 4]);
+    expect(rowSeries(trend, 'clients', 'c1')).toEqual([13, 8, 2]);
   });
 });

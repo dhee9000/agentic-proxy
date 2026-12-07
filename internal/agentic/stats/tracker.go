@@ -181,12 +181,19 @@ type Share struct {
 	Counters
 }
 
-// TrendPoint is one chart bucket.
+// TrendPoint is one chart bucket. Tokens is folded to the chart series;
+// Models and Clients carry unfolded per-row totals for sparklines.
 type TrendPoint struct {
 	At       time.Time        `json:"at"`
 	Requests int64            `json:"requests"`
 	Failed   int64            `json:"failed"`
 	Tokens   map[string]int64 `json:"tokens"`
+	Models   map[string]int64 `json:"models"`
+	Clients  map[string]int64 `json:"clients"`
+}
+
+func newTrendPoint(start int64) *TrendPoint {
+	return &TrendPoint{At: time.Unix(start, 0).UTC(), Tokens: map[string]int64{}, Models: map[string]int64{}, Clients: map[string]int64{}}
 }
 
 // Summary is the dashboard payload for one period.
@@ -295,12 +302,14 @@ func (t *Tracker) Summarize(q Query) Summary {
 			start := bucketStart(hour)
 			p := trend[start]
 			if p == nil {
-				p = &TrendPoint{At: time.Unix(start, 0).UTC(), Tokens: map[string]int64{}}
+				p = newTrendPoint(start)
 				trend[start] = p
 			}
 			p.Requests += c.Requests
 			p.Failed += c.Failed
 			p.Tokens[key.model] += c.TotalTokens
+			p.Models[key.model] += c.TotalTokens
+			p.Clients[key.client] += c.TotalTokens
 		}
 	}
 	t.mu.Unlock()
@@ -340,7 +349,7 @@ func (t *Tracker) Summarize(q Query) Summary {
 	for start := loopStart; start < to.Unix(); start += step {
 		p := trend[start]
 		if p == nil {
-			p = &TrendPoint{At: time.Unix(start, 0).UTC(), Tokens: map[string]int64{}}
+			p = newTrendPoint(start)
 		}
 		folded := map[string]int64{}
 		for _, name := range out.Series {
