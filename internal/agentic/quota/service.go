@@ -45,6 +45,12 @@ type Service struct {
 	inFlightMu   sync.Mutex
 	now          func() time.Time
 	pollDisabled bool
+	// verifyAfter is how long after a 429 the credential is re-polled so a
+	// cooldown that no longer matches upstream (plan upgrade, early reset)
+	// clears itself. verifiedAt debounces that per credential.
+	verifyAfter time.Duration
+	verifiedAt  map[string]time.Time
+	verifiedMu  sync.Mutex
 }
 
 // Enabled reports whether the quota subsystem is on for this config.
@@ -83,14 +89,16 @@ func New(cfg *config.Config) (*Service, error) {
 // NewWithStore builds a service on an existing store (used by tests).
 func NewWithStore(cfg *config.Config, store Store) *Service {
 	s := &Service{
-		cfg:       cfg,
-		store:     store,
-		fetcher:   &UsageFetcher{},
-		interval:  defaultPollInterval,
-		retention: time.Duration(defaultRetentionDays) * 24 * time.Hour,
-		clients:   map[string]*http.Client{},
-		inFlight:  map[string]struct{}{},
-		now:       func() time.Time { return time.Now().UTC() },
+		cfg:         cfg,
+		store:       store,
+		fetcher:     &UsageFetcher{},
+		interval:    defaultPollInterval,
+		retention:   time.Duration(defaultRetentionDays) * 24 * time.Hour,
+		clients:     map[string]*http.Client{},
+		inFlight:    map[string]struct{}{},
+		verifyAfter: 10 * time.Second,
+		verifiedAt:  map[string]time.Time{},
+		now:         func() time.Time { return time.Now().UTC() },
 	}
 	if cfg != nil && cfg.Routing.Quota != nil {
 		q := cfg.Routing.Quota
@@ -286,7 +294,11 @@ func (s *Service) PollAuth(ctx context.Context, auth *coreauth.Auth) error {
 	if result.Credits != nil {
 		snap.Credits = result.Credits
 	}
-	return s.store.PutSnapshot(snap)
+	if errPut := s.store.PutSnapshot(snap); errPut != nil {
+		return errPut
+	}
+	s.ReconcileCooldown(ctx, auth.ID, snap)
+	return nil
 }
 
 // Observe folds rate-limit headers from a proxied response into the store.
@@ -512,6 +524,9 @@ func (h *resultHook) OnResult(ctx context.Context, result coreauth.Result) {
 	if h == nil || h.svc == nil || result.AuthID == "" || result.SkipQuotaObservation {
 		return
 	}
+	if !result.Success && result.Error != nil && result.Error.HTTPStatus == http.StatusTooManyRequests {
+		h.svc.verifyCooldownLater(result.AuthID)
+	}
 	headers := internallogging.GetResponseHeaders(ctx)
 	var signals map[string]string
 	if len(headers) == 0 {
@@ -524,4 +539,37 @@ func (h *resultHook) OnResult(ctx context.Context, result coreauth.Result) {
 	}
 	// Never block the request path on disk writes.
 	go h.svc.Observe(result.AuthID, headers, signals)
+}
+
+// verifyCooldownLater schedules one usage poll for a credential shortly after
+// it was cooled down by a 429, debounced to once per minute per credential.
+// The poll runs ReconcileCooldown, so a cooldown the upstream does not agree
+// with is cleared within seconds instead of waiting for the periodic loop or
+// a manual action.
+func (s *Service) verifyCooldownLater(authID string) {
+	if s == nil || s.pollDisabled {
+		return
+	}
+	now := s.now()
+	s.verifiedMu.Lock()
+	if last, ok := s.verifiedAt[authID]; ok && now.Sub(last) < time.Minute {
+		s.verifiedMu.Unlock()
+		return
+	}
+	s.verifiedAt[authID] = now
+	s.verifiedMu.Unlock()
+	go func() {
+		time.Sleep(s.verifyAfter)
+		manager := s.managerRef()
+		if manager == nil {
+			return
+		}
+		auth, ok := manager.GetByID(authID)
+		if !ok || auth == nil || !Pollable(auth) {
+			return
+		}
+		if errPoll := s.PollAuth(context.Background(), auth); errPoll != nil {
+			log.Debugf("quota: post-429 verification poll for %s failed: %v", authID, errPoll)
+		}
+	}()
 }

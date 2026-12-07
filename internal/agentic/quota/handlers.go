@@ -1,6 +1,7 @@
 package quota
 
 import (
+	coreauth "github.com/router-for-me/CLIProxyAPI/v8/sdk/cliproxy/auth"
 	"net/http"
 	"strconv"
 	"strings"
@@ -105,7 +106,11 @@ func (s *Service) handleRefresh(c *gin.Context) {
 			c.JSON(http.StatusBadGateway, gin.H{"error": errPoll.Error(), "auth_index": auth.Index})
 			return
 		}
-		c.JSON(http.StatusOK, gin.H{"status": "ok", "auth_index": auth.Index})
+		cooldowns := []coreauth.CooldownView{}
+		if live, ok := manager.GetByID(auth.ID); ok && live != nil {
+			cooldowns = coreauth.CooldownSnapshotForAuth(live, s.now())
+		}
+		c.JSON(http.StatusOK, gin.H{"status": "ok", "auth_index": auth.Index, "cooldowns": cooldowns})
 		return
 	}
 	c.JSON(http.StatusNotFound, gin.H{"error": "auth not found"})

@@ -383,3 +383,15 @@ Design spec: `DESIGN.md`. Branches run in parallel, merged by hand.
 
 Not adopted from OMC: plugins and store, community ranking, agent chat,
 OpenRouter pricing sync (cost stays a static table for metered providers).
+
+### Cooldown recovery (2026-12-07)
+
+A credential cooled down by a 429 stayed blocked after a plan upgrade even
+though the usage endpoint showed fresh quota; only the manual "clear cooldown"
+action helped. Fix in `internal/agentic/quota/recover.go`: every successful
+usage poll (manual refresh, periodic loop, or the new debounced verification
+poll 10 s after any 429) runs `ReconcileCooldown`, which calls
+`Manager.ResetQuota` when the credential has a quota-shaped cooldown but every
+window shows remaining share above `headroom-percent` or has passed its reset.
+Auth failures and non-quota cooldowns are left alone. The refresh endpoint now
+returns the credential's remaining cooldowns so the UI can say what it did.
