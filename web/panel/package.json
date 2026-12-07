@@ -12,7 +12,9 @@
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives",
     "verify": "bun run test && bun run lint && bun run build",
     "format": "prettier --write \"src/**/*.{ts,tsx,css,scss}\"",
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit",
+    "locales:sync": "bun scripts/sync-locales.ts",
+    "locales:check": "bun scripts/sync-locales.ts --check"
   },
   "dependencies": {
     "@codemirror/lang-yaml": "^6.1.3",
