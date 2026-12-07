@@ -18,10 +18,12 @@ import { useAuthStore } from '@/stores';
 
 // agentic-proxy: loaded on demand so the stock pages do not pay for it.
 const ObservabilityPage = lazy(() => import('@/features/observability/ObservabilityPage'));
+const PlaygroundPage = lazy(() => import('@/features/playground/PlaygroundPage'));
 
 const createMainRoutes = (supportsPlugin: boolean) => [
   { path: '/', element: <DashboardPage /> },
   { path: '/dashboard', element: <DashboardPage /> },
+  { path: '/playground', element: <Suspense fallback={null}><PlaygroundPage /></Suspense> },
   { path: '/settings', element: <Navigate to="/config" replace /> },
   { path: '/api-keys', element: <Navigate to="/config" replace /> },
   { path: '/quick-start', element: <ProvidersWorkbenchPage fixedBrand="apikeyFun" /> },
