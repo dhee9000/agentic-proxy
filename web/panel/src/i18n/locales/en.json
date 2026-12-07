@@ -1700,8 +1700,8 @@
     "pool_range_to": "to",
     "pool_accounts_count": "{{count}} accounts",
     "pool_of_capacity": "of {{capacity}}%",
-    "pool_kpi_pool_empty": "Pool empty",
-    "pool_kpi_first_empty": "First empty",
+    "pool_kpi_pool_empty": "Pool Empty",
+    "pool_kpi_first_empty": "First Empty",
     "pool_kpi_next_reset": "Next Reset",
     "pool_kpi_burn": "Burn, Last {{lookback}}",
     "pool_not_by": "Not by {{date}}",
@@ -2728,8 +2728,8 @@
     "filter_account": "Account (email or id)",
     "filter_client": "Client",
     "apply": "Apply",
-    "provider_all": "All Providers",
-    "status_all": "All Statuses",
+    "provider_all": "All providers",
+    "status_all": "All statuses",
     "status_ok": "Succeeded",
     "status_failed": "Failed",
     "status_2xx": "2xx",
@@ -2937,6 +2937,9 @@
     "col_rate": "Rate",
     "failures_title": "Failure Causes",
     "failures_empty": "No failures in this period.",
-    "unknown": "unknown"
+    "unknown": "unknown",
+    "filter_provider": "Provider",
+    "filter_model": "Model",
+    "provider_all": "All providers"
   }
 }

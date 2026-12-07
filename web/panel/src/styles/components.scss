@@ -7,7 +7,10 @@
   gap: $spacing-sm;
   border: 1px solid transparent;
   border-radius: $radius-md;
-  padding: 10px 14px;
+  min-height: 32px;
+  padding: 5px 12px;
+  font-size: 13px;
+  line-height: 20px;
   font-weight: 600;
   cursor: pointer;
   transition: all $transition-fast;
@@ -15,6 +18,7 @@
   color: var(--text-primary);
 
   &.btn-primary {
+    min-height: 36px;
     background-color: var(--primary-solid);
     color: var(--primary-contrast, #fff);
     border-color: var(--primary-solid);
@@ -62,8 +66,9 @@
   }
 
   &.btn-sm {
-    padding: 8px 10px;
-    font-size: 14px;
+    min-height: 28px;
+    padding: 3px 10px;
+    font-size: 12px;
   }
 
   &:disabled {
@@ -88,7 +93,10 @@ textarea {
   width: 100%;
   border: 1px solid var(--border-color);
   border-radius: $radius-md;
-  padding: 10px 12px;
+  min-height: 32px;
+  padding: 5px 10px;
+  font-size: 13px;
+  line-height: 20px;
   background-color: var(--bg-secondary);
   color: var(--text-primary);
   transition:
@@ -144,8 +152,7 @@ textarea {
   background-color: var(--bg-primary);
   border: 1px solid var(--border-color);
   border-radius: $radius-lg;
-  box-shadow: var(--shadow);
-  padding: $spacing-lg;
+  padding: 20px;
 }
 
 .card-header {
@@ -163,8 +170,9 @@ textarea {
   .title {
     flex: 1 1 auto;
     min-width: 0;
-    font-size: 18px;
-    font-weight: 700;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 600;
     color: var(--text-primary);
   }
 }

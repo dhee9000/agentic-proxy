@@ -2928,6 +2928,9 @@
     "col_rate": "比率",
     "failures_title": "失败原因",
     "failures_empty": "该时间范围内没有失败。",
-    "unknown": "未知"
+    "unknown": "未知",
+    "filter_provider": "Provider",
+    "filter_model": "Model",
+    "provider_all": "All providers"
   }
 }

@@ -2937,6 +2937,9 @@
     "col_rate": "비율",
     "failures_title": "실패 원인",
     "failures_empty": "이 기간에 실패가 없습니다.",
-    "unknown": "알 수 없음"
+    "unknown": "알 수 없음",
+    "filter_provider": "Provider",
+    "filter_model": "Model",
+    "provider_all": "All providers"
   }
 }

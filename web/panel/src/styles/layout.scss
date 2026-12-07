@@ -730,7 +730,7 @@
 .main-content {
   flex: 1 0 auto;
   min-height: 100%;
-  padding: 70px clamp(20px, 3vw, 48px) 40px;
+  padding: 70px 24px 40px;
   display: flex;
   flex-direction: column;
   gap: $spacing-lg;
@@ -739,7 +739,7 @@
   &.main-content-logs {
     flex: 1 1 auto;
     min-height: 0;
-    padding: 70px clamp(20px, 3vw, 48px) 24px;
+    padding: 70px 24px 24px;
     overflow: hidden;
   }
 

@@ -2937,6 +2937,9 @@
     "col_rate": "Oran",
     "failures_title": "Hata Nedenleri",
     "failures_empty": "Bu dönemde hata yok.",
-    "unknown": "bilinmiyor"
+    "unknown": "bilinmiyor",
+    "filter_provider": "Provider",
+    "filter_model": "Model",
+    "provider_all": "All providers"
   }
 }

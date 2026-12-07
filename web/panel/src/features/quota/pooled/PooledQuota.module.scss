@@ -394,7 +394,8 @@
   font-size: 13px;
 
   th {
-    padding: 6px 10px;
+    height: 36px;
+    padding: 0 12px;
     text-align: left;
     font-size: 12px;
     font-weight: 600;
@@ -404,8 +405,9 @@
   }
 
   td {
-    padding: 9px 10px;
-    vertical-align: top;
+    height: 40px;
+    padding: 6px 12px;
+    vertical-align: middle;
     border-bottom: 1px solid var(--border-color);
     color: var(--text-primary);
   }

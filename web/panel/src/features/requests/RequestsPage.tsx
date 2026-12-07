@@ -187,6 +187,7 @@ export function RequestsPage() {
               onChange={(value) => setFilters((prev) => ({ ...prev, provider: value }))}
               ariaLabel={t('requests.filter_provider')}
               size="sm"
+              className={styles.filterSelect}
             />
             <Select
               value={filters.status ?? ''}
@@ -196,6 +197,7 @@ export function RequestsPage() {
               }
               ariaLabel={t('requests.filter_status')}
               size="sm"
+              className={styles.filterSelect}
             />
             <input
               className={styles.filterInput}

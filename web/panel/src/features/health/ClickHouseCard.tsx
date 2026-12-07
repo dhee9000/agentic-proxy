@@ -235,7 +235,7 @@ export function ClickHouseCard({ state, archive, replaying, disableControls, onR
           <dl className={styles.facts}>
             <div>
               <dt>{t('health.ch_archive_rows')}</dt>
-              <dd>{stats ? formatCompact(stats.rows) : archive.error ? '—' : '…'}</dd>
+              <dd>{stats ? formatCompact(stats.rows) : archive.available === null ? '…' : '—'}</dd>
             </div>
             <div>
               <dt>{t('health.ch_archive_size')}</dt>

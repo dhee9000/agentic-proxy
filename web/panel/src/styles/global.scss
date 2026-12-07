@@ -12,6 +12,10 @@
 body {
   background-color: var(--bg-secondary);
   color: var(--text-primary);
+  font-size: 13px;
+  line-height: 20px;
+  /* Numbers line up in every table and KPI without per-component opt-in. */
+  font-variant-numeric: tabular-nums;
   transition:
     background-color $transition-normal,
     color $transition-normal;

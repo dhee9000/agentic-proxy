@@ -2937,6 +2937,9 @@
     "col_rate": "Tỷ suất",
     "failures_title": "Nguyên Nhân Lỗi",
     "failures_empty": "Không có lỗi trong khoảng thời gian này.",
-    "unknown": "không rõ"
+    "unknown": "không rõ",
+    "filter_provider": "Provider",
+    "filter_model": "Model",
+    "provider_all": "All providers"
   }
 }

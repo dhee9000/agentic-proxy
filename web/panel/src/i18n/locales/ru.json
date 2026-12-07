@@ -2955,6 +2955,9 @@
     "col_rate": "Частота",
     "failures_title": "Причины Ошибок",
     "failures_empty": "Нет ошибок за этот период.",
-    "unknown": "неизвестно"
+    "unknown": "неизвестно",
+    "filter_provider": "Provider",
+    "filter_model": "Model",
+    "provider_all": "All providers"
   }
 }
