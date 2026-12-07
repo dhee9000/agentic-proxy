@@ -2,8 +2,14 @@
     <!-- Listen on all interfaces so the hub can reach it over the LAN/tailnet.
          Keep the box firewalled to the tailnet; the sink authenticates with user/password. -->
     <listen_host>0.0.0.0</listen_host>
-    <!-- Compressed bodies dominate disk; keep merges from thrashing on a NAS. -->
-    <background_pool_size>4</background_pool_size>
+    <!-- Compressed bodies dominate disk; keep merges from thrashing on a NAS.
+         background_pool_size must stay >= merge_tree.number_of_free_entries_in_pool_to_execute_mutation
+         or the server refuses to start. -->
+    <background_pool_size>8</background_pool_size>
+    <merge_tree>
+        <number_of_free_entries_in_pool_to_execute_mutation>4</number_of_free_entries_in_pool_to_execute_mutation>
+        <number_of_free_entries_in_pool_to_execute_optimize_entire_partition>4</number_of_free_entries_in_pool_to_execute_optimize_entire_partition>
+    </merge_tree>
     <max_server_memory_usage_to_ram_ratio>0.6</max_server_memory_usage_to_ram_ratio>
     <logger><level>warning</level></logger>
 </clickhouse>
