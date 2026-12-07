@@ -67,12 +67,10 @@
     "unsaved_changes_message": "You have unsaved changes. Leaving now will discard them. Do you want to leave?"
   },
   "title": {
-    "login": "agentic-proxy",
-    "abbr": "CPAMC"
+    "login": "agentic-proxy"
   },
   "splash": {
-    "title": "CLI Proxy API",
-    "subtitle": "agentic-proxy"
+    "subtitle": "Sign in to the hub"
   },
   "login": {
     "connection_current": "Current URL",
@@ -111,31 +109,29 @@
   },
   "nav": {
     "dashboard": "Dashboard",
-    "quick_start": "Quick Start",
-    "ai_providers": "AI Providers",
-    "auth_files": "Auth Files",
+    "ai_providers": "Providers",
+    "auth_files": "Accounts",
     "oauth": "OAuth Login",
     "routing": "Routing",
-    "quota_management": "Quota Management",
+    "quota_management": "Quota",
     "observability": "Observability",
     "plugins": "Plugins",
-    "config_management": "Config Panel",
-    "logs": "Logs Viewer",
-    "system_info": "Management Center Info",
+    "config_management": "Config",
+    "logs": "Logs",
+    "system_info": "System",
     "playground": "Playground"
   },
   "nav_groups": {
     "operate": "Operate",
-    "gateway": "Gateway",
     "observe": "Observe",
     "plugin_pages": "Plugins",
-    "control": "Control"
+    "control": "Control",
+    "connect": "Connect"
   },
   "nav_meta": {
     "dashboard": "Operations overview",
-    "quick_start": "APIKEY.FUN setup",
     "ai_providers": "Upstream model routing",
-    "auth_files": "Auth files & credentials",
+    "auth_files": "Accounts & credentials",
     "oauth": "OAuth authorization",
     "routing": "Priority tiers and failover",
     "quota_management": "OAuth credential quotas",
@@ -941,7 +937,6 @@
     "kimi_ai_oauth_polling_error": "Failed to check authentication status:",
     "kimi_oauth_title": "Kimi China (kimi.com)",
     "kimi_oauth_button": "Log in to Kimi China",
-    "kimi_sign_up_button": "Sign Up Now",
     "kimi_oauth_hint": "For kimi.com (China) accounts only; international accounts use the kimi.ai entry.",
     "kimi_open_link": "Open Link",
     "kimi_copy_link": "Copy Link",
@@ -998,10 +993,6 @@
     "remote_access_disabled": "This login method is not available for remote access. Please access from localhost.",
     "kimi_oauth_name": "Kimi China",
     "kimi_ai_oauth_name": "Kimi International",
-    "sponsor_site_china": "China",
-    "sponsor_site_international": "International",
-    "sponsor_kimi_caption": "Device code sign-in · accounts are separate per site",
-    "sponsor_sign_up": "Join Open Platform",
     "method_device": "Device code",
     "method_browser": "Browser sign-in",
     "method_plugin": "Plugin",
@@ -1024,7 +1015,6 @@
     "login_proxy_clear": "Clear",
     "login_proxy_invalid": "Invalid proxy URL. Use http, https, socks5 or socks5h with a host (socks5 needs a port), and no path or query.",
     "login_proxy_in_use": "Signing in through proxy",
-    "sign_up_prompt": "No account yet?",
     "copied": "Copied"
   },
   "stats": {
@@ -1493,7 +1483,6 @@
         "network": {
           "title": "Network Configuration",
           "proxy_url": "Proxy URL",
-          "proxy_url_sponsor_hint": "No suitable proxy?",
           "request_retry": "Request Retry Count",
           "max_retry_credentials": "Max Retry Credentials",
           "max_retry_credentials_hint": "Leave empty to keep it unset. Set to 0 or a negative integer to try all available credentials.",
@@ -2098,8 +2087,7 @@
     "models_catalog_refresh_hint": "Update the shared model catalog to get the latest model information.",
     "models_catalog_refresh_success": "Model catalog updated.",
     "models_catalog_refresh_failed": "Model catalog update failed",
-    "title": "Management Center Info",
-    "about_title": "agentic-proxy",
+    "title": "System",
     "models_title": "Available Models",
     "models_desc": "Click “Refresh list” to see the latest available models. If a new model is missing, try “Update model catalog”.",
     "models_loading": "Loading available models...",
@@ -2112,15 +2100,12 @@
     "version_check_error": "Update check failed",
     "version_current_missing": "Server version is unavailable; cannot compare",
     "version_unknown": "Unknown",
-    "quick_links_title": "Quick Links",
-    "link_main_repo": "Main Repository",
-    "link_webui_repo": "WebUI Repository",
-    "link_docs": "Documentation",
     "clear_login_title": "Local Login Data",
     "clear_login_desc": "Clear locally saved login data and sign out.",
     "clear_login_button": "Clear login data",
     "clear_login_confirm": "Clear local login data and sign out now?",
-    "models_catalog_sources_link": "Catalog sources"
+    "models_catalog_sources_link": "Catalog sources",
+    "upstream": "Upstream: CLIProxyAPI"
   },
   "notification": {
     "trusted_proxies_restart_required": "Trusted proxy settings saved. Restart the backend to apply them.",
@@ -2166,7 +2151,7 @@
     "toggle_collapse": "Collapse sidebar",
     "expand": "Expand",
     "collapse": "Collapse",
-    "auth_files_count": "Authentication files: {{count}}"
+    "auth_files_count": "Accounts: {{count}}"
   },
   "footer": {
     "api_version": "CLI Proxy API Version",
@@ -2336,11 +2321,9 @@
     },
     "categories": {
       "title": "Providers",
-      "quickFill": "Quick Fill",
       "activeCount": "{{active}}/{{total}} active"
     },
     "providerNames": {
-      "aiCodeMirror": "AIcodemirror",
       "meta": "Muse (Meta)",
       "gemini": "Gemini",
       "interactions": "Interactions API",
@@ -2348,11 +2331,7 @@
       "xai": "xAI",
       "claude": "Claude",
       "vertex": "Vertex",
-      "openaiCompatibility": "OpenAI Compatible",
-      "apikeyFun": "APIKEY.FUN",
-      "fennoAI": "FennoAI",
-      "qiniuCloud": "Qiniu Cloud",
-      "kimi": "Kimi"
+      "openaiCompatibility": "OpenAI Compatible"
     },
     "table": {
       "metrics": {
@@ -2366,75 +2345,6 @@
       "filterPlaceholder": "Search keys, URLs, prefixes…",
       "emptyBrand": "No {{provider}} configuration yet",
       "noMatch": "No resources match the current filters"
-    },
-    "sponsor": {
-      "protocolSummary": "Anthropic / OpenAI / Gemini / Codex API (Responses)",
-      "detailHint": "{{provider}} is persisted into the matching API key configs by protocol; this view manages them together.",
-      "registerLink": "Register here",
-      "registerNow": "Register now",
-      "dashboardLink": "Dashboard",
-      "emptyRegisterHint": "No configuration yet.",
-      "apiKeyHint": "This key is only written to the selected group/protocol config.",
-      "usageCheck": "Check usage",
-      "usageChecking": "Checking",
-      "usageRemaining": "Remaining: {{amount}} {{unit}}",
-      "usageBreakdown": "Used {{used}} / Limit {{limit}}",
-      "usageStatus": "Status: {{status}}",
-      "usageInvalid": "Invalid key",
-      "usageEmpty": "The endpoint returned no usage data.",
-      "usageApiKeyRequired": "API key is required",
-      "ambiguousProtocols": "Multiple groups match {{protocols}}. Edit those groups in the corresponding provider editor instead.",
-      "aggregationConflict": "This grouped provider contains multiple backend configs or OpenAI keys. Edit it in the source configuration to avoid data loss.",
-      "partialMutationWarning": "The operation failed after one or more protocols may have been updated. The latest configuration was reloaded; review it before retrying.",
-      "groupedKeysTitle": "Grouped keys",
-      "groupedKeysHint": "Platform keys may be bound to a group when created. Each grouped key here manages one protocol, and model discovery only uses that protocol.",
-      "groupedKey": "Grouped key #{{index}}",
-      "addGroupedKey": "Add grouped key",
-      "removeGroupedKey": "Remove grouped key",
-      "protocol": "Group/protocol",
-      "protocolEndpoint": "Current protocol endpoint",
-      "urlMode": "{{provider}} URL",
-      "urlHint": "All URLs use the same API conventions. Saving writes only the endpoint for the current grouped protocol.",
-      "urlOptions": {
-        "aiCodeMirrorGlobal": "Global high-protection route",
-        "aiCodeMirrorDomestic": "Mainland China optimized route",
-        "standard": "Standard URL",
-        "direct": "Direct URL",
-        "domestic": "China mainland route",
-        "overseas": "Overseas route",
-        "mainlandChina": "Mainland China (recommended)",
-        "global": "Global"
-      },
-      "urlOptionDescriptions": {
-        "aiCodeMirrorGlobal": "A high-protection route for global access.",
-        "aiCodeMirrorDomestic": "A route optimized for mainland China networks.",
-        "domestic": "For users and workloads in mainland China; usually lower latency in mainland networks.",
-        "overseas": "For overseas deployments, cross-border access, or workloads that need overseas models.",
-        "mainlandChinaRecommended": "Recommended for users and workloads on mainland China networks.",
-        "global": "For users and workloads in all other regions."
-      },
-      "modelsTitle": "Protocol model settings",
-      "modelsHint": "Configure model allowlists or aliases separately for Codex API, Anthropic, Gemini, and OpenAI-compatible routes.",
-      "protocolModels": {
-        "codex": "Codex API models",
-        "anthropic": "Anthropic models",
-        "gemini": "Gemini models",
-        "openai": "OpenAI-compatible models"
-      },
-      "validation": {
-        "keyRequired": "Enter an API key for every grouped key.",
-        "protocolDuplicate": "Each protocol can only have one grouped key."
-      },
-      "openaiEntries": "OpenAI-compatible keys",
-      "codexEntries": "Codex API keys",
-      "anthropicEntries": "Anthropic keys",
-      "geminiEntries": "Gemini keys",
-      "protocols": {
-        "anthropic": "Anthropic",
-        "openai": "OpenAI Compatible",
-        "gemini": "Gemini",
-        "codexResponses": "Codex API (Responses)"
-      }
     },
     "status": {
       "active": "Active",
@@ -2607,15 +2517,11 @@
       "requests": "Requests"
     },
     "picker": {
-      "featured": "Quick connect",
-      "featuredBadge": "Recommended",
-      "oneKey": "One key for {{count}} protocols",
       "official": "Official APIs",
       "custom": "Custom",
       "connect": "Connect",
       "connected": "{{count}} connected",
-      "onboardingTitle": "Connect your first AI provider",
-      "moreQuickConnect": "More quick-connect partners"
+      "onboardingTitle": "Connect your first AI provider"
     }
   },
   "claude_reset": {
@@ -2836,5 +2742,56 @@
     "failed_short": "failed",
     "recent_title": "Recent Requests",
     "recent_meta": "Last {{window}}, 10-minute buckets"
+  },
+  "connect": {
+    "how_to_connect": "How to Connect",
+    "run_on_hub": "Run on the hub host",
+    "copy_command": "Copy command",
+    "upload_service_account": "Upload service account JSON",
+    "links": {
+      "anthropic_console": "Anthropic Console: API Keys",
+      "openai_platform": "OpenAI Platform: API Keys",
+      "gcp_service_accounts": "Google Cloud: Service Accounts",
+      "gcp_vertex_api": "Google Cloud: Vertex AI API",
+      "ai_studio": "Google AI Studio: API Keys",
+      "kimi_console": "Kimi Code Console",
+      "moonshot_platform": "Moonshot Platform: API Keys",
+      "xai_console": "xAI Console: API Keys"
+    },
+    "guides": {
+      "claude": {
+        "step_1": "Run the login on the hub host and finish in the browser.",
+        "step_2": "For a metered key instead, create one in the Anthropic console and add it under Providers."
+      },
+      "codex": {
+        "step_1": "Run the login on the hub host; it opens the ChatGPT sign-in.",
+        "step_2": "For a metered key instead, create one on the OpenAI platform and add it under Providers."
+      },
+      "vertex": {
+        "step_1": "Create a service account in Google Cloud IAM and download its JSON key.",
+        "step_2": "Grant it the Vertex AI User role.",
+        "step_3": "Enable the Vertex AI API for the project.",
+        "step_4": "Upload the JSON here, or import it on the hub host."
+      },
+      "gemini": {
+        "step_1": "Create an API key in Google AI Studio.",
+        "step_2": "Add it under Providers."
+      },
+      "kimi": {
+        "step_1": "Sign in with the device code here, or run the login on the hub host.",
+        "step_2": "Manage the Kimi Code plan in its console.",
+        "step_3": "For a metered Moonshot key, create one on the platform and add it as an OpenAI Compatible provider with base URL https://api.moonshot.ai/v1."
+      },
+      "xai": {
+        "step_1": "Run the login on the hub host and finish in the browser.",
+        "step_2": "For a metered key instead, create one in the xAI console and add it under Providers."
+      },
+      "antigravity": {
+        "step_1": "Run the login on the hub host and finish with your Google account."
+      },
+      "copilot": {
+        "step_1": "Run the login on the hub host and enter the device code on GitHub."
+      }
+    }
   }
 }

@@ -591,7 +591,7 @@ test('moving a partner endpoint persists on the group without rerouting sibling 
   expect(b.groups()).toHaveLength(2);
 });
 
-test('a native multi-key Kimi connection remains native and editable after save and reload', async () => {
+test('a native multi-key Moonshot connection remains native and editable after save and reload', async () => {
   const b = backend('codex');
   const settings = { name: 'Kimi pool', 'base-url': 'https://api.moonshot.ai/v1' };
   const reload = () =>
@@ -605,7 +605,6 @@ test('a native multi-key Kimi connection remains native and editable after save 
   let view = reload();
   const section = view.find((g) => g.id === 'codex')!.nativeSections![0];
   expect(section.members).toHaveLength(2);
-  expect(view.find((g) => g.id === 'kimi')!.resources).toHaveLength(0);
   await providersApi.saveNativeConnection('codex', section.source, settings, [
     { originalKeyIndex: 0 },
     { originalKeyIndex: 1, config: { apiKey: 'fixture-rotated' } },
@@ -615,7 +614,6 @@ test('a native multi-key Kimi connection remains native and editable after save 
     'fixture-a',
     'fixture-rotated',
   ]);
-  expect(view.find((g) => g.id === 'kimi')!.resources).toEqual([]);
 });
 
 for (const family of ['gemini', 'interactions', 'claude', 'codex', 'xai'] as const) {
@@ -660,7 +658,7 @@ test('Meta and Vertex do not expose blank API-key members', () => {
   expect(config.geminiApiKeys).toEqual([]);
 });
 
-test('a partner bundle claims only representable protocols across native and compatibility views', () => {
+test('endpoint-matching keys stay in their own families; nothing is bundled by base URL', () => {
   const group = {
     name: 'Kimi',
     'base-url': 'https://api.moonshot.ai/v1',
@@ -676,12 +674,6 @@ test('a partner bundle claims only representable protocols across native and com
   const view = buildProviderGroups(config);
   expect(view.find((g) => g.id === 'codex')!.nativeSections).toHaveLength(2);
   expect(view.find((g) => g.id === 'openaiCompatibility')!.resources).toHaveLength(1);
-  expect(view.find((g) => g.id === 'claude')!.nativeSections).toHaveLength(0);
-  const bundle = view.find((g) => g.id === 'kimi')!.resources;
-  expect(bundle).toHaveLength(1);
-  expect(bundle[0].raw).toMatchObject({
-    codex: [],
-    openai: [],
-    claude: [{ config: config.claudeApiKeys![0] }],
-  });
+  expect(view.find((g) => g.id === 'claude')!.nativeSections).toHaveLength(1);
+  expect(view.map((g) => g.id)).not.toContain('kimi');
 });

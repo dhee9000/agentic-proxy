@@ -1,16 +1,12 @@
 import type { BuiltInOAuthProvider } from '@/services/api';
 import { getPluginTitle, resolvePluginAssetURL } from '@/features/plugins/pluginResources';
-import {
-  KIMI_CHINESE_AFFILIATE_URL,
-  KIMI_INTERNATIONAL_AFFILIATE_URL,
-} from '@/features/providers/kimi';
 import type { PluginListEntry } from '@/types';
 import iconMeta from '@/assets/icons/meta.svg';
 import iconCopilot from '@/assets/icons/copilot.svg';
 import iconCodex from '@/assets/icons/codex.svg';
 import iconClaude from '@/assets/icons/claude.svg';
 import iconAntigravity from '@/assets/icons/antigravity.svg';
-// 赞助卡用的 App 图标版：K 与蓝点等比内缩进方块，蓝点不再顶出圆角
+// App-icon version of the Kimi mark: K and dot inset into the square so the dot stays inside the radius.
 import iconKimiTileBlack from '@/assets/icons/kimi-tile-black.svg';
 import iconKimiTileWhite from '@/assets/icons/kimi-tile-white.svg';
 import iconGrok from '@/assets/icons/grok.svg';
@@ -20,35 +16,25 @@ import iconDevinDark from '@/assets/icons/devin-dark.svg';
 
 export type ThemedIcon = string | { light: string; dark: string };
 
-/** 设备码流程会返回 user_code；浏览器流程依赖回调（本地自动 / 远程手动粘贴）。 */
+/** Device flows return a user_code; browser flows rely on the callback (local automatic / remote paste). */
 export type OAuthFlowKind = 'device' | 'browser';
 
 export interface BuiltInOAuthProviderCard {
   kind: 'builtin';
   id: BuiltInOAuthProvider;
-  /** 磁贴短名：品牌名是常量（与仪表盘 providerLabel 一致），区域站点走 i18n。 */
+  /** Tile label: brand names are constants (matching the dashboard providerLabel); regional sites use i18n. */
   label: string | { key: string };
-  /** 对话框标题，沿用 `auth_login.<id>_oauth_title`。 */
+  /** Dialog title, `auth_login.<id>_oauth_title`. */
   titleKey: string;
   icon: ThemedIcon;
   flow: OAuthFlowKind;
-  /** 区分同品牌的不同站点，磁贴副行展示。 */
+  /** Distinguishes sites of the same brand; shown on the tile caption. */
   domain?: string;
   /**
-   * 登录时才需要知道的注意事项（账号类型、站点不互通、时限），以 InfoTip 挂在
-   * 「打开授权页」步骤标题后。只说「通过 OAuth 登录并保存认证文件」的提供商不设。
+   * Something to know only when signing in (account type, sites not interchangeable, time
+   * limit), shown as an InfoTip after the "open authorization page" step title.
    */
   signInNoteKey?: string;
-  /**
-   * 赞助商：同品牌的各站点合并进画廊首行的一张品牌卡，每站一个登录入口 + 开放平台注册链接
-   * （目前是 Kimi 国内站 / 国际站）。`siteKey` 是卡内站点短名（品牌名由卡片标题承载）。
-   */
-  sponsor?: SponsorSite;
-}
-
-export interface SponsorSite {
-  signUpUrl: string;
-  siteKey: string;
 }
 
 export interface PluginOAuthProviderCard {
@@ -60,7 +46,7 @@ export interface PluginOAuthProviderCard {
 
 export type OAuthProviderCard = BuiltInOAuthProviderCard | PluginOAuthProviderCard;
 
-/** 展示顺序即数组顺序：赞助商（Kimi 两站）置首，其余沿用原有次序。 */
+/** Display order is array order. */
 export const OAUTH_PROVIDERS: BuiltInOAuthProviderCard[] = [
   {
     kind: 'builtin',
@@ -71,7 +57,6 @@ export const OAUTH_PROVIDERS: BuiltInOAuthProviderCard[] = [
     flow: 'device',
     domain: 'kimi.com',
     signInNoteKey: 'auth_login.kimi_oauth_hint',
-    sponsor: { signUpUrl: KIMI_CHINESE_AFFILIATE_URL, siteKey: 'auth_login.sponsor_site_china' },
   },
   {
     kind: 'builtin',
@@ -82,10 +67,6 @@ export const OAUTH_PROVIDERS: BuiltInOAuthProviderCard[] = [
     flow: 'device',
     domain: 'kimi.ai',
     signInNoteKey: 'auth_login.kimi_ai_oauth_hint',
-    sponsor: {
-      signUpUrl: KIMI_INTERNATIONAL_AFFILIATE_URL,
-      siteKey: 'auth_login.sponsor_site_international',
-    },
   },
   {
     kind: 'builtin',
@@ -149,7 +130,7 @@ export const OAUTH_PROVIDERS: BuiltInOAuthProviderCard[] = [
 
 const BUILTIN_PROVIDER_IDS = new Set<string>(OAUTH_PROVIDERS.map((provider) => provider.id));
 
-/** 后端接受手动回调提交的内置提供商；插件提供商一律允许。 */
+/** Built-in providers whose manual callback the backend accepts; plugins always may. */
 export const CALLBACK_SUPPORTED = new Set<string>([
   'codex',
   'anthropic',
@@ -161,17 +142,12 @@ export const CALLBACK_SUPPORTED = new Set<string>([
 export const supportsManualCallback = (provider: OAuthProviderCard): boolean =>
   provider.kind === 'plugin' || CALLBACK_SUPPORTED.has(provider.id);
 
-export const isSponsor = (
-  provider: OAuthProviderCard
-): provider is BuiltInOAuthProviderCard & { sponsor: SponsorSite } =>
-  provider.kind === 'builtin' && Boolean(provider.sponsor);
-
 export const resolveThemedIcon = (icon: ThemedIcon, theme: 'light' | 'dark'): string =>
   typeof icon === 'string' ? icon : icon[theme];
 
 /**
- * 一个插件可能声明多个登录入口（各自带标题与图标），每个入口一张卡；
- * v8.0.49 之前只有单个 `oauth_provider`，那时仍然只出一张卡。
+ * A plugin may declare several login entries (each with title and icon), one card each;
+ * before v8.0.49 there was a single `oauth_provider`, which still yields one card.
  */
 export const buildPluginOAuthProviderCards = (
   plugins: PluginListEntry[],

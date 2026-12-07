@@ -10,7 +10,7 @@
   background: var(--login-bg);
   color: var(--text-primary);
 
-  // 移动端顶部点阵横幅的高度
+  // Height of the dot-matrix banner at the top on mobile
   --hero-band: clamp(200px, 38dvh, 340px);
 }
 
@@ -21,7 +21,8 @@
   height: 100%;
   overflow: hidden;
 
-  // 移动端：点阵收为页面顶部的横幅，铺在品牌栏之后、向下淡入底色，表单在其下方
+  // Mobile: the dot matrix collapses into a top banner behind the brand bar, fading down into
+  // the background with the form below it
   @media (max-width: $breakpoint-mobile) {
     position: absolute;
     inset: 0 0 auto;
@@ -38,7 +39,7 @@
   height: 100%;
   min-height: 0;
   display: grid;
-  // 列必须允许收缩到 0，否则长文案/固定宽度控件会把列撑出面板
+  // The column must shrink to 0, or long copy / fixed-width controls push it out of the panel
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr;
   padding: clamp(20px, 3.5vh, 36px) clamp(24px, 4vw, 56px);
@@ -75,30 +76,8 @@
 }
 
 .brandMark {
-  display: inline-flex;
   flex: 1 1 auto;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: -0.005em;
-  color: var(--text-primary);
-  white-space: nowrap;
-}
-
-.brandName {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.brandLogo {
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
-  object-fit: cover;
-  flex-shrink: 0;
+  font-size: 18px;
 }
 
 .languageSelect {
@@ -135,10 +114,10 @@
   }
 }
 
-// 下拉层挂在 body 上，需要单独带上登录页配色
+// The dropdown layer is mounted on body and needs the login palette separately
 .languageDropdown {
   @include login-palette;
-  // Select 下拉层：底色取 --bg-primary，悬停/高亮取 --bg-secondary
+  // Select dropdown: --bg-primary base, --bg-secondary for hover/highlight
   --bg-primary: var(--login-dropdown-bg);
   --bg-secondary: var(--login-dropdown-hover);
   border-color: var(--login-dropdown-border);
@@ -152,7 +131,7 @@
 }
 
 .main {
-  // 固定在 1fr 行：启动页不渲染顶栏时也能占满剩余高度
+  // Pinned to the 1fr row: fills the remaining height even when the splash hides the top bar
   grid-row: 2;
   min-width: 0;
   display: flex;
@@ -161,7 +140,7 @@
   padding: 24px 0 32px;
 }
 
-// 自动外边距在矮屏归零，避免居中内容向上溢出到不可滚动区域。
+// Auto margins collapse on short screens so centered content cannot overflow upward.
 .column {
   width: 100%;
   max-width: 360px;
@@ -208,8 +187,8 @@
   }
 }
 
-// 移动端：表单落在顶部点阵横幅下缘附近，点阵在标题之上，不压住输入区。
-// 放在矮屏规则之后以覆盖其 padding；极矮屏（<560px）直接从顶部排布，交给滚动兜底。
+// Mobile: the form sits near the lower edge of the dot banner, above the inputs.
+// Placed after the short-screen rule to override its padding; below 560px lay out from the top.
 @media (max-width: $breakpoint-mobile) and (min-height: 560px) {
   .main {
     padding-top: calc(var(--hero-band) - 128px);
@@ -230,7 +209,7 @@
   }
 }
 
-// 时长与 useLoginTransitionStore 的 exit 保持一致（320ms / 减少动效 150ms）
+// Duration matches useLoginTransitionStore exit (320ms / 150ms with reduced motion)
 
 @keyframes exitToBase {
   to {
@@ -285,7 +264,8 @@
   }
 }
 
-// 在面板内垂直居中，底部留白略大使其视觉上稍偏上；矮屏时自动外边距归零。
+// Vertically centered in the panel, slightly high thanks to extra bottom space; auto margins
+// collapse on short screens.
 .splash {
   margin-block: auto;
   padding-bottom: 6vh;
@@ -297,25 +277,14 @@
   animation: splashEnter 480ms var(--ease-out-strong) both;
 }
 
-.splashLogo {
-  width: 56px;
-  height: 56px;
-  border-radius: 14px;
-  object-fit: cover;
+.splashBrand {
+  font-size: 26px;
 }
 
 .splashText {
   display: flex;
   flex-direction: column;
   gap: 6px;
-}
-
-.splashTitle {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--text-primary);
 }
 
 .splashSubtitle {

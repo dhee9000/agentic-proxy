@@ -1,40 +1,26 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { scrollProviderTabs } from '@/features/authFiles/components/providerTabsWheel';
-import { connectionCounts, isQuickFillBrand } from '../resourceView';
+import { connectionCounts } from '../resourceView';
 import type { ProviderBrand, ProviderGroup } from '../types';
 import { BrandLogo } from './BrandLogo';
 import styles from './BrandTabs.module.scss';
 
 interface BrandTabsProps {
-  /** Every brand in display order; quick-connect partners follow a hairline divider. */
+  /** Every brand in display order. */
   groups: ProviderGroup[];
   activeBrand: ProviderBrand;
   onSelect: (brand: ProviderBrand) => void;
   /** Builds the id shared by a tab and the panel it controls. */
   tabId: (brand: ProviderBrand) => string;
   panelId: string;
-  onAdd: () => void;
-  /** Opens the "add provider" catalogue from the quick-connect invitation. */
-  partnerBrands?: ProviderBrand[];
-  addDisabled?: boolean;
 }
 
 /**
  * Brand strip: quiet underline tabs, brand colour only in the mark. The strip scrolls when
- * it overflows, while the quick-connect invitation stays pinned on the right so partners
- * remain visible at any width.
+ * it overflows.
  */
-export function BrandTabs({
-  groups,
-  activeBrand,
-  onSelect,
-  tabId,
-  panelId,
-  onAdd,
-  partnerBrands = [],
-  addDisabled = false,
-}: BrandTabsProps) {
+export function BrandTabs({ groups, activeBrand, onSelect, tabId, panelId }: BrandTabsProps) {
   const { t } = useTranslation();
   const stripRef = useRef<HTMLDivElement>(null);
   const [overflow, setOverflow] = useState({ start: false, end: false });
@@ -96,18 +82,11 @@ export function BrandTabs({
         role="tablist"
         aria-label={t('providersPage.categories.title')}
       >
-        {groups.map((group, index) => {
+        {groups.map((group) => {
           const active = group.id === activeBrand;
-          const startsPartners =
-            isQuickFillBrand(group.id) && (index === 0 || !isQuickFillBrand(groups[index - 1].id));
           const counts = connectionCounts(group);
           const total = counts.total;
-          return [
-            startsPartners ? (
-              <span key="partners-divider" className={styles.divider} aria-hidden="true">
-                {t('providersPage.categories.quickFill')}
-              </span>
-            ) : null,
+          return (
             <button
               key={group.id}
               id={tabId(group.id)}
@@ -133,30 +112,10 @@ export function BrandTabs({
                   {total}
                 </span>
               ) : null}
-            </button>,
-          ];
+            </button>
+          );
         })}
       </div>
-
-      {partnerBrands.length > 0 ? (
-        <button
-          type="button"
-          className={styles.partners}
-          onClick={onAdd}
-          disabled={addDisabled}
-          aria-label={t('providersPage.picker.moreQuickConnect')}
-          title={partnerBrands
-            .map((brand) => t(`providersPage.providerNames.${brand}`))
-            .join(' · ')}
-        >
-          <span className={styles.partnersLabel}>{t('providersPage.picker.featured')}</span>
-          <span className={styles.partnersStack} aria-hidden="true">
-            {partnerBrands.map((brand) => (
-              <BrandLogo key={brand} brand={brand} size={24} className={styles.partnerLogo} />
-            ))}
-          </span>
-        </button>
-      ) : null}
     </div>
   );
 }

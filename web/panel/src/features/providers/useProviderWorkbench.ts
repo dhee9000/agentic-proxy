@@ -1,34 +1,23 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import { guardConfigConnection } from '@/services/api/configValue';
 import { providersApi } from '@/services/api';
 import { getErrorMessage } from '@/utils/helpers';
 import { useAuthStore, useConfigStore } from '@/stores';
-import {
-  stripDisableAllModelsRule,
-  withDisableAllModelsRule,
-  withoutDisableAllModelsRule,
-} from '@/components/providers/utils';
+import { withDisableAllModelsRule } from '@/components/providers/utils';
 import type {
   Config,
   ProviderSource,
-  GeminiKeyConfig,
   ModelAlias,
   OpenAIProviderConfig,
   ProviderKeyConfig,
 } from '@/types';
 import {
-  apiKeyFunToResource,
   claudeToResource,
   codexToResource,
-  fennoAIToResource,
   geminiToResource,
   interactionsToResource,
   metaToResource,
   openaiToResource,
-  qiniuCloudToResource,
-  aiCodeMirrorToResource,
-  kimiToResource,
   vertexToResource,
   xaiToResource,
 } from './adapters';
@@ -43,17 +32,7 @@ import type {
   ProviderResource,
   ProviderSnapshot,
   NativeSection,
-  SponsorKeyEntryInput,
-  SponsorProviderBrand,
-  SponsorProviderRaw,
 } from './types';
-import { resolveSponsorBundle, prepareSponsorWrite } from './sponsorBundle';
-import {
-  getSponsorProviderDefinition,
-  isMultiProtocolSponsorBrand,
-  type SponsorProtocolUrls,
-} from './sponsorDefinitions';
-import { runSponsorMutationWithRecovery } from './sponsorMutationRecovery';
 
 import { memberFields } from './nativeConnectionForm';
 import type { MemberModes } from '@/services/api/nativeProviderGroups';
@@ -90,7 +69,7 @@ export interface UseProviderWorkbenchResult {
 }
 
 /* -------------------------------------------------------------------------- */
-/* form -> backend config 转换                                                 */
+/* form -> backend config                                                     */
 /* -------------------------------------------------------------------------- */
 
 const parseTextList = (text: string): string[] =>
@@ -112,10 +91,10 @@ const headersFromEntries = (
 };
 
 /**
- * `'*'` 是「该 provider 已停用」的编码，其唯一所有者是 `form.disabled`：
- * 载入时 `stripDisableAllModelsRule` 把它剥进该 flag，保存时仅凭该 flag 重新追加。
- * 因此这里必须过滤掉用户在文本里手打的 `'*'`——排除模型的编辑面永远不该能开关停用。
- * 导出仅为让 tests/providerExcludedModelsDisableRule.test.ts 钉住这个不变量。
+ * `'*'` encodes "this provider is disabled" and is owned solely by `form.disabled`:
+ * on load `stripDisableAllModelsRule` folds it into that flag, on save only the flag re-adds it.
+ * A hand-typed `'*'` in the text must therefore be dropped; the excluded-models editor must never
+ * toggle the disabled state. Exported only so tests can pin this invariant.
  */
 export const buildExcludedModels = (
   textValue: string,
@@ -337,167 +316,14 @@ export const buildOpenAIConfig = (
   };
 };
 
-const sponsorEntryApiKey = (entry: SponsorKeyEntryInput): string =>
-  entry.apiKey.trim() || entry.existingApiKey?.trim() || '';
-
-const buildSponsorOpenAIConfig = (
-  entry: SponsorKeyEntryInput,
-  providerName: string,
-  getProtocolUrls: (value: string | undefined | null) => SponsorProtocolUrls,
-  existing?: OpenAIProviderConfig
-): OpenAIProviderConfig => {
-  const urls = getProtocolUrls(entry.baseUrl);
-  const models = buildModelAliases(entry.models, true);
-  const apiKey = sponsorEntryApiKey(entry);
-  const firstExistingEntry = existing?.apiKeyEntries?.[0];
-  const apiKeyEntries = apiKey
-    ? [
-        {
-          ...(firstExistingEntry ?? {}),
-          apiKey,
-          proxyUrl: entry.proxyUrl.trim() || undefined,
-          weight: entry.weight,
-        },
-      ]
-    : [];
-
-  return {
-    ...(existing ?? {}),
-    name: providerName,
-    baseUrl: urls.openai,
-    ...pickProviderBehavior(entry, 'openaiCompatibility'),
-    prefix: entry.prefix.trim() || undefined,
-    disabled: entry.disabled,
-    disableCooling: entry.disableCooling,
-    ...(entry.runtimePolicy ? buildRuntimePolicy(entry.runtimePolicy) : {}),
-    priority: entry.priority,
-    apiKeyEntries,
-    models: models.length ? models : undefined,
-  };
-};
-
-const buildSponsorProviderKeyConfig = (
-  entry: SponsorKeyEntryInput,
-  protocol: 'claude' | 'codex',
-  getProtocolUrls: (value: string | undefined | null) => SponsorProtocolUrls,
-  existing?: ProviderKeyConfig
-): ProviderKeyConfig => {
-  const urls = getProtocolUrls(entry.baseUrl);
-  const models = buildModelAliases(entry.models);
-  const apiKey = sponsorEntryApiKey(entry);
-  const excluded = entry.disabled
-    ? withDisableAllModelsRule(stripDisableAllModelsRule(existing?.excludedModels))
-    : withoutDisableAllModelsRule(existing?.excludedModels);
-
-  return {
-    ...(existing ?? {}),
-    apiKey,
-    baseUrl: protocol === 'claude' ? urls.anthropic : urls.codex,
-    ...pickProviderBehavior(entry, protocol),
-    proxyUrl: entry.proxyUrl.trim() || undefined,
-    prefix: entry.prefix.trim() || undefined,
-    priority: entry.priority,
-    weight: entry.weight,
-    disableCooling: entry.disableCooling,
-    ...(entry.runtimePolicy ? buildRuntimePolicy(entry.runtimePolicy) : {}),
-    excludedModels: excluded,
-    models: models.length ? models : undefined,
-  };
-};
-
-const buildSponsorGeminiConfig = (
-  entry: SponsorKeyEntryInput,
-  getProtocolUrls: (value: string | undefined | null) => SponsorProtocolUrls,
-  existing?: GeminiKeyConfig
-): GeminiKeyConfig => {
-  const urls = getProtocolUrls(entry.baseUrl);
-  const models = buildModelAliases(entry.models);
-  const apiKey = sponsorEntryApiKey(entry);
-  const excluded = entry.disabled
-    ? withDisableAllModelsRule(stripDisableAllModelsRule(existing?.excludedModels))
-    : withoutDisableAllModelsRule(existing?.excludedModels);
-
-  return {
-    ...(existing ?? {}),
-    apiKey,
-    baseUrl: urls.gemini,
-    proxyUrl: entry.proxyUrl.trim() || undefined,
-    prefix: entry.prefix.trim() || undefined,
-    priority: entry.priority,
-    weight: entry.weight,
-    disableCooling: entry.disableCooling,
-    ...(entry.runtimePolicy ? buildRuntimePolicy(entry.runtimePolicy) : {}),
-    excludedModels: excluded,
-    models: models.length ? models : undefined,
-  };
-};
-
-const normalizeSponsorKeyEntries = (
-  entries: SponsorKeyEntryInput[] | undefined
-): SponsorKeyEntryInput[] => (entries ?? []).filter((entry) => sponsorEntryApiKey(entry));
-
-const toggleSponsorConfig = async (
-  raw: SponsorProviderRaw,
-  disabled: boolean,
-  assertConnection: () => void
-) => {
-  for (const item of raw.gemini) {
-    const excludedModels = disabled
-      ? withDisableAllModelsRule(item.config.excludedModels)
-      : withoutDisableAllModelsRule(item.config.excludedModels);
-    assertConnection();
-    await providersApi.updateGeminiKey(item.config.apiKey, item.config.baseUrl, {
-      ...item.config,
-      excludedModels,
-    });
-  }
-  for (const item of raw.codex) {
-    const excludedModels = disabled
-      ? withDisableAllModelsRule(item.config.excludedModels)
-      : withoutDisableAllModelsRule(item.config.excludedModels);
-    assertConnection();
-    await providersApi.updateCodexConfig(item.config.apiKey, item.config.baseUrl, {
-      ...item.config,
-      excludedModels,
-    });
-  }
-  for (const item of raw.claude) {
-    const excludedModels = disabled
-      ? withDisableAllModelsRule(item.config.excludedModels)
-      : withoutDisableAllModelsRule(item.config.excludedModels);
-    assertConnection();
-    await providersApi.updateClaudeConfig(item.config.apiKey, item.config.baseUrl, {
-      ...item.config,
-      excludedModels,
-    });
-  }
-  for (const item of raw.openai) {
-    assertConnection();
-    await providersApi.updateOpenAIProviderDisabled(item.index, disabled, item.config.source);
-  }
-};
-
-export const buildProviderGroups = (config: Config): ProviderGroup[] => {
-  const bundles = new Map<SponsorProviderBrand, ReturnType<typeof resolveSponsorBundle>>();
-  const claimed = new Set<ProviderKeyConfig | OpenAIProviderConfig>();
-  for (const brand of PROVIDER_BRAND_ORDER.filter(isMultiProtocolSponsorBrand)) {
-    const resolution = resolveSponsorBundle(brand, config);
-    bundles.set(brand, resolution);
-    const { bundle } = resolution;
-    for (const protocol of [bundle.openai, bundle.gemini, bundle.codex, bundle.claude]) {
-      for (const row of protocol) claimed.add(row.config);
-    }
-  }
-  return PROVIDER_BRAND_ORDER.reduce<ProviderGroup[]>((groups, brand) => {
+export const buildProviderGroups = (config: Config): ProviderGroup[] =>
+  PROVIDER_BRAND_ORDER.reduce<ProviderGroup[]>((groups, brand) => {
     let resources: ProviderResource[];
     switch (brand) {
       case 'gemini':
-        resources = (config.geminiApiKeys ?? []).reduce<ProviderResource[]>((out, item, index) => {
-          if (!claimed.has(item)) {
-            out.push(geminiToResource(item, index));
-          }
-          return out;
-        }, []);
+        resources = (config.geminiApiKeys ?? []).map((item, index) =>
+          geminiToResource(item, index)
+        );
         break;
       case 'interactions':
         resources = (config.interactionsApiKeys ?? []).map((item, index) =>
@@ -505,12 +331,7 @@ export const buildProviderGroups = (config: Config): ProviderGroup[] => {
         );
         break;
       case 'codex':
-        resources = (config.codexApiKeys ?? []).reduce<ProviderResource[]>((out, item, index) => {
-          if (!claimed.has(item)) {
-            out.push(codexToResource(item, index));
-          }
-          return out;
-        }, []);
+        resources = (config.codexApiKeys ?? []).map((item, index) => codexToResource(item, index));
         break;
       case 'meta':
         resources = (config.metaApiKeys ?? []).map((item, index) => metaToResource(item, index));
@@ -519,12 +340,9 @@ export const buildProviderGroups = (config: Config): ProviderGroup[] => {
         resources = (config.xaiApiKeys ?? []).map((item, index) => xaiToResource(item, index));
         break;
       case 'claude':
-        resources = (config.claudeApiKeys ?? []).reduce<ProviderResource[]>((out, item, index) => {
-          if (!claimed.has(item)) {
-            out.push(claudeToResource(item, index));
-          }
-          return out;
-        }, []);
+        resources = (config.claudeApiKeys ?? []).map((item, index) =>
+          claudeToResource(item, index)
+        );
         break;
       case 'vertex':
         resources = (config.vertexApiKeys ?? []).map((item, index) =>
@@ -532,41 +350,10 @@ export const buildProviderGroups = (config: Config): ProviderGroup[] => {
         );
         break;
       case 'openaiCompatibility':
-        resources = (config.openaiCompatibility ?? []).reduce<ProviderResource[]>(
-          (out, item, index) => {
-            if (!claimed.has(item)) {
-              out.push(openaiToResource(item, index));
-            }
-            return out;
-          },
-          []
+        resources = (config.openaiCompatibility ?? []).map((item, index) =>
+          openaiToResource(item, index)
         );
         break;
-      case 'apikeyFun': {
-        const sponsorResource = apiKeyFunToResource(bundles.get(brand)!.bundle);
-        resources = sponsorResource ? [sponsorResource] : [];
-        break;
-      }
-      case 'fennoAI': {
-        const sponsorResource = fennoAIToResource(bundles.get(brand)!.bundle);
-        resources = sponsorResource ? [sponsorResource] : [];
-        break;
-      }
-      case 'qiniuCloud': {
-        const sponsorResource = qiniuCloudToResource(bundles.get(brand)!.bundle);
-        resources = sponsorResource ? [sponsorResource] : [];
-        break;
-      }
-      case 'aiCodeMirror': {
-        const sponsorResource = aiCodeMirrorToResource(bundles.get(brand)!.bundle);
-        resources = sponsorResource ? [sponsorResource] : [];
-        break;
-      }
-      case 'kimi': {
-        const sponsorResource = kimiToResource(bundles.get(brand)!.bundle);
-        resources = sponsorResource ? [sponsorResource] : [];
-        break;
-      }
       default:
         return groups;
     }
@@ -574,22 +361,17 @@ export const buildProviderGroups = (config: Config): ProviderGroup[] => {
       ...(isNativeFamily(brand)
         ? { nativeSections: buildNativeSections(config, brand, resources) }
         : {}),
-      ...(isMultiProtocolSponsorBrand(brand)
-        ? { ambiguousProtocols: bundles.get(brand)!.ambiguousProtocols }
-        : {}),
       id: brand,
       resources,
     });
     return groups;
   }, []);
-};
 
 /* -------------------------------------------------------------------------- */
 /* hook                                                                       */
 /* -------------------------------------------------------------------------- */
 
 export function useProviderWorkbench(): UseProviderWorkbenchResult {
-  const { t } = useTranslation();
   const connectionStatus = useAuthStore((s) => s.connectionStatus);
   const config = useConfigStore((s) => s.config);
   const fetchConfig = useConfigStore((s) => s.fetchConfig);
@@ -632,7 +414,7 @@ export function useProviderWorkbench(): UseProviderWorkbenchResult {
     refetch().catch(() => {});
   }, [connected, refetch]);
 
-  /* ------------------- snapshot 计算 ------------------- */
+  /* ------------------- snapshot ------------------- */
 
   const snapshot = useMemo<ProviderSnapshot | null>(() => {
     if (!config) return null;
@@ -644,135 +426,6 @@ export function useProviderWorkbench(): UseProviderWorkbenchResult {
 
   /* ------------------- mutations ------------------- */
 
-  const persistSponsorConfig = useCallback(
-    async (brand: SponsorProviderBrand, input: ProviderEntryFormInput) => {
-      const definition = getSponsorProviderDefinition(brand);
-      const entries = normalizeSponsorKeyEntries(input.sponsorKeyEntries);
-      const raw = prepareSponsorWrite(brand, config, entries, t);
-      await runSponsorMutationWithRecovery(async (assertConnection) => {
-        const openaiEntry = entries.find((entry) => entry.protocol === 'openai');
-        const claudeEntry = entries.find((entry) => entry.protocol === 'claude');
-        const codexEntry = entries.find((entry) => entry.protocol === 'codex');
-        const geminiEntry = entries.find((entry) => entry.protocol === 'gemini');
-
-        if (definition.protocols.includes('gemini')) {
-          const current = raw.gemini[0];
-          if (geminiEntry) {
-            const next = buildSponsorGeminiConfig(
-              geminiEntry,
-              definition.getProtocolUrls,
-              current?.config
-            );
-            if (current) {
-              assertConnection();
-              await providersApi.updateGeminiKey(current.config.apiKey, current.config.baseUrl, {
-                ...next,
-                source: current.config.source,
-              });
-            } else {
-              assertConnection();
-              await providersApi.createGeminiKey(next);
-            }
-          } else {
-            for (const item of raw.gemini) {
-              assertConnection();
-              await providersApi.deleteGeminiKey(
-                item.config.apiKey,
-                item.config.baseUrl,
-                item.config.source
-              );
-            }
-          }
-        }
-
-        const currentCodex = raw.codex[0];
-        if (codexEntry) {
-          const next = buildSponsorProviderKeyConfig(
-            codexEntry,
-            'codex',
-            definition.getProtocolUrls,
-            currentCodex?.config
-          );
-          if (currentCodex) {
-            assertConnection();
-            await providersApi.updateCodexConfig(
-              currentCodex.config.apiKey,
-              currentCodex.config.baseUrl,
-              { ...next, source: currentCodex.config.source }
-            );
-          } else {
-            assertConnection();
-            await providersApi.createCodexConfig(next);
-          }
-        } else {
-          for (const item of raw.codex) {
-            assertConnection();
-            await providersApi.deleteCodexConfig(
-              item.config.apiKey,
-              item.config.baseUrl,
-              item.config.source
-            );
-          }
-        }
-
-        const currentClaude = raw.claude[0];
-        if (claudeEntry) {
-          const next = buildSponsorProviderKeyConfig(
-            claudeEntry,
-            'claude',
-            definition.getProtocolUrls,
-            currentClaude?.config
-          );
-          if (currentClaude) {
-            assertConnection();
-            await providersApi.updateClaudeConfig(
-              currentClaude.config.apiKey,
-              currentClaude.config.baseUrl,
-              { ...next, source: currentClaude.config.source }
-            );
-          } else {
-            assertConnection();
-            await providersApi.createClaudeConfig(next);
-          }
-        } else {
-          for (const item of raw.claude) {
-            assertConnection();
-            await providersApi.deleteClaudeConfig(
-              item.config.apiKey,
-              item.config.baseUrl,
-              item.config.source
-            );
-          }
-        }
-
-        const currentOpenAI = raw.openai[0];
-        if (openaiEntry) {
-          const next = buildSponsorOpenAIConfig(
-            openaiEntry,
-            definition.providerName,
-            definition.getProtocolUrls,
-            currentOpenAI?.config
-          );
-          if (currentOpenAI) {
-            assertConnection();
-            await providersApi.updateOpenAIProvider(
-              currentOpenAI.config.name,
-              currentOpenAI.index,
-              next
-            );
-          } else {
-            assertConnection();
-            await providersApi.createOpenAIProvider(next);
-          }
-        } else if (currentOpenAI) {
-          assertConnection();
-          await providersApi.deleteOpenAIProvider(currentOpenAI.index, currentOpenAI.config.source);
-        }
-      }, refetch);
-    },
-    [config, refetch, t]
-  );
-
   const createProvider = useCallback(
     async (brand: ProviderBrand, input: ProviderEntryFormInput) => {
       const assertConnection = guardConfigConnection();
@@ -780,14 +433,6 @@ export function useProviderWorkbench(): UseProviderWorkbenchResult {
       try {
         if (brand === 'openaiCompatibility') {
           await providersApi.createOpenAIProvider(buildOpenAIConfig(input));
-        } else if (
-          brand === 'apikeyFun' ||
-          brand === 'fennoAI' ||
-          brand === 'aiCodeMirror' ||
-          brand === 'qiniuCloud' ||
-          brand === 'kimi'
-        ) {
-          await persistSponsorConfig(brand, input);
         }
         assertConnection();
         await refetch();
@@ -796,7 +441,7 @@ export function useProviderWorkbench(): UseProviderWorkbenchResult {
         setMutating(false);
       }
     },
-    [persistSponsorConfig, refetch]
+    [refetch]
   );
 
   const updateProvider = useCallback(
@@ -812,14 +457,6 @@ export function useProviderWorkbench(): UseProviderWorkbenchResult {
             selector.index,
             buildOpenAIConfig(input, resource.raw as OpenAIProviderConfig)
           );
-        } else if (
-          brand === 'aiCodeMirror' ||
-          brand === 'apikeyFun' ||
-          brand === 'fennoAI' ||
-          brand === 'qiniuCloud' ||
-          brand === 'kimi'
-        ) {
-          await persistSponsorConfig(brand, input);
         }
         assertConnection();
         await refetch();
@@ -828,7 +465,7 @@ export function useProviderWorkbench(): UseProviderWorkbenchResult {
         setMutating(false);
       }
     },
-    [persistSponsorConfig, refetch]
+    [refetch]
   );
 
   const deleteProvider = useCallback(
@@ -846,50 +483,6 @@ export function useProviderWorkbench(): UseProviderWorkbenchResult {
             (item, index) => (item.sourceIndex ?? index) !== sel.index
           );
           updateConfigValue('openai-compatibility', next);
-        } else if (
-          sel.brand === 'apikeyFun' ||
-          sel.brand === 'fennoAI' ||
-          sel.brand === 'qiniuCloud' ||
-          sel.brand === 'aiCodeMirror' ||
-          sel.brand === 'kimi'
-        ) {
-          await runSponsorMutationWithRecovery(async (assertConnection) => {
-            const raw = resource.raw as SponsorProviderRaw;
-            for (const item of raw.gemini) {
-              assertConnection();
-              await providersApi.deleteGeminiKey(
-                item.config.apiKey,
-                item.config.baseUrl,
-                item.config.source
-              );
-            }
-            for (const item of raw.codex) {
-              assertConnection();
-              await providersApi.deleteCodexConfig(
-                item.config.apiKey,
-                item.config.baseUrl,
-                item.config.source
-              );
-            }
-            for (const item of raw.claude) {
-              assertConnection();
-              await providersApi.deleteClaudeConfig(
-                item.config.apiKey,
-                item.config.baseUrl,
-                item.config.source
-              );
-            }
-            const openAIIndices = raw.openai
-              .map((item) => item.index)
-              .sort((left, right) => right - left);
-            for (const index of openAIIndices) {
-              assertConnection();
-              await providersApi.deleteOpenAIProvider(
-                index,
-                raw.openai.find((item) => item.index === index)?.config.source
-              );
-            }
-          }, refetch);
         }
         assertConnection();
         await refetch();
@@ -913,17 +506,6 @@ export function useProviderWorkbench(): UseProviderWorkbenchResult {
             selector.index,
             disabled,
             (resource.raw as OpenAIProviderConfig).source
-          );
-        } else if (
-          brand === 'aiCodeMirror' ||
-          brand === 'apikeyFun' ||
-          brand === 'fennoAI' ||
-          brand === 'qiniuCloud' ||
-          brand === 'kimi'
-        ) {
-          await runSponsorMutationWithRecovery(
-            (check) => toggleSponsorConfig(resource.raw as SponsorProviderRaw, disabled, check),
-            refetch
           );
         }
         assertConnection();

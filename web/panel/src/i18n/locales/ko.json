@@ -67,11 +67,9 @@
     "unsaved_changes_message": "저장되지 않은 변경 사항이 있습니다. 지금 나가면 변경 사항이 삭제됩니다. 나가시겠습니까?"
   },
   "title": {
-    "login": "CLI Proxy API 관리 센터",
-    "abbr": "CPAMC"
+    "login": "CLI Proxy API 관리 센터"
   },
   "splash": {
-    "title": "CLI Proxy API",
     "subtitle": "관리 센터"
   },
   "login": {
@@ -111,7 +109,6 @@
   },
   "nav": {
     "dashboard": "대시보드",
-    "quick_start": "빠른 시작",
     "ai_providers": "AI 공급자",
     "auth_files": "인증 파일",
     "oauth": "OAuth 로그인",
@@ -126,14 +123,13 @@
   },
   "nav_groups": {
     "operate": "운영",
-    "gateway": "게이트웨이",
     "observe": "모니터링",
     "plugin_pages": "플러그인",
-    "control": "제어"
+    "control": "제어",
+    "connect": "연결"
   },
   "nav_meta": {
     "dashboard": "운영 개요",
-    "quick_start": "APIKEY.FUN 설정",
     "ai_providers": "업스트림 모델 라우팅",
     "auth_files": "인증 파일 및 자격 증명",
     "oauth": "OAuth 권한 부여",
@@ -941,7 +937,6 @@
     "kimi_ai_oauth_polling_error": "인증 상태 확인 실패:",
     "kimi_oauth_title": "Kimi 중국(kimi.com)",
     "kimi_oauth_button": "Kimi 중국 로그인",
-    "kimi_sign_up_button": "지금 가입하기",
     "kimi_oauth_hint": "kimi.com(중국) 계정 전용이며, 글로벌 계정은 kimi.ai 항목을 사용하세요.",
     "kimi_open_link": "링크 열기",
     "kimi_copy_link": "링크 복사",
@@ -998,10 +993,6 @@
     "remote_access_disabled": "원격 접속에서는 이 로그인 방식을 사용할 수 없습니다. 로컬(localhost)에서 접속하세요.",
     "kimi_oauth_name": "Kimi 중국",
     "kimi_ai_oauth_name": "Kimi 글로벌",
-    "sponsor_site_china": "중국",
-    "sponsor_site_international": "글로벌",
-    "sponsor_kimi_caption": "기기 코드 로그인 · 두 사이트의 계정은 서로 별개입니다",
-    "sponsor_sign_up": "오픈 플랫폼 가입",
     "method_device": "기기 코드",
     "method_browser": "브라우저 로그인",
     "method_plugin": "플러그인",
@@ -1024,7 +1015,6 @@
     "login_proxy_clear": "지우기",
     "login_proxy_invalid": "프록시 URL이 올바르지 않습니다. 호스트와 함께 http, https, socks5 또는 socks5h를 사용하세요(socks5는 포트 필요). 경로나 쿼리는 넣을 수 없습니다.",
     "login_proxy_in_use": "프록시를 통해 로그인 중",
-    "sign_up_prompt": "계정이 없나요?",
     "copied": "복사됨"
   },
   "stats": {
@@ -1493,7 +1483,6 @@
         "network": {
           "title": "네트워크 설정",
           "proxy_url": "프록시 URL",
-          "proxy_url_sponsor_hint": "적합한 프록시가 없나요?",
           "request_retry": "요청 재시도 횟수",
           "max_retry_credentials": "최대 재시도 자격 증명 수",
           "max_retry_credentials_hint": "설정하지 않으려면 비워 두세요. 사용 가능한 모든 자격 증명을 시도하려면 0 또는 음의 정수를 입력하세요.",
@@ -2099,7 +2088,6 @@
     "models_catalog_refresh_success": "모델 카탈로그가 업데이트되었습니다.",
     "models_catalog_refresh_failed": "모델 카탈로그 업데이트 실패",
     "title": "관리 센터 정보",
-    "about_title": "CLI Proxy API 관리 센터",
     "models_title": "사용 가능한 모델",
     "models_desc": "“목록 새로고침”을 눌러 최신 사용 가능한 모델을 확인하세요. 새 모델이 보이지 않으면 “모델 카탈로그 업데이트”를 시도하세요.",
     "models_loading": "사용 가능한 모델을 불러오는 중...",
@@ -2112,15 +2100,12 @@
     "version_check_error": "업데이트 확인에 실패했습니다",
     "version_current_missing": "서버 버전을 확인할 수 없어 비교할 수 없습니다",
     "version_unknown": "알 수 없음",
-    "quick_links_title": "빠른 링크",
-    "link_main_repo": "메인 저장소",
-    "link_webui_repo": "WebUI 저장소",
-    "link_docs": "문서",
     "clear_login_title": "로컬 로그인 데이터",
     "clear_login_desc": "로컬에 저장된 로그인 데이터를 지우고 로그아웃합니다.",
     "clear_login_button": "로그인 데이터 지우기",
     "clear_login_confirm": "로컬 로그인 데이터를 지우고 지금 로그아웃하시겠습니까?",
-    "models_catalog_sources_link": "카탈로그 소스"
+    "models_catalog_sources_link": "카탈로그 소스",
+    "upstream": "Upstream: CLIProxyAPI"
   },
   "notification": {
     "trusted_proxies_restart_required": "신뢰할 수 있는 프록시 설정이 저장되었습니다. 적용하려면 백엔드를 재시작하세요.",
@@ -2336,11 +2321,9 @@
     },
     "categories": {
       "title": "공급자",
-      "quickFill": "빠른 입력",
       "activeCount": "활성 {{active}}/{{total}}"
     },
     "providerNames": {
-      "aiCodeMirror": "AIcodemirror",
       "meta": "Muse (Meta)",
       "gemini": "Gemini",
       "interactions": "Interactions API",
@@ -2348,11 +2331,7 @@
       "xai": "xAI",
       "claude": "Claude",
       "vertex": "Vertex",
-      "openaiCompatibility": "OpenAI 호환",
-      "apikeyFun": "APIKEY.FUN",
-      "fennoAI": "FennoAI",
-      "qiniuCloud": "Qiniu Cloud",
-      "kimi": "Kimi"
+      "openaiCompatibility": "OpenAI 호환"
     },
     "table": {
       "metrics": {
@@ -2366,75 +2345,6 @@
       "filterPlaceholder": "키, URL, 접두사 검색…",
       "emptyBrand": "아직 {{provider}} 구성이 없습니다",
       "noMatch": "현재 필터와 일치하는 리소스가 없습니다"
-    },
-    "sponsor": {
-      "protocolSummary": "Anthropic / OpenAI / Gemini / Codex API (Responses)",
-      "detailHint": "{{provider}} 공급자는 프로토콜별로 일치하는 API 키 설정에 저장되며, 이 화면에서 통합 관리합니다.",
-      "registerLink": "여기서 등록",
-      "registerNow": "지금 등록",
-      "dashboardLink": "대시보드",
-      "emptyRegisterHint": "아직 설정이 없습니다.",
-      "apiKeyHint": "이 키는 선택한 그룹/프로토콜 설정에만 저장됩니다.",
-      "usageCheck": "사용량 확인",
-      "usageChecking": "확인 중",
-      "usageRemaining": "남은 사용량: {{amount}} {{unit}}",
-      "usageBreakdown": "사용 {{used}} / 한도 {{limit}}",
-      "usageStatus": "상태: {{status}}",
-      "usageInvalid": "유효하지 않은 키",
-      "usageEmpty": "엔드포인트에서 사용량 데이터를 반환하지 않았습니다.",
-      "usageApiKeyRequired": "API 키가 필요합니다.",
-      "ambiguousProtocols": "{{protocols}}에 해당하는 그룹이 여러 개 있습니다. 해당 제공업체 편집기에서 이 그룹들을 수정하세요.",
-      "aggregationConflict": "이 그룹화된 공급자에는 여러 백엔드 설정 또는 OpenAI 키가 포함되어 있습니다. 데이터 손실을 방지하려면 소스 설정에서 편집하세요.",
-      "partialMutationWarning": "하나 이상의 프로토콜이 업데이트된 후 작업이 실패했을 수 있습니다. 최신 설정을 다시 불러왔으니 다시 시도하기 전에 검토하세요.",
-      "groupedKeysTitle": "그룹 키",
-      "groupedKeysHint": "플랫폼 키 생성 시 특정 그룹에 바인딩될 수 있습니다. 여기의 각 그룹 키는 하나의 프로토콜만 관리하며, 모델 검색은 해당 프로토콜만 사용합니다.",
-      "groupedKey": "그룹 키 #{{index}}",
-      "addGroupedKey": "그룹 키 추가",
-      "removeGroupedKey": "그룹 키 삭제",
-      "protocol": "그룹/프로토콜",
-      "protocolEndpoint": "현재 프로토콜 엔드포인트",
-      "urlMode": "{{provider}} URL",
-      "urlHint": "모든 URL은 동일한 API 규칙을 사용합니다. 저장 시 현재 그룹화된 프로토콜의 엔드포인트만 기록됩니다.",
-      "urlOptions": {
-        "aiCodeMirrorGlobal": "글로벌 고보호 경로",
-        "aiCodeMirrorDomestic": "중국 본토 최적화 경로",
-        "standard": "표준 URL",
-        "direct": "직접 연결 URL",
-        "domestic": "중국 본토 경로",
-        "overseas": "해외 경로",
-        "mainlandChina": "중국 본토 (권장)",
-        "global": "글로벌"
-      },
-      "urlOptionDescriptions": {
-        "aiCodeMirrorGlobal": "전 세계 접속을 위한 보호 수준이 높은 경로입니다.",
-        "aiCodeMirrorDomestic": "중국 본토 네트워크에 최적화된 경로입니다.",
-        "domestic": "중국 본토의 사용자 및 워크로드용입니다. 본토 네트워크에서 일반적으로 대기 시간이 더 짧습니다.",
-        "overseas": "해외 배포, 국경 간 액세스 또는 해외 모델이 필요한 워크로드용입니다.",
-        "mainlandChinaRecommended": "중국 본토 네트워크의 사용자 및 워크로드에 권장됩니다.",
-        "global": "기타 모든 지역의 사용자 및 워크로드용입니다."
-      },
-      "modelsTitle": "프로토콜 모델 설정",
-      "modelsHint": "Codex API, Anthropic, Gemini 및 OpenAI 호환 경로에 대한 모델 허용 목록 또는 별칭을 개별적으로 설정하세요.",
-      "protocolModels": {
-        "codex": "Codex API 모델",
-        "anthropic": "Anthropic 모델",
-        "gemini": "Gemini 모델",
-        "openai": "OpenAI 호환 모델"
-      },
-      "validation": {
-        "keyRequired": "모든 그룹 키에 API 키를 입력하세요.",
-        "protocolDuplicate": "각 프로토콜에는 그룹 키를 하나만 지정할 수 있습니다."
-      },
-      "openaiEntries": "OpenAI 호환 키",
-      "codexEntries": "Codex API 키",
-      "anthropicEntries": "Anthropic 키",
-      "geminiEntries": "Gemini 키",
-      "protocols": {
-        "anthropic": "Anthropic",
-        "openai": "OpenAI 호환",
-        "gemini": "Gemini",
-        "codexResponses": "Codex API (Responses)"
-      }
     },
     "status": {
       "active": "활성",
@@ -2607,15 +2517,11 @@
       "requests": "요청 기록"
     },
     "picker": {
-      "featured": "빠른 연결",
-      "featuredBadge": "추천",
-      "oneKey": "키 하나로 {{count}}개 프로토콜",
       "official": "공식 API",
       "custom": "사용자 지정",
       "connect": "연결",
       "connected": "{{count}}개 연결됨",
-      "onboardingTitle": "첫 AI 제공자를 연결하세요",
-      "moreQuickConnect": "빠른 연결 파트너 더 보기"
+      "onboardingTitle": "첫 AI 제공자를 연결하세요"
     }
   },
   "claude_reset": {
@@ -2836,5 +2742,56 @@
     "failed_short": "실패",
     "recent_title": "최근 요청",
     "recent_meta": "최근 {{window}}, 10분 단위"
+  },
+  "connect": {
+    "how_to_connect": "How to Connect",
+    "run_on_hub": "Run on the hub host",
+    "copy_command": "Copy command",
+    "upload_service_account": "Upload service account JSON",
+    "links": {
+      "anthropic_console": "Anthropic Console: API Keys",
+      "openai_platform": "OpenAI Platform: API Keys",
+      "gcp_service_accounts": "Google Cloud: Service Accounts",
+      "gcp_vertex_api": "Google Cloud: Vertex AI API",
+      "ai_studio": "Google AI Studio: API Keys",
+      "kimi_console": "Kimi Code Console",
+      "moonshot_platform": "Moonshot Platform: API Keys",
+      "xai_console": "xAI Console: API Keys"
+    },
+    "guides": {
+      "claude": {
+        "step_1": "Run the login on the hub host and finish in the browser.",
+        "step_2": "For a metered key instead, create one in the Anthropic console and add it under Providers."
+      },
+      "codex": {
+        "step_1": "Run the login on the hub host; it opens the ChatGPT sign-in.",
+        "step_2": "For a metered key instead, create one on the OpenAI platform and add it under Providers."
+      },
+      "vertex": {
+        "step_1": "Create a service account in Google Cloud IAM and download its JSON key.",
+        "step_2": "Grant it the Vertex AI User role.",
+        "step_3": "Enable the Vertex AI API for the project.",
+        "step_4": "Upload the JSON here, or import it on the hub host."
+      },
+      "gemini": {
+        "step_1": "Create an API key in Google AI Studio.",
+        "step_2": "Add it under Providers."
+      },
+      "kimi": {
+        "step_1": "Sign in with the device code here, or run the login on the hub host.",
+        "step_2": "Manage the Kimi Code plan in its console.",
+        "step_3": "For a metered Moonshot key, create one on the platform and add it as an OpenAI Compatible provider with base URL https://api.moonshot.ai/v1."
+      },
+      "xai": {
+        "step_1": "Run the login on the hub host and finish in the browser.",
+        "step_2": "For a metered key instead, create one in the xAI console and add it under Providers."
+      },
+      "antigravity": {
+        "step_1": "Run the login on the hub host and finish with your Google account."
+      },
+      "copilot": {
+        "step_1": "Run the login on the hub host and enter the device code on GitHub."
+      }
+    }
   }
 }

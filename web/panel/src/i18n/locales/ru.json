@@ -67,11 +67,9 @@
     "unsaved_changes_message": "У вас есть несохранённые изменения. Если вы уйдёте, они будут потеряны. Выйти?"
   },
   "title": {
-    "login": "Центр управления CLI Proxy API",
-    "abbr": "CPAMC"
+    "login": "Центр управления CLI Proxy API"
   },
   "splash": {
-    "title": "CLI Proxy API",
     "subtitle": "Центр управления"
   },
   "login": {
@@ -111,7 +109,6 @@
   },
   "nav": {
     "dashboard": "Панель",
-    "quick_start": "Быстрый старт",
     "ai_providers": "Поставщики AI",
     "auth_files": "Файлы аутентификации",
     "oauth": "OAuth вход",
@@ -126,14 +123,13 @@
   },
   "nav_groups": {
     "operate": "Работа",
-    "gateway": "Шлюз",
     "observe": "Наблюдение",
     "control": "Управление",
-    "plugin_pages": "Плагины"
+    "plugin_pages": "Плагины",
+    "connect": "Подключение"
   },
   "nav_meta": {
     "dashboard": "Обзор работы",
-    "quick_start": "Настройка APIKEY.FUN",
     "ai_providers": "Маршрутизация моделей",
     "auth_files": "Файлы и учётные данные",
     "oauth": "Авторизация OAuth",
@@ -955,7 +951,6 @@
     "kimi_ai_oauth_polling_error": "Не удалось проверить статус авторизации:",
     "kimi_oauth_title": "Kimi — китайский сайт (kimi.com)",
     "kimi_oauth_button": "Войти в Kimi China",
-    "kimi_sign_up_button": "Зарегистрироваться сейчас",
     "kimi_oauth_hint": "Только для аккаунтов kimi.com (Китай); для международных аккаунтов используйте вход kimi.ai.",
     "kimi_open_link": "Открыть ссылку",
     "kimi_copy_link": "Скопировать ссылку",
@@ -1012,10 +1007,6 @@
     "remote_access_disabled": "Этот способ входа недоступен при удалённом доступе. Подключитесь с localhost.",
     "kimi_oauth_name": "Kimi — Китай",
     "kimi_ai_oauth_name": "Kimi — международный",
-    "sponsor_site_china": "Китай",
-    "sponsor_site_international": "Международный",
-    "sponsor_kimi_caption": "Вход по коду устройства · аккаунты сайтов не связаны",
-    "sponsor_sign_up": "Регистрация",
     "method_device": "Код устройства",
     "method_browser": "Вход через браузер",
     "method_plugin": "Плагин",
@@ -1038,7 +1029,6 @@
     "login_proxy_clear": "Очистить",
     "login_proxy_invalid": "Недопустимый URL прокси. Укажите http, https, socks5 или socks5h с хостом (для socks5 нужен порт), без пути и параметров запроса.",
     "login_proxy_in_use": "Вход выполняется через прокси",
-    "sign_up_prompt": "Нет аккаунта?",
     "copied": "Скопировано"
   },
   "stats": {
@@ -1507,7 +1497,6 @@
         "network": {
           "title": "Сетевые настройки",
           "proxy_url": "URL прокси",
-          "proxy_url_sponsor_hint": "Нет подходящего прокси?",
           "request_retry": "Количество повторов запросов",
           "max_retry_credentials": "Максимум учётных данных для повторов",
           "max_retry_credentials_hint": "Оставьте пустым, чтобы не задавать поле. Значение 0 или отрицательное целое число позволяет перебрать все доступные учётные данные.",
@@ -2113,7 +2102,6 @@
     "models_catalog_refresh_success": "Каталог моделей обновлён.",
     "models_catalog_refresh_failed": "Не удалось обновить каталог моделей",
     "title": "Информация о центре управления",
-    "about_title": "CLI Proxy API Management Center",
     "models_title": "Доступные модели",
     "models_desc": "Нажмите «Обновить список», чтобы увидеть актуальные доступные модели. Если новой модели нет в списке, попробуйте «Обновить каталог моделей».",
     "models_loading": "Загрузка доступных моделей...",
@@ -2126,15 +2114,12 @@
     "version_check_error": "Не удалось проверить обновление",
     "version_current_missing": "Версия сервера недоступна; сравнение невозможно",
     "version_unknown": "Неизвестно",
-    "quick_links_title": "Быстрые ссылки",
-    "link_main_repo": "Основной репозиторий",
-    "link_webui_repo": "Репозиторий WebUI",
-    "link_docs": "Документация",
     "clear_login_title": "Локальные данные входа",
     "clear_login_desc": "Очистите локально сохранённые данные входа и выполните выход.",
     "clear_login_button": "Очистить данные входа",
     "clear_login_confirm": "Очистить локальные данные входа и выйти?",
-    "models_catalog_sources_link": "Источники каталога"
+    "models_catalog_sources_link": "Источники каталога",
+    "upstream": "Upstream: CLIProxyAPI"
   },
   "notification": {
     "trusted_proxies_restart_required": "Настройки доверенных прокси сохранены. Перезапустите бэкенд для их применения.",
@@ -2354,11 +2339,9 @@
     },
     "categories": {
       "title": "Провайдеры",
-      "quickFill": "Быстрое заполнение",
       "activeCount": "{{active}}/{{total}} активных"
     },
     "providerNames": {
-      "aiCodeMirror": "AIcodemirror",
       "meta": "Muse (Meta)",
       "gemini": "Gemini",
       "interactions": "Interactions API",
@@ -2366,11 +2349,7 @@
       "xai": "xAI",
       "claude": "Claude",
       "vertex": "Vertex",
-      "openaiCompatibility": "OpenAI-совместимый",
-      "apikeyFun": "APIKEY.FUN",
-      "fennoAI": "FennoAI",
-      "qiniuCloud": "Qiniu Cloud",
-      "kimi": "Kimi"
+      "openaiCompatibility": "OpenAI-совместимый"
     },
     "table": {
       "metrics": {
@@ -2384,75 +2363,6 @@
       "filterPlaceholder": "Поиск по ключам, URL, префиксам…",
       "emptyBrand": "Конфигураций {{provider}} пока нет",
       "noMatch": "Нет ресурсов, подходящих под фильтры"
-    },
-    "sponsor": {
-      "protocolSummary": "Anthropic / OpenAI / Gemini / Codex API (Responses)",
-      "detailHint": "{{provider}} сохраняется в соответствующие конфигурации API key по протоколам; здесь они управляются вместе.",
-      "registerLink": "Зарегистрироваться",
-      "registerNow": "Зарегистрироваться сейчас",
-      "dashboardLink": "Панель управления",
-      "emptyRegisterHint": "Конфигурации пока нет.",
-      "apiKeyHint": "Этот ключ записывается только в выбранную группу/протокол.",
-      "usageCheck": "Проверить квоту",
-      "usageChecking": "Проверка",
-      "usageRemaining": "Остаток: {{amount}} {{unit}}",
-      "usageBreakdown": "Использовано {{used}} / Лимит {{limit}}",
-      "usageStatus": "Статус: {{status}}",
-      "usageInvalid": "Недействительный ключ",
-      "usageEmpty": "Endpoint не вернул данные квоты.",
-      "usageApiKeyRequired": "Требуется API key",
-      "ambiguousProtocols": "Протоколам {{protocols}} соответствует несколько групп. Изменяйте эти группы в редакторе соответствующего провайдера.",
-      "aggregationConflict": "Этот объединённый провайдер содержит несколько серверных конфигураций или ключей OpenAI. Чтобы избежать потери данных, измените исходную конфигурацию.",
-      "partialMutationWarning": "Операция завершилась ошибкой, но один или несколько протоколов могли обновиться. Последняя конфигурация загружена повторно; проверьте её перед повторной попыткой.",
-      "groupedKeysTitle": "Групповые ключи",
-      "groupedKeysHint": "Ключи платформы могут привязываться к группе при создании. Каждый групповой ключ здесь управляет одним протоколом, а модели загружаются только из этого протокола.",
-      "groupedKey": "Групповой ключ #{{index}}",
-      "addGroupedKey": "Добавить групповой ключ",
-      "removeGroupedKey": "Удалить групповой ключ",
-      "protocol": "Группа/протокол",
-      "protocolEndpoint": "Текущий endpoint протокола",
-      "urlMode": "{{provider}} URL",
-      "urlHint": "Все URL используют одинаковые правила API. При сохранении записывается только endpoint текущего группового протокола.",
-      "urlOptions": {
-        "aiCodeMirrorGlobal": "Глобальный маршрут с усиленной защитой",
-        "aiCodeMirrorDomestic": "Оптимизированный маршрут для материкового Китая",
-        "standard": "Обычный URL",
-        "direct": "Прямой URL",
-        "domestic": "Маршрут для материкового Китая",
-        "overseas": "Зарубежный маршрут",
-        "mainlandChina": "Материковый Китай (рекомендуется)",
-        "global": "Глобальный"
-      },
-      "urlOptionDescriptions": {
-        "aiCodeMirrorGlobal": "Маршрут с усиленной защитой для доступа по всему миру.",
-        "aiCodeMirrorDomestic": "Маршрут, оптимизированный для сетей материкового Китая.",
-        "domestic": "Для пользователей и нагрузок в материковом Китае; обычно дает меньшую задержку в сетях материкового Китая.",
-        "overseas": "Для зарубежных развертываний, трансграничного доступа или задач, которым нужны зарубежные модели.",
-        "mainlandChinaRecommended": "Рекомендуется для пользователей и нагрузок в сетях материкового Китая.",
-        "global": "Для пользователей и нагрузок во всех остальных регионах."
-      },
-      "modelsTitle": "Настройки моделей по протоколам",
-      "modelsHint": "Настраивайте allowlist моделей и алиасы отдельно для маршрутов Codex API, Anthropic, Gemini и OpenAI-compatible.",
-      "protocolModels": {
-        "codex": "Модели Codex API",
-        "anthropic": "Модели Anthropic",
-        "gemini": "Модели Gemini",
-        "openai": "Модели OpenAI-compatible"
-      },
-      "validation": {
-        "keyRequired": "Введите API key для каждого группового ключа.",
-        "protocolDuplicate": "Для каждого протокола можно добавить только один групповой ключ."
-      },
-      "openaiEntries": "Ключей OpenAI-compatible",
-      "codexEntries": "Ключей Codex API",
-      "anthropicEntries": "Ключей Anthropic",
-      "geminiEntries": "Ключей Gemini",
-      "protocols": {
-        "anthropic": "Anthropic",
-        "openai": "OpenAI-compatible",
-        "gemini": "Gemini",
-        "codexResponses": "Codex API (Responses)"
-      }
     },
     "status": {
       "active": "Активен",
@@ -2625,15 +2535,11 @@
       "requests": "Запросы"
     },
     "picker": {
-      "featured": "Быстрое подключение",
-      "featuredBadge": "Рекомендуем",
-      "oneKey": "Один ключ для {{count}} протоколов",
       "official": "Официальные API",
       "custom": "Свои",
       "connect": "Подключить",
       "connected": "Подключено: {{count}}",
-      "onboardingTitle": "Подключите первого AI-провайдера",
-      "moreQuickConnect": "Другие партнёры быстрого подключения"
+      "onboardingTitle": "Подключите первого AI-провайдера"
     }
   },
   "claude_reset": {
@@ -2854,5 +2760,56 @@
     "failed_short": "ошибок",
     "recent_title": "Недавние запросы",
     "recent_meta": "Последние {{window}}, интервалы по 10 минут"
+  },
+  "connect": {
+    "how_to_connect": "How to Connect",
+    "run_on_hub": "Run on the hub host",
+    "copy_command": "Copy command",
+    "upload_service_account": "Upload service account JSON",
+    "links": {
+      "anthropic_console": "Anthropic Console: API Keys",
+      "openai_platform": "OpenAI Platform: API Keys",
+      "gcp_service_accounts": "Google Cloud: Service Accounts",
+      "gcp_vertex_api": "Google Cloud: Vertex AI API",
+      "ai_studio": "Google AI Studio: API Keys",
+      "kimi_console": "Kimi Code Console",
+      "moonshot_platform": "Moonshot Platform: API Keys",
+      "xai_console": "xAI Console: API Keys"
+    },
+    "guides": {
+      "claude": {
+        "step_1": "Run the login on the hub host and finish in the browser.",
+        "step_2": "For a metered key instead, create one in the Anthropic console and add it under Providers."
+      },
+      "codex": {
+        "step_1": "Run the login on the hub host; it opens the ChatGPT sign-in.",
+        "step_2": "For a metered key instead, create one on the OpenAI platform and add it under Providers."
+      },
+      "vertex": {
+        "step_1": "Create a service account in Google Cloud IAM and download its JSON key.",
+        "step_2": "Grant it the Vertex AI User role.",
+        "step_3": "Enable the Vertex AI API for the project.",
+        "step_4": "Upload the JSON here, or import it on the hub host."
+      },
+      "gemini": {
+        "step_1": "Create an API key in Google AI Studio.",
+        "step_2": "Add it under Providers."
+      },
+      "kimi": {
+        "step_1": "Sign in with the device code here, or run the login on the hub host.",
+        "step_2": "Manage the Kimi Code plan in its console.",
+        "step_3": "For a metered Moonshot key, create one on the platform and add it as an OpenAI Compatible provider with base URL https://api.moonshot.ai/v1."
+      },
+      "xai": {
+        "step_1": "Run the login on the hub host and finish in the browser.",
+        "step_2": "For a metered key instead, create one in the xAI console and add it under Providers."
+      },
+      "antigravity": {
+        "step_1": "Run the login on the hub host and finish with your Google account."
+      },
+      "copilot": {
+        "step_1": "Run the login on the hub host and enter the device code on GitHub."
+      }
+    }
   }
 }

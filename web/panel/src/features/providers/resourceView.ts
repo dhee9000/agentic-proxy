@@ -15,35 +15,7 @@ import {
 } from '@/components/providers/utils';
 import type { OpenAIProviderConfig } from '@/types';
 import type { StatusBarData } from '@/utils/recentRequests';
-import { getSponsorProviderDefinition, isMultiProtocolSponsorBrand } from './sponsorDefinitions';
-import type {
-  ProviderGroup,
-  ProviderResource,
-  ProviderSortBy,
-  SortDir,
-  SponsorProviderRaw,
-} from './types';
-
-/** Brands that live in the "quick fill" partner section of the brand strip, in display order. */
-export const QUICK_FILL_BRAND_ORDER = ['fennoAI', 'qiniuCloud', 'aiCodeMirror'] as const;
-
-const QUICK_FILL_BRANDS: ReadonlySet<string> = new Set(QUICK_FILL_BRAND_ORDER);
-
-export const isQuickFillBrand = (brand: string): boolean => QUICK_FILL_BRANDS.has(brand);
-
-/** Splits groups into the regular provider strip and the quick-fill partner strip. */
-export const partitionProviderGroups = (
-  groups: ProviderGroup[]
-): { providers: ProviderGroup[]; quickFill: ProviderGroup[] } => ({
-  providers: groups.filter((group) => !isQuickFillBrand(group.id)),
-  quickFill: groups
-    .filter((group) => isQuickFillBrand(group.id))
-    .sort(
-      (left, right) =>
-        QUICK_FILL_BRAND_ORDER.indexOf(left.id as (typeof QUICK_FILL_BRAND_ORDER)[number]) -
-        QUICK_FILL_BRAND_ORDER.indexOf(right.id as (typeof QUICK_FILL_BRAND_ORDER)[number])
-    ),
-});
+import type { ProviderGroup, ProviderResource, ProviderSortBy, SortDir } from './types';
 
 /** Count the connections shown as cards, not the credentials inside each connection. */
 export const connectionCounts = (group: ProviderGroup) =>
@@ -59,16 +31,11 @@ export const connectionCounts = (group: ProviderGroup) =>
         active: group.resources.filter((resource) => !resource.disabled).length,
       };
 
-/** A multi-protocol partner is one bundle: its save replaces the whole configuration. */
-export const getConnectionFormTarget = (group: ProviderGroup) => {
-  const bundle = isMultiProtocolSponsorBrand(group.id) ? group.resources[0] : undefined;
-  return bundle
-    ? { mode: 'edit' as const, resource: bundle }
-    : { mode: 'create' as const, resource: null };
-};
-
-export const isSponsorResource = (resource: ProviderResource): boolean =>
-  isMultiProtocolSponsorBrand(resource.brand);
+/** Every provider starts a new connection from the panel; nothing is edited as a bundle. */
+export const getConnectionFormTarget = (_group: ProviderGroup) => ({
+  mode: 'create' as const,
+  resource: null,
+});
 
 export const matchesResourceFilter = (resource: ProviderResource, query: string): boolean => {
   const normalized = query.trim().toLowerCase();
@@ -94,7 +61,6 @@ export const getResourceRecentSuccess = (
   resource: ProviderResource,
   usage: ProviderRecentUsageMap
 ): number => {
-  if (isSponsorResource(resource)) return 0;
   if (resource.brand === 'openaiCompatibility') {
     return getOpenAIProviderRecentWindowStats(resource.raw as OpenAIProviderConfig, usage).success;
   }
@@ -159,12 +125,11 @@ export interface ResourceUsage {
   statusData: StatusBarData;
 }
 
-/** Recent request health for a resource; sponsor bundles aggregate several configs and have none. */
+/** Recent request health for a resource; null only before usage has loaded. */
 export const resolveResourceUsage = (
   resource: ProviderResource,
   usage: ProviderRecentUsageMap
 ): ResourceUsage | null => {
-  if (isSponsorResource(resource)) return null;
   if (resource.brand === 'openaiCompatibility') {
     const config = resource.raw as OpenAIProviderConfig;
     return {
@@ -184,15 +149,3 @@ export const resolveResourceUsage = (
 /** Human label used in confirmations and titles. */
 export const getResourceDisplayName = (resource: ProviderResource): string =>
   resource.name ?? resource.apiKeyPreview ?? resource.identifier ?? '';
-
-/** Base URL a sponsor bundle points at, resolved the same way its detail view does. */
-export const getSponsorBaseUrl = (resource: ProviderResource): string | null => {
-  if (!isMultiProtocolSponsorBrand(resource.brand)) return null;
-  const raw = resource.raw as SponsorProviderRaw;
-  return getSponsorProviderDefinition(resource.brand).resolveBaseUrl(
-    raw.openai[0]?.config.baseUrl ??
-      raw.codex[0]?.config.baseUrl ??
-      raw.claude[0]?.config.baseUrl ??
-      raw.gemini[0]?.config.baseUrl
-  );
-};

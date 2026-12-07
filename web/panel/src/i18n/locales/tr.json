@@ -67,11 +67,9 @@
     "unsaved_changes_message": "Kaydedilmemiş Değişiklikler Var. Şimdi Ayrılırsan Bunlar Silinir. Ayrılmak İstiyor Musun?"
   },
   "title": {
-    "login": "CLIProxyAPI Yönetim Merkezi",
-    "abbr": "CPAMC"
+    "login": "CLIProxyAPI Yönetim Merkezi"
   },
   "splash": {
-    "title": "CLIProxyAPI",
     "subtitle": "Yönetim Merkezi"
   },
   "login": {
@@ -111,7 +109,6 @@
   },
   "nav": {
     "dashboard": "Pano",
-    "quick_start": "Hızlı Başlangıç",
     "ai_providers": "AI Sağlayıcıları",
     "auth_files": "Kimlik Dosyaları",
     "oauth": "OAuth Girişi",
@@ -126,14 +123,13 @@
   },
   "nav_groups": {
     "operate": "İşlet",
-    "gateway": "Ağ Geçidi",
     "observe": "Gözle",
     "plugin_pages": "Eklentiler",
-    "control": "Denetim"
+    "control": "Denetim",
+    "connect": "Bağlan"
   },
   "nav_meta": {
     "dashboard": "İşletim Özeti",
-    "quick_start": "APIKEY.FUN Kurulumu",
     "ai_providers": "Yukarı Akış Model Yönlendirmesi",
     "auth_files": "Kimlik Dosyaları ve Kimlik Bilgileri",
     "oauth": "OAuth Yetkilendirmesi",
@@ -941,7 +937,6 @@
     "kimi_ai_oauth_polling_error": "Kimlik Doğrulama Durumu Kontrol Edilemedi:",
     "kimi_oauth_title": "Kimi Çin (kimi.com)",
     "kimi_oauth_button": "Kimi Çin Hesabına Giriş Yap",
-    "kimi_sign_up_button": "Hemen Kaydol",
     "kimi_oauth_hint": "Yalnızca kimi.com (Çin) Hesapları İçin; Uluslararası Hesaplar kimi.ai Girişini Kullanır.",
     "kimi_open_link": "Bağlantıyı Aç",
     "kimi_copy_link": "Bağlantıyı Kopyala",
@@ -998,10 +993,6 @@
     "remote_access_disabled": "Bu Giriş Yöntemi Uzak Erişim için Kullanılamaz. Lütfen localhost Üzerinden Eriş.",
     "kimi_oauth_name": "Kimi Çin",
     "kimi_ai_oauth_name": "Kimi Uluslararası",
-    "sponsor_site_china": "Çin",
-    "sponsor_site_international": "Uluslararası",
-    "sponsor_kimi_caption": "Aygıt Koduyla Giriş · Hesaplar Site Başına Ayrıdır",
-    "sponsor_sign_up": "Açık Platforma Katıl",
     "method_device": "Aygıt Kodu",
     "method_browser": "Tarayıcıyla Giriş",
     "method_plugin": "Eklenti",
@@ -1024,7 +1015,6 @@
     "login_proxy_clear": "Temizle",
     "login_proxy_invalid": "Geçersiz proxy URL'si. Bir ana bilgisayarla birlikte http, https, socks5 veya socks5h kullanın (socks5 için port gerekir); yol veya sorgu eklemeyin.",
     "login_proxy_in_use": "Giriş proxy üzerinden yapılıyor",
-    "sign_up_prompt": "Henüz Hesap Yok Mu?",
     "copied": "Kopyalandı"
   },
   "stats": {
@@ -1493,7 +1483,6 @@
         "network": {
           "title": "Ağ Yapılandırması",
           "proxy_url": "Proxy URL",
-          "proxy_url_sponsor_hint": "Uygun Proxy Yok Mu?",
           "request_retry": "İstek Yeniden Deneme Sayısı",
           "max_retry_credentials": "En Fazla Yeniden Deneme Kimlik Bilgisi",
           "max_retry_credentials_hint": "Ayarlanmamış Bırakmak için Boş Bırak. Kullanılabilir Tüm Kimlik Bilgilerini Denemek için 0 veya Negatif Tam Sayı Ayarla.",
@@ -2099,7 +2088,6 @@
     "models_catalog_refresh_success": "Model kataloğu güncellendi.",
     "models_catalog_refresh_failed": "Model kataloğu güncellenemedi",
     "title": "Yönetim Merkezi Bilgisi",
-    "about_title": "CLIProxyAPI Yönetim Merkezi",
     "models_title": "Kullanılabilir Modeller",
     "models_desc": "“Listeyi yenile”ye tıklayarak güncel kullanılabilir modelleri görüntüleyin. Yeni bir model görünmüyorsa “Model kataloğunu güncelle”yi deneyin.",
     "models_loading": "Kullanılabilir Modeller Yükleniyor...",
@@ -2112,15 +2100,12 @@
     "version_check_error": "Güncelleme Kontrolü Başarısız",
     "version_current_missing": "Sunucu Sürümü Kullanılamaz. Karşılaştırılamaz",
     "version_unknown": "Bilinmiyor",
-    "quick_links_title": "Hızlı Bağlantılar",
-    "link_main_repo": "Ana Depo",
-    "link_webui_repo": "WebUI Deposu",
-    "link_docs": "Belgeler",
     "clear_login_title": "Yerel Giriş Verisi",
     "clear_login_desc": "Yerel Olarak Kaydedilen Giriş Verisini Temizle ve Oturumu Kapat.",
     "clear_login_button": "Giriş Verisini Temizle",
     "clear_login_confirm": "Yerel Giriş Verisi Temizlensin ve Oturum Şimdi Kapatılsın Mı?",
-    "models_catalog_sources_link": "Katalog kaynakları"
+    "models_catalog_sources_link": "Katalog kaynakları",
+    "upstream": "Upstream: CLIProxyAPI"
   },
   "notification": {
     "trusted_proxies_restart_required": "Güvenilen Proxy Ayarları Kaydedildi. Uygulamak için Arka Ucu Yeniden Başlat.",
@@ -2336,11 +2321,9 @@
     },
     "categories": {
       "title": "Sağlayıcılar",
-      "quickFill": "Hızlı Doldur",
       "activeCount": "{{active}} / {{total}} Aktif"
     },
     "providerNames": {
-      "aiCodeMirror": "AIcodemirror",
       "meta": "Muse (Meta)",
       "gemini": "Gemini",
       "interactions": "Interactions API",
@@ -2348,11 +2331,7 @@
       "xai": "xAI",
       "claude": "Claude",
       "vertex": "Vertex",
-      "openaiCompatibility": "OpenAI Uyumlu",
-      "apikeyFun": "APIKEY.FUN",
-      "fennoAI": "FennoAI",
-      "qiniuCloud": "Qiniu Cloud",
-      "kimi": "Kimi"
+      "openaiCompatibility": "OpenAI Uyumlu"
     },
     "table": {
       "metrics": {
@@ -2366,75 +2345,6 @@
       "filterPlaceholder": "Anahtar, URL veya Önek Ara…",
       "emptyBrand": "Henüz {{provider}} yapılandırması yok",
       "noMatch": "Geçerli filtrelerle eşleşen kaynak yok"
-    },
-    "sponsor": {
-      "protocolSummary": "Anthropic / OpenAI / Gemini / Codex API (Responses)",
-      "detailHint": "{{provider}} Protokole Göre Eşleşen API Anahtarı Yapılandırmalarına Yazılır. Bu Görünüm Onları Birlikte Yönetir.",
-      "registerLink": "Buradan Kaydol",
-      "registerNow": "Hemen Kaydol",
-      "dashboardLink": "Pano",
-      "emptyRegisterHint": "Henüz Yapılandırma Yok.",
-      "apiKeyHint": "Bu Anahtar Yalnızca Seçilen Grup/Protokol Yapılandırmasına Yazılır.",
-      "usageCheck": "Kullanımı Kontrol Et",
-      "usageChecking": "Kontrol Ediliyor",
-      "usageRemaining": "Kalan: {{amount}} {{unit}}",
-      "usageBreakdown": "Kullanılan {{used}} / Sınır {{limit}}",
-      "usageStatus": "Durum: {{status}}",
-      "usageInvalid": "Geçersiz Anahtar",
-      "usageEmpty": "Uç Nokta Kullanım Verisi Döndürmedi.",
-      "usageApiKeyRequired": "API Anahtarı Gerekli",
-      "ambiguousProtocols": "{{protocols}} için birden fazla grup eşleşiyor. Bu grupları ilgili sağlayıcı düzenleyicisinde düzenleyin.",
-      "aggregationConflict": "Bu Gruplanmış Sağlayıcı Birden Fazla Arka Uç Yapılandırması veya OpenAI Anahtarı İçeriyor. Veri Kaybını Önlemek için Kaynak Yapılandırmada Düzenle.",
-      "partialMutationWarning": "Bir veya Daha Fazla Protokol Güncellenmiş Olabilecekken İşlem Başarısız Oldu. En Son Yapılandırma Yeniden Yüklendi. Yeniden Denemeden Önce İncele.",
-      "groupedKeysTitle": "Gruplanmış Anahtarlar",
-      "groupedKeysHint": "Platform Anahtarları Oluşturulurken Bir Gruba Bağlanabilir. Buradaki Her Gruplanmış Anahtar Bir Protokolü Yönetir. Model Keşfi Yalnızca O Protokolü Kullanır.",
-      "groupedKey": "Gruplanmış Anahtar #{{index}}",
-      "addGroupedKey": "Gruplanmış Anahtar Ekle",
-      "removeGroupedKey": "Gruplanmış Anahtarı Kaldır",
-      "protocol": "Grup/Protokol",
-      "protocolEndpoint": "Geçerli Protokol Uç Noktası",
-      "urlMode": "{{provider}} URL'si",
-      "urlHint": "Tüm URL'ler Aynı API Kurallarını Kullanır. Kayıt Yalnızca Geçerli Gruplanmış Protokolün Uç Noktasını Yazar.",
-      "urlOptions": {
-        "aiCodeMirrorGlobal": "Yüksek Korumalı Küresel Rota",
-        "aiCodeMirrorDomestic": "Çin Ana Karası için Optimize Edilmiş Rota",
-        "standard": "Standart URL",
-        "direct": "Doğrudan URL",
-        "domestic": "Çin Ana Karası Rotası",
-        "overseas": "Yurt Dışı Rotası",
-        "mainlandChina": "Çin Ana Karası (Önerilen)",
-        "global": "Küresel"
-      },
-      "urlOptionDescriptions": {
-        "aiCodeMirrorGlobal": "Küresel erişim için yüksek korumalı bir rota.",
-        "aiCodeMirrorDomestic": "Çin ana karasındaki ağlar için optimize edilmiş bir rota.",
-        "domestic": "Çin Ana Karasındaki Kullanıcılar ve İş Yükleri için. Ana Kara Ağlarında Genellikle Daha Düşük Gecikme.",
-        "overseas": "Yurt Dışı Dağıtımlar, Sınır Ötesi Erişim veya Yurt Dışı Modeller Gerektiren İş Yükleri için.",
-        "mainlandChinaRecommended": "Çin Ana Karası Ağlarındaki Kullanıcılar ve İş Yükleri için Önerilir.",
-        "global": "Diğer Tüm Bölgelerdeki Kullanıcılar ve İş Yükleri için."
-      },
-      "modelsTitle": "Protokol Model Ayarları",
-      "modelsHint": "Codex API, Anthropic, Gemini ve OpenAI Uyumlu Rotalar için Model İzin Listelerini veya Takma Adları Ayrı Yapılandır.",
-      "protocolModels": {
-        "codex": "Codex API Modelleri",
-        "anthropic": "Anthropic Modelleri",
-        "gemini": "Gemini Modelleri",
-        "openai": "OpenAI Uyumlu Modeller"
-      },
-      "validation": {
-        "keyRequired": "Her Gruplanmış Anahtar için Bir API Anahtarı Gir.",
-        "protocolDuplicate": "Her Protokolün Yalnızca Bir Gruplanmış Anahtarı Olabilir."
-      },
-      "openaiEntries": "OpenAI Uyumlu Anahtarlar",
-      "codexEntries": "Codex API Anahtarları",
-      "anthropicEntries": "Anthropic Anahtarları",
-      "geminiEntries": "Gemini Anahtarları",
-      "protocols": {
-        "anthropic": "Anthropic",
-        "openai": "OpenAI Uyumlu",
-        "gemini": "Gemini",
-        "codexResponses": "Codex API (Responses)"
-      }
     },
     "status": {
       "active": "Aktif",
@@ -2607,15 +2517,11 @@
       "requests": "İstekler"
     },
     "picker": {
-      "featured": "Hızlı bağlantı",
-      "featuredBadge": "Önerilen",
-      "oneKey": "Tek anahtarla {{count}} protokol",
       "official": "Resmî API’ler",
       "custom": "Özel",
       "connect": "Bağla",
       "connected": "{{count}} bağlı",
-      "onboardingTitle": "İlk yapay zekâ sağlayıcınızı bağlayın",
-      "moreQuickConnect": "Diğer hızlı bağlantı ortakları"
+      "onboardingTitle": "İlk yapay zekâ sağlayıcınızı bağlayın"
     }
   },
   "claude_reset": {
@@ -2836,5 +2742,56 @@
     "failed_short": "başarısız",
     "recent_title": "Son İstekler",
     "recent_meta": "Son {{window}}, 10 dakikalık dilimler"
+  },
+  "connect": {
+    "how_to_connect": "How to Connect",
+    "run_on_hub": "Run on the hub host",
+    "copy_command": "Copy command",
+    "upload_service_account": "Upload service account JSON",
+    "links": {
+      "anthropic_console": "Anthropic Console: API Keys",
+      "openai_platform": "OpenAI Platform: API Keys",
+      "gcp_service_accounts": "Google Cloud: Service Accounts",
+      "gcp_vertex_api": "Google Cloud: Vertex AI API",
+      "ai_studio": "Google AI Studio: API Keys",
+      "kimi_console": "Kimi Code Console",
+      "moonshot_platform": "Moonshot Platform: API Keys",
+      "xai_console": "xAI Console: API Keys"
+    },
+    "guides": {
+      "claude": {
+        "step_1": "Run the login on the hub host and finish in the browser.",
+        "step_2": "For a metered key instead, create one in the Anthropic console and add it under Providers."
+      },
+      "codex": {
+        "step_1": "Run the login on the hub host; it opens the ChatGPT sign-in.",
+        "step_2": "For a metered key instead, create one on the OpenAI platform and add it under Providers."
+      },
+      "vertex": {
+        "step_1": "Create a service account in Google Cloud IAM and download its JSON key.",
+        "step_2": "Grant it the Vertex AI User role.",
+        "step_3": "Enable the Vertex AI API for the project.",
+        "step_4": "Upload the JSON here, or import it on the hub host."
+      },
+      "gemini": {
+        "step_1": "Create an API key in Google AI Studio.",
+        "step_2": "Add it under Providers."
+      },
+      "kimi": {
+        "step_1": "Sign in with the device code here, or run the login on the hub host.",
+        "step_2": "Manage the Kimi Code plan in its console.",
+        "step_3": "For a metered Moonshot key, create one on the platform and add it as an OpenAI Compatible provider with base URL https://api.moonshot.ai/v1."
+      },
+      "xai": {
+        "step_1": "Run the login on the hub host and finish in the browser.",
+        "step_2": "For a metered key instead, create one in the xAI console and add it under Providers."
+      },
+      "antigravity": {
+        "step_1": "Run the login on the hub host and finish with your Google account."
+      },
+      "copilot": {
+        "step_1": "Run the login on the hub host and enter the device code on GitHub."
+      }
+    }
   }
 }
