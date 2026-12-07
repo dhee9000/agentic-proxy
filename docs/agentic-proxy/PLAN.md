@@ -374,8 +374,12 @@ Design spec: `DESIGN.md`. Branches run in parallel, merged by hand.
 - **E10d Playground.** Send a prompt through the hub to any catalog model,
   streamed, with the serving credential and token usage shown. Replaces the
   curl-based testing we had to do for Vertex.
-- **E10e Design pass.** After merges: spacing, sizing, type scale and empty
-  states per `DESIGN.md` on every page, light and dark.
+- **E10e Design pass.** After merges: spacing, sizing, type scale,
+  capitalization and empty states per `DESIGN.md` on every page, light and
+  dark. Also rehome the Observability sections: Routing Plan becomes a
+  "Live Drain Order" panel on the Routing page; Sessions Audit becomes a
+  Sessions tab on the Requests page; what remains (ClickHouse Sink, quota
+  poller status, cooldowns) is renamed Hub Health under Control.
 
 Not adopted from OMC: plugins and store, community ranking, agent chat,
 OpenRouter pricing sync (cost stays a static table for metered providers).

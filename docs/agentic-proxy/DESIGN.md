@@ -79,6 +79,16 @@ the number). No sparkline unless the card is at least 240px wide. Tables over
 cards for anything with more than four rows. Filters sit in the page header,
 never in a second toolbar, except a search box directly above a long table.
 
+## Capitalization
+
+Title Case for anything that names a thing: page titles, nav labels, section
+and card headings, table column headers, tab labels, dialog titles
+("ClickHouse Sink", "Routing Plan", "Sessions Audit", "Cache Rate"). Sentence
+case for anything that speaks: buttons, hints, empty states, errors, toasts,
+tooltips ("Replay spool", "No requests in this period yet."). Product and
+proper nouns keep their own casing (ClickHouse, OAuth, Codex, agent-proxy).
+Never all caps.
+
 ## Principles
 
 1. One memorable element per page: the pooled chart on Quota, the token-trend
