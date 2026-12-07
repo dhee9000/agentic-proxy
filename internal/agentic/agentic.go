@@ -13,6 +13,7 @@ import (
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/agentic/clickhouse"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/agentic/panel"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/agentic/quota"
+	"github.com/router-for-me/CLIProxyAPI/v8/internal/agentic/stats"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/api"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/config"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/logging"
@@ -25,6 +26,7 @@ import (
 type Extensions struct {
 	Quota      *quota.Service
 	Sessions   *audit.SessionTracker
+	Stats      *stats.Tracker
 	ClickHouse *clickhouse.Service
 	// Panel holds the embedded dashboard HTML when management.embedded-panel is on.
 	Panel []byte
@@ -36,7 +38,7 @@ type Extensions struct {
 // New prepares the extensions for cfg. Failures degrade to a disabled subsystem
 // with a logged warning so the proxy still starts.
 func New(cfg *config.Config) *Extensions {
-	ext := &Extensions{Sessions: audit.NewSessionTracker(0)}
+	ext := &Extensions{Sessions: audit.NewSessionTracker(0), Stats: stats.NewTracker(0)}
 	if panel.Enabled(cfg) {
 		ext.Panel = panel.Bytes()
 		// The embedded asset replaces the GitHub download, so never auto-update it.
@@ -99,6 +101,9 @@ func (e *Extensions) ServerOptions() []api.ServerOption {
 			if e.Sessions != nil {
 				e.Sessions.RegisterRoutes(group)
 			}
+			if e.Stats != nil {
+				e.Stats.RegisterRoutes(group)
+			}
 			// Nil-safe: a disabled sink still serves the status route.
 			e.ClickHouse.RegisterRoutes(group)
 		}),
@@ -140,6 +145,9 @@ func (e *Extensions) Start(ctx context.Context) {
 	}
 	if e.Sessions != nil {
 		usage.RegisterNamedPlugin("agentic-sessions", e.Sessions)
+	}
+	if e.Stats != nil {
+		usage.RegisterNamedPlugin("agentic-stats", e.Stats)
 	}
 	if e.ClickHouse != nil {
 		e.ClickHouse.Start(ctx)
