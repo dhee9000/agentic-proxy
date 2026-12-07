@@ -1,0 +1,162 @@
+@use '../../../styles/mixins' as *;
+
+/* Token trend by model. Categorical slots in fixed order (validated light and
+ * dark steps); "other" stays neutral. Marks carry colour, text never does. */
+
+.chart {
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --series-3: #1baf7a;
+  --series-4: #eda100;
+  --series-5: #e87ba4;
+  --series-6: #008300;
+  --series-7: #6250d6;
+  --series-other: #8a8a86;
+
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+
+  :global([data-theme='dark']) & {
+    --series-1: #3987e5;
+    --series-2: #d95926;
+    --series-3: #199e70;
+    --series-4: #c98500;
+    --series-5: #d55181;
+    --series-6: #0ca30c;
+    --series-7: #9085e9;
+    --series-other: #7a7a76;
+  }
+}
+
+.series1 { --series-color: var(--series-1); }
+.series2 { --series-color: var(--series-2); }
+.series3 { --series-color: var(--series-3); }
+.series4 { --series-color: var(--series-4); }
+.series5 { --series-color: var(--series-5); }
+.series6 { --series-color: var(--series-6); }
+.series7 { --series-color: var(--series-7); }
+.seriesOther { --series-color: var(--series-other); }
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-secondary);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.swatch {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--series-color);
+}
+
+.plotWrap {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: 260px;
+  overflow: visible;
+}
+
+.grid {
+  stroke: var(--border-color);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+.axisText {
+  fill: var(--text-tertiary);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.area {
+  fill: var(--series-color);
+  fill-opacity: 0.55;
+  stroke: var(--bg-primary);
+  stroke-width: 1;
+}
+
+.line {
+  fill: none;
+  stroke: var(--series-color);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.crosshair {
+  stroke: var(--text-tertiary);
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+.tooltip {
+  position: absolute;
+  top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--floating-surface, var(--bg-secondary));
+  color: var(--text-primary);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  box-shadow: var(--floating-shadow, var(--shadow));
+  pointer-events: none;
+  z-index: 2;
+}
+
+.tooltipTime {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.tooltipRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+
+  b {
+    margin-left: auto;
+    font-weight: 600;
+  }
+}
+
+.tooltipName {
+  max-width: 220px;
+  @include text-ellipsis;
+}
+
+.tooltipMeta {
+  color: var(--text-tertiary);
+}
+
+.empty {
+  margin: 0;
+  padding: 48px 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-tertiary);
+}

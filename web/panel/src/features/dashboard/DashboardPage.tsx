@@ -1,527 +1,328 @@
-import { useMemo } from 'react';
+/**
+ * Dashboard: how much traffic, how much succeeded, what it cost in tokens,
+ * which models and clients, which credential is draining, what is live now.
+ *
+ * Period-scoped numbers come from the agentic usage summary; when that
+ * endpoint is absent (stock backend) the page falls back to the 200-minute
+ * request buckets every backend provides.
+ */
+
+import { useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import {
-  IconBot,
-  IconFileText,
-  IconSidebarConfig,
-  IconSidebarLogs,
-  IconSidebarQuota,
-  IconSidebarSystem,
-} from '@/components/ui/icons';
-import { InfoTip } from '@/components/ui/Tooltip';
-import { useAuthStore } from '@/stores';
+import { IconEye, IconEyeOff, IconRefreshCw } from '@/components/ui/icons';
+import { Select } from '@/components/ui/Select';
 import { useHeaderRefresh } from '@/hooks/useHeaderRefresh';
-import { formatCompactNumber, formatDateValue, formatPercent } from '@/utils/format';
+import { useNow } from '@/hooks/useNow';
+import { useShowEmails } from '@/features/quota/pooled/showEmails';
+import { formatCompactNumber, formatPercent } from '@/utils/format';
+import { DASHBOARD_PERIODS, type DashboardPeriod } from '@/services/api/dashboardUsage';
 import { useDashboardOverview } from './hooks/useDashboardOverview';
-import { LiveWire } from './components/LiveWire';
-import { Meter } from './components/Meter';
-import { Sparkline } from './components/Sparkline';
+import { useDashboardUsage } from './hooks/useDashboardUsage';
 import { ThroughputChart } from './components/ThroughputChart';
-import { useCountUp, useRevealGroup, useRevealOnScroll } from '@/hooks/motion';
-import { providerLabel, splitWindowMinutes, toneForSuccessRate, type MeterTone } from './utils';
+import { TokenTrendChart } from './components/TokenTrendChart';
+import { ShareList } from './components/ShareList';
+import { QuotaStrip } from './components/QuotaStrip';
+import { LiveSessions } from './components/LiveSessions';
+import {
+  DELTA_NOTABLE_PERCENT,
+  cacheRate,
+  countCredentials,
+  deltaPercent,
+  formatDelta,
+  liveSessions,
+} from './metrics';
+import { splitWindowMinutes } from './utils';
 import styles from './dashboard.module.scss';
 
 const DASH = '—';
 
-/** KPI 卡左上角色签：有语义色调的卡用状态色，其余保持中性 */
-const TILE_ACCENTS: Record<MeterTone, string> = {
-  good: 'var(--viz-success)',
-  warning: 'var(--amber-color)',
-  critical: 'var(--viz-failure)',
-  idle: 'var(--text-quaternary)',
-};
+interface KpiCardProps {
+  label: string;
+  value: string;
+  delta?: number | null;
+  context: React.ReactNode;
+  tone?: 'good' | 'warning' | 'critical';
+}
 
-/** 大数字：六位以内用千分位，再往上压缩，避免撑破排版 */
-const formatHeadline = (value: number): string =>
-  value < 100_000 ? value.toLocaleString() : formatCompactNumber(value);
+function KpiCard({ label, value, delta, context, tone }: KpiCardProps) {
+  const { t } = useTranslation();
+  const notable = delta !== null && delta !== undefined && Math.abs(delta) >= DELTA_NOTABLE_PERCENT;
+  return (
+    <article className={styles.kpi}>
+      <span className={styles.kpiLabel}>{label}</span>
+      <span className={styles.kpiValueRow}>
+        <strong className={`${styles.kpiValue} ${tone ? styles[`tone_${tone}`] : ''}`}>{value}</strong>
+        {delta !== null && delta !== undefined && (
+          <span
+            className={`${styles.kpiDelta} ${notable ? styles.kpiDeltaNotable : ''}`}
+            title={t('dashboard_v2.delta_hint')}
+          >
+            {formatDelta(delta)}
+          </span>
+        )}
+      </span>
+      <span className={styles.kpiContext}>{context}</span>
+    </article>
+  );
+}
 
 export function DashboardPage() {
   const { t, i18n } = useTranslation();
-  const serverVersion = useAuthStore((state) => state.serverVersion);
-  const serverBuildDate = useAuthStore((state) => state.serverBuildDate);
+  const nowMs = useNow();
+  const [showEmails, toggleShowEmails] = useShowEmails();
 
-  const { connectionStatus, connected, config, counts, traffic, providers, credentials, refresh } =
-    useDashboardOverview();
+  const overview = useDashboardOverview();
+  const { connected, traffic, credentials: fileCredentials } = overview;
+  const usage = useDashboardUsage(connected);
+  const { summary, accounts, sessions, period, setPeriod, client, setClient } = usage;
 
+  const refresh = useCallback(async () => {
+    await Promise.allSettled([overview.refresh(), usage.reloadAll()]);
+  }, [overview.refresh, usage.reloadAll]); // eslint-disable-line react-hooks/exhaustive-deps
   useHeaderRefresh(refresh, connected);
 
-  /* Hero 与静态网格走分组级联；异步内容区（图表/供应商）保持整块 reveal */
-  const heroRef = useRevealGroup<HTMLElement>();
-  const statsRef = useRevealGroup<HTMLElement>(0.12);
-  const trafficRef = useRevealOnScroll<HTMLElement>();
-  const fleetRef = useRevealOnScroll<HTMLElement>();
-  const detailRef = useRevealGroup<HTMLElement>();
-  const ctaRef = useRevealGroup<HTMLElement>();
+  const data = summary.data;
+  const summaryOn = summary.available === true && data !== null;
+  const totals = data?.totals;
+  const previous = data?.previous;
 
-  const animatedTotal = useCountUp(traffic.total, connected);
+  // Requests: period totals when available, otherwise the rolling 200-minute window.
+  const requests = summaryOn ? totals!.requests : traffic.total;
+  const success = summaryOn ? totals!.success : traffic.totalSuccess;
+  const failed = summaryOn ? totals!.failed : traffic.totalFailure;
+  const successRate = requests > 0 ? (success / requests) * 100 : null;
+  const requestsDelta = summaryOn ? deltaPercent(totals!.requests, previous!.requests) : null;
+  const tokensDelta = summaryOn ? deltaPercent(totals!.total_tokens, previous!.total_tokens) : null;
+  const rate = summaryOn ? cacheRate(totals!.cache_read_tokens, totals!.input_tokens) : null;
 
   const windowLabel = useMemo(() => {
-    if (traffic.windowMinutes <= 0) return DASH;
     const { hours, minutes } = splitWindowMinutes(traffic.windowMinutes);
     if (hours === 0) return t('dashboard.window_m', { minutes });
     if (minutes === 0) return t('dashboard.window_h', { hours });
     return t('dashboard.window_hm', { hours, minutes });
   }, [traffic.windowMinutes, t]);
 
-  const heroSparkPoints = useMemo(
-    () => traffic.buckets.map((bucket) => bucket.success + bucket.failed),
-    [traffic.buckets]
+  const accountRows = useMemo(() => accounts.data?.accounts ?? [], [accounts.data]);
+  const credentialCounts = useMemo(() => countCredentials(accountRows), [accountRows]);
+  const credentialsFromQuota = accounts.available === true && accountRows.length > 0;
+  const credentialsValue = credentialsFromQuota
+    ? credentialCounts.total
+    : fileCredentials
+      ? fileCredentials.total
+      : null;
+
+  const labelFor = useCallback(
+    (authId: string): string => {
+      const account = accountRows.find((a) => a.auth_id === authId || a.auth_index === authId);
+      return account?.nickname || account?.email || authId;
+    },
+    [accountRows]
   );
 
-  const routingStrategy = useMemo(() => {
-    const raw = config?.routingStrategy?.trim() ?? '';
-    if (!raw) return DASH;
-    if (raw === 'round-robin') return t('basic_settings.routing_strategy_round_robin');
-    if (raw === 'weighted-round-robin') {
-      return t('basic_settings.routing_strategy_weighted_round_robin');
-    }
-    if (raw === 'fill-first') return t('basic_settings.routing_strategy_fill_first');
-    return raw;
-  }, [config?.routingStrategy, t]);
+  const live = useMemo(() => liveSessions(sessions.data?.sessions, nowMs), [sessions.data, nowMs]);
 
-  const unknownProviderLabel = t('dashboard.provider_unknown');
-  const successRateTone = toneForSuccessRate(traffic.successRate);
+  const clientOptions = useMemo(() => {
+    const names = data?.client_options ?? [];
+    return [
+      { value: '', label: t('dashboard_v2.all_clients') },
+      ...names.map((name) => ({
+        value: name,
+        label: name === 'unattributed' ? t('dashboard_v2.client_unattributed') : name,
+      })),
+    ];
+  }, [data?.client_options, t]);
 
-  /** 标题是算出来的判词，不是写死的口号；句尾句号充当状态灯 */
-  const verdict = useMemo(() => {
-    if (!connected) {
-      return connectionStatus === 'connecting'
-        ? { key: 'hero_verdict_connecting', accent: 'var(--amber-color)' }
-        : { key: 'hero_verdict_offline', accent: 'var(--text-quaternary)' };
-    }
-    if (traffic.total === 0 || traffic.successRate === null) {
-      return { key: 'hero_verdict_idle', accent: 'var(--text-quaternary)' };
-    }
-    const keyByTone: Record<MeterTone, string> = {
-      good: 'hero_verdict_good',
-      warning: 'hero_verdict_warning',
-      critical: 'hero_verdict_critical',
-      idle: 'hero_verdict_idle',
-    };
-    return { key: keyByTone[successRateTone], accent: TILE_ACCENTS[successRateTone] };
-  }, [connected, connectionStatus, traffic.total, traffic.successRate, successRateTone]);
-
-  /* 句号状态灯只在「有活着的流量」时呼吸；离线/静默时保持安静 */
-  const heroAlive = connected && traffic.total > 0;
-
-  const connectionLabel = t(
-    connectionStatus === 'connected'
-      ? 'common.connected'
-      : connectionStatus === 'connecting'
-        ? 'common.connecting'
-        : 'common.disconnected'
-  );
-  const versionLabel = serverVersion ? `v${serverVersion.trim().replace(/^[vV]+/, '')}` : null;
-  const heroMetaLine = [versionLabel, connectionLabel].filter(Boolean).join(' · ');
-
-  const statTiles = [
-    {
-      key: 'success',
-      label: t('dashboard.success_rate'),
-      value: traffic.successRate === null ? DASH : formatPercent(traffic.successRate),
-      info: null,
-      meter: traffic.successRate,
-      tone: successRateTone,
-    },
-    {
-      key: 'credentials',
-      label: t('dashboard.stat_credentials'),
-      value: credentials ? credentials.total.toLocaleString() : DASH,
-      info: null,
-      meter:
-        credentials && credentials.total > 0
-          ? (credentials.active / credentials.total) * 100
-          : null,
-      tone: undefined,
-    },
-    {
-      key: 'providerKeys',
-      label: t('dashboard.stat_provider_keys'),
-      value: counts.providerKeys === null ? DASH : counts.providerKeys.toLocaleString(),
-      info: t('dashboard.stat_provider_keys_hint'),
-      meter: null,
-      tone: undefined,
-    },
-    {
-      key: 'models',
-      label: t('dashboard.stat_models'),
-      value: counts.models === null ? DASH : counts.models.toLocaleString(),
-      info: t('dashboard.stat_models_hint'),
-      meter: null,
-      tone: undefined,
-    },
-  ];
-
-  const runtimeRows: Array<{ label: string; value: string; mono?: boolean }> = [
-    { label: t('dashboard.runtime_routing'), value: routingStrategy },
-    { label: t('dashboard.runtime_retry'), value: String(config?.requestRetry ?? 0) },
-    {
-      label: t('dashboard.runtime_management_keys'),
-      value: counts.managementKeys === null ? DASH : String(counts.managementKeys),
-    },
-    { label: t('dashboard.runtime_version'), value: serverVersion?.trim() || DASH },
-    {
-      label: t('dashboard.runtime_build'),
-      value: formatDateValue(serverBuildDate, i18n.language) || DASH,
-    },
-    { label: t('dashboard.runtime_proxy'), value: config?.proxyUrl?.trim() || DASH, mono: true },
-  ];
-
-  const runtimeToggles = config
-    ? [
-        { label: t('dashboard.runtime_debug'), on: Boolean(config.debug) },
-        { label: t('dashboard.runtime_file_logging'), on: Boolean(config.loggingToFile) },
-        { label: t('dashboard.runtime_request_log'), on: Boolean(config.requestLog) },
-        { label: t('dashboard.runtime_ws_auth'), on: Boolean(config.wsAuth) },
-        { label: t('dashboard.runtime_model_prefix'), on: Boolean(config.forceModelPrefix) },
-      ]
-    : [];
-
-  const ctaCards = [
-    {
-      to: '/ai-providers',
-      icon: <IconBot size={20} />,
-      title: t('nav.ai_providers'),
-    },
-    {
-      to: '/auth-files',
-      icon: <IconFileText size={20} />,
-      title: t('nav.auth_files'),
-    },
-    {
-      to: '/config',
-      icon: <IconSidebarConfig size={20} />,
-      title: t('nav.config_management'),
-    },
-    {
-      to: '/quota',
-      icon: <IconSidebarQuota size={20} />,
-      title: t('nav.quota_management'),
-    },
-    {
-      to: '/logs',
-      icon: <IconSidebarLogs size={20} />,
-      title: t('nav.logs'),
-    },
-    {
-      to: '/system',
-      icon: <IconSidebarSystem size={20} />,
-      title: t('nav.system_info'),
-    },
-  ];
+  const series = data?.series ?? [];
+  const periodLabel = t(`dashboard_v2.period_${period}`);
+  const toneForRate =
+    successRate === null ? undefined : successRate >= 95 ? 'good' : successRate >= 80 ? 'warning' : 'critical';
 
   return (
     <div className={styles.page}>
-      <div className={styles.ambient} aria-hidden="true">
-        <span className={styles.washTop} />
-        <span className={styles.gridWash} />
-      </div>
-
-      {/* ---------- Hero ---------- */}
-      <section className={styles.hero} ref={heroRef}>
-        <div className={styles.heroCopy}>
-          <h1 className={styles.heroTitle} data-reveal>
-            {t(`dashboard.${verdict.key}`)}
-            <span
-              className={`${styles.heroPeriod} ${heroAlive ? styles.heroPeriodLive : ''}`}
-              style={{ color: verdict.accent }}
-            >
-              {t('dashboard.hero_period')}
-            </span>
-          </h1>
-          <p className={styles.heroMeta} data-reveal>
-            {heroMetaLine}
-          </p>
-          <div className={styles.heroActions} data-reveal>
-            <Link to="/ai-providers" className={styles.primaryAction}>
-              {t('dashboard.cta_manage_providers')}
-            </Link>
-            <Link to="/logs" className={styles.ghostAction}>
-              {t('dashboard.cta_inspect_logs')}{' '}
-              <span className={styles.linkArrow} aria-hidden="true">
-                →
-              </span>
-            </Link>
-          </div>
-        </div>
-
-        <div className={styles.heroPanel} data-reveal="scale">
-          <div className={styles.heroPanelTop}>
-            <span className={styles.heroPanelLabel}>{t('dashboard.hero_requests_label')}</span>
-            {connected && (
-              <span className={styles.liveBadge}>
-                <i className={styles.liveDot} aria-hidden="true" />
-                {t('dashboard.hero_live')}
-              </span>
-            )}
-          </div>
-          <strong className={styles.heroFigure}>
-            {connected ? formatHeadline(animatedTotal) : DASH}
-          </strong>
-          <span className={styles.heroPanelMeta}>
-            {t('dashboard.hero_window_meta', { window: windowLabel })}
-          </span>
-          {traffic.total > 0 && (
-            <div className={styles.ratioBar} aria-hidden="true">
-              {traffic.totalSuccess > 0 && (
-                <span
-                  className={`${styles.ratioSegment} ${styles.splitSuccess}`}
-                  style={{ flexGrow: traffic.totalSuccess }}
-                />
-              )}
-              {traffic.totalFailure > 0 && (
-                <span
-                  className={`${styles.ratioSegment} ${styles.splitFailure}`}
-                  style={{ flexGrow: traffic.totalFailure }}
-                />
-              )}
-            </div>
-          )}
-          <div className={styles.heroSplit}>
-            <span className={styles.heroSplitItem}>
-              <i className={`${styles.splitSwatch} ${styles.splitSuccess}`} aria-hidden="true" />
-              {t('stats.success')}
-              <b>{traffic.totalSuccess.toLocaleString()}</b>
-            </span>
-            <span className={styles.heroSplitItem}>
-              <i className={`${styles.splitSwatch} ${styles.splitFailure}`} aria-hidden="true" />
-              {t('stats.failure')}
-              <b>{traffic.totalFailure.toLocaleString()}</b>
-            </span>
-          </div>
-        </div>
-
-        <div className={styles.heroWire}>
-          <LiveWire
-            points={heroSparkPoints}
-            ariaLabel={t('dashboard.hero_spark_label', { window: windowLabel })}
-          />
-        </div>
-      </section>
-
-      {/* ---------- KPI ---------- */}
-      <section className={styles.statsRow} ref={statsRef} aria-label={t('dashboard.stats_aria')}>
-        {statTiles.map((tile) => (
-          <article
-            key={tile.key}
-            className={styles.statTile}
-            data-reveal
-            style={
-              {
-                '--tile-accent': tile.tone ? TILE_ACCENTS[tile.tone] : 'var(--border-hover)',
-              } as React.CSSProperties
-            }
-          >
-            <div className={styles.statLabelRow}>
-              <span className={styles.statLabel}>{tile.label}</span>
-              {tile.info && <InfoTip content={tile.info} label={tile.label} />}
-            </div>
-            <strong className={styles.statValue}>{tile.value}</strong>
-            {tile.meter !== null && tile.meter !== undefined && (
-              <Meter
-                value={tile.meter}
-                tone={tile.tone}
-                ariaLabel={tile.label}
-                className={styles.statMeter}
-              />
-            )}
-          </article>
-        ))}
-      </section>
-
-      {/* ---------- Traffic ---------- */}
-      <section className={styles.section} ref={trafficRef}>
-        <header className={styles.sectionHead}>
-          <span className={styles.eyebrow}>{t('dashboard.traffic_eyebrow')}</span>
-          <h2 className={styles.sectionTitle}>{t('dashboard.traffic_title')}</h2>
-        </header>
-        <div className={styles.panel}>
-          <ThroughputChart traffic={traffic} />
-        </div>
-      </section>
-
-      {/* ---------- Provider fleet ---------- */}
-      <section className={styles.section} ref={fleetRef}>
-        <header className={styles.sectionHead}>
-          <span className={styles.eyebrow}>{t('dashboard.fleet_eyebrow')}</span>
-          <h2 className={styles.sectionTitle}>{t('dashboard.fleet_title')}</h2>
-        </header>
-        <div className={styles.panel}>
-          {providers.length === 0 ? (
-            <p className={styles.emptyNote}>{t('dashboard.fleet_empty')}</p>
-          ) : (
-            <ul className={styles.fleetList}>
-              {providers.map((provider, index) => (
-                <li key={provider.id} className={styles.fleetRow}>
-                  <span className={styles.fleetRank} aria-hidden="true">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                  <div className={styles.fleetIdentity}>
-                    <span className={styles.fleetName}>
-                      {providerLabel(provider.id, unknownProviderLabel)}
-                    </span>
-                    <span className={styles.fleetMeta}>
-                      {t('dashboard.fleet_credentials', { value: provider.credentials })}
-                    </span>
-                  </div>
-                  <Sparkline
-                    points={provider.buckets.map((bucket) => bucket.success + bucket.failed)}
-                    ariaLabel={t('dashboard.fleet_spark_label', {
-                      provider: providerLabel(provider.id, unknownProviderLabel),
-                    })}
-                    className={styles.fleetSpark}
-                  />
-                  <div className={styles.fleetNumbers}>
-                    <span className={styles.fleetTotal}>{provider.total.toLocaleString()}</span>
-                    <span className={styles.fleetTotalLabel}>{t('dashboard.fleet_requests')}</span>
-                  </div>
-                  <div className={styles.fleetRate}>
-                    <span className={styles.fleetRateValue}>
-                      {provider.successRate === null ? DASH : formatPercent(provider.successRate)}
-                    </span>
-                    <Meter
-                      value={provider.successRate}
-                      ariaLabel={t('dashboard.success_rate')}
-                      className={styles.fleetMeter}
-                    />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </section>
-
-      {/* ---------- Credential health + runtime ---------- */}
-      <section className={styles.detailGrid} ref={detailRef}>
-        <div className={styles.panel} data-reveal>
-          <header className={styles.panelHead}>
-            <span className={styles.eyebrow}>{t('dashboard.health_eyebrow')}</span>
-            <h2 className={styles.panelTitle}>{t('dashboard.health_title')}</h2>
-          </header>
-          {!credentials || credentials.total === 0 ? (
-            <p className={styles.emptyNote}>{t('dashboard.health_empty')}</p>
-          ) : (
-            <>
-              <div className={styles.healthBar}>
-                {credentials.active > 0 && (
-                  <span
-                    className={`${styles.healthSegment} ${styles.healthActive}`}
-                    style={{ flexGrow: credentials.active }}
-                  />
-                )}
-                {credentials.unavailable > 0 && (
-                  <span
-                    className={`${styles.healthSegment} ${styles.healthUnavailable}`}
-                    style={{ flexGrow: credentials.unavailable }}
-                  />
-                )}
-                {credentials.disabled > 0 && (
-                  <span
-                    className={`${styles.healthSegment} ${styles.healthDisabled}`}
-                    style={{ flexGrow: credentials.disabled }}
-                  />
-                )}
-              </div>
-              <ul className={styles.healthLegend}>
-                <li>
-                  <i className={`${styles.healthKey} ${styles.healthActive}`} aria-hidden="true" />
-                  {t('dashboard.health_active')}
-                  <b>{credentials.active.toLocaleString()}</b>
-                </li>
-                <li>
-                  <i
-                    className={`${styles.healthKey} ${styles.healthUnavailable}`}
-                    aria-hidden="true"
-                  />
-                  {t('dashboard.health_unavailable')}
-                  <b>{credentials.unavailable.toLocaleString()}</b>
-                </li>
-                <li>
-                  <i
-                    className={`${styles.healthKey} ${styles.healthDisabled}`}
-                    aria-hidden="true"
-                  />
-                  {t('dashboard.health_disabled')}
-                  <b>{credentials.disabled.toLocaleString()}</b>
-                </li>
-              </ul>
-              <div className={styles.typeBreakdown}>
-                <span className={styles.typeBreakdownLabel}>{t('dashboard.health_by_type')}</span>
-                <ul className={styles.typeList}>
-                  {credentials.byType.map((entry) => (
-                    <li key={entry.type} className={styles.typeChip}>
-                      {providerLabel(entry.type, unknownProviderLabel)}
-                      <b>{entry.count.toLocaleString()}</b>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <Link to="/auth-files" className={styles.panelLink}>
-                {t('dashboard.health_link')}{' '}
-                <span className={styles.linkArrow} aria-hidden="true">
-                  →
-                </span>
-              </Link>
-            </>
-          )}
-        </div>
-
-        <div className={styles.panel} data-reveal>
-          <header className={styles.panelHead}>
-            <span className={styles.eyebrow}>{t('dashboard.runtime_eyebrow')}</span>
-            <h2 className={styles.panelTitle}>{t('dashboard.runtime_title')}</h2>
-          </header>
-          <dl className={styles.specList}>
-            {runtimeRows.map((row) => (
-              <div key={row.label} className={styles.specRow}>
-                <dt className={styles.specLabel}>{row.label}</dt>
-                <dd className={`${styles.specValue} ${row.mono ? styles.specMono : ''}`}>
-                  {row.value}
-                </dd>
-              </div>
+      <header className={styles.header}>
+        <h1 className={styles.title}>{t('dashboard_v2.title')}</h1>
+        <div className={styles.controls}>
+          <div className={styles.segment} role="radiogroup" aria-label={t('dashboard_v2.period_aria')}>
+            {DASHBOARD_PERIODS.map((key: DashboardPeriod) => (
+              <button
+                key={key}
+                type="button"
+                role="radio"
+                aria-checked={period === key}
+                className={`${styles.segmentButton} ${period === key ? styles.segmentActive : ''}`}
+                onClick={() => setPeriod(key)}
+                disabled={!summaryOn && summary.available === false}
+              >
+                {t(`dashboard_v2.period_${key}`)}
+              </button>
             ))}
-          </dl>
-          {runtimeToggles.length > 0 && (
-            <ul className={styles.toggleList}>
-              {runtimeToggles.map((toggle) => (
-                <li
-                  key={toggle.label}
-                  className={`${styles.togglePill} ${toggle.on ? styles.toggleOn : styles.toggleOff}`}
-                >
-                  {toggle.label}
-                  <b>{toggle.on ? t('common.yes') : t('common.no')}</b>
-                </li>
-              ))}
-            </ul>
+          </div>
+          {summaryOn && clientOptions.length > 1 && (
+            <Select
+              value={client}
+              options={clientOptions}
+              onChange={setClient}
+              size="sm"
+              fullWidth={false}
+              className={styles.clientSelect}
+              ariaLabel={t('dashboard_v2.client_filter_aria')}
+            />
           )}
-          <Link to="/config" className={styles.panelLink}>
-            {t('dashboard.runtime_link')}{' '}
-            <span className={styles.linkArrow} aria-hidden="true">
-              →
+          <button
+            type="button"
+            className={styles.iconButton}
+            aria-pressed={showEmails}
+            onClick={toggleShowEmails}
+            title={t(showEmails ? 'quota_management.hide_emails' : 'quota_management.show_emails')}
+          >
+            {showEmails ? <IconEyeOff size={15} /> : <IconEye size={15} />}
+          </button>
+          <button
+            type="button"
+            className={styles.iconButton}
+            onClick={() => void refresh()}
+            disabled={!connected}
+            title={t('dashboard_v2.refresh')}
+          >
+            <IconRefreshCw size={15} className={summary.loading ? styles.spinning : undefined} />
+          </button>
+        </div>
+      </header>
+
+      {summary.available === false && (
+        <p className={styles.notice}>{t('dashboard_v2.summary_unavailable')}</p>
+      )}
+      {summary.error && <p className={`${styles.notice} ${styles.noticeError}`}>{summary.error}</p>}
+
+      <section className={styles.kpiRow} aria-label={t('dashboard_v2.kpi_aria')}>
+        <KpiCard
+          label={t('dashboard_v2.kpi_requests')}
+          value={connected ? formatCompactNumber(requests) : DASH}
+          delta={requestsDelta}
+          tone={toneForRate}
+          context={
+            requests > 0 ? (
+              <>
+                {t('dashboard_v2.kpi_requests_context', {
+                  success: success.toLocaleString(),
+                  failed: failed.toLocaleString(),
+                  rate: successRate === null ? DASH : formatPercent(successRate),
+                })}
+              </>
+            ) : summaryOn ? (
+              t('dashboard_v2.empty_period')
+            ) : (
+              t('dashboard_v2.kpi_requests_window', { window: windowLabel })
+            )
+          }
+        />
+        <KpiCard
+          label={t('dashboard_v2.kpi_tokens')}
+          value={summaryOn ? formatCompactNumber(totals!.total_tokens) : DASH}
+          delta={tokensDelta}
+          context={
+            summaryOn
+              ? t('dashboard_v2.kpi_tokens_context', {
+                  input: formatCompactNumber(totals!.input_tokens),
+                  output: formatCompactNumber(totals!.output_tokens),
+                  cache: formatCompactNumber(totals!.cache_read_tokens),
+                  reasoning: formatCompactNumber(totals!.reasoning_tokens),
+                })
+              : t('dashboard_v2.needs_summary')
+          }
+        />
+        <KpiCard
+          label={t('dashboard_v2.kpi_cache_rate')}
+          value={rate === null ? DASH : formatPercent(rate)}
+          context={
+            summaryOn && totals!.input_tokens + totals!.cache_read_tokens > 0
+              ? t('dashboard_v2.kpi_cache_context', {
+                  cache: formatCompactNumber(totals!.cache_read_tokens),
+                  input: formatCompactNumber(totals!.input_tokens),
+                })
+              : summaryOn
+                ? t('dashboard_v2.empty_period')
+                : t('dashboard_v2.needs_summary')
+          }
+        />
+        <KpiCard
+          label={t('dashboard_v2.kpi_credentials')}
+          value={credentialsValue === null ? DASH : credentialsValue.toLocaleString()}
+          tone={credentialsFromQuota && credentialCounts.blocked > 0 ? 'warning' : undefined}
+          context={
+            credentialsFromQuota
+              ? t('dashboard_v2.kpi_credentials_context', {
+                  serving: credentialCounts.serving,
+                  blocked: credentialCounts.blocked,
+                  disabled: credentialCounts.disabled,
+                })
+              : fileCredentials
+                ? t('dashboard_v2.kpi_credentials_context', {
+                    serving: fileCredentials.active,
+                    blocked: fileCredentials.unavailable,
+                    disabled: fileCredentials.disabled,
+                  })
+                : t('dashboard_v2.credentials_empty')
+          }
+        />
+      </section>
+
+      {summaryOn && (
+        <section className={styles.mainGrid}>
+          <div className={styles.card}>
+            <header className={styles.cardHead}>
+              <h2 className={styles.cardTitle}>{t('dashboard_v2.trend_title')}</h2>
+              <span className={styles.cardMeta}>{periodLabel}</span>
+            </header>
+            <TokenTrendChart
+              points={data!.trend ?? []}
+              series={series}
+              bucket={data!.bucket}
+              locale={i18n.language}
+            />
+          </div>
+          <div className={styles.card}>
+            <ShareList models={data!.models ?? []} clients={data!.clients ?? []} series={series} />
+          </div>
+        </section>
+      )}
+
+      <section className={styles.secondaryGrid}>
+        <div className={styles.card}>
+          <header className={styles.cardHead}>
+            <h2 className={styles.cardTitle}>{t('dashboard_v2.quota_title')}</h2>
+            <Link to="/quota" className={styles.cardLink}>
+              {t('dashboard_v2.quota_link')}
+            </Link>
+          </header>
+          {accounts.available === false ? (
+            <p className={styles.empty}>{t('dashboard_v2.needs_summary')}</p>
+          ) : (
+            <QuotaStrip accounts={accountRows} showEmails={showEmails} nowMs={nowMs} />
+          )}
+        </div>
+        <div className={styles.card}>
+          <header className={styles.cardHead}>
+            <h2 className={styles.cardTitle}>{t('dashboard_v2.live_title')}</h2>
+            <span className={styles.cardMeta}>
+              {sessions.available === false
+                ? t('dashboard_v2.needs_summary')
+                : t('dashboard_v2.live_meta', { count: live.length })}
             </span>
-          </Link>
+          </header>
+          <LiveSessions sessions={live} showEmails={showEmails} nowMs={nowMs} labelFor={labelFor} />
         </div>
       </section>
 
-      {/* ---------- CTA ---------- */}
-      <section className={styles.section} ref={ctaRef}>
-        <header className={styles.sectionHead} data-reveal>
-          <span className={styles.eyebrow}>{t('dashboard.cta_eyebrow')}</span>
-          <h2 className={styles.sectionTitle}>{t('dashboard.cta_title')}</h2>
+      <section className={styles.card}>
+        <header className={styles.cardHead}>
+          <h2 className={styles.cardTitle}>{t('dashboard_v2.recent_title')}</h2>
+          <span className={styles.cardMeta}>
+            {traffic.windowMinutes > 0 ? t('dashboard_v2.recent_meta', { window: windowLabel }) : ''}
+          </span>
         </header>
-        <div className={styles.ctaGrid}>
-          {ctaCards.map((card) => (
-            <Link key={card.to} to={card.to} className={styles.ctaCard} data-reveal>
-              <span className={styles.ctaIcon}>{card.icon}</span>
-              <span className={styles.ctaTitle}>{card.title}</span>
-              <span className={styles.ctaArrow} aria-hidden="true">
-                →
-              </span>
-            </Link>
-          ))}
-        </div>
+        <ThroughputChart traffic={traffic} />
       </section>
     </div>
   );
