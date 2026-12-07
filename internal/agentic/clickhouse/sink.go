@@ -29,7 +29,12 @@ type Sink struct {
 	dropped  atomic.Int64
 	inserted atomic.Int64
 	spooled  atomic.Int64
+	failed   atomic.Int64
 	now      func() time.Time
+
+	statusMu  sync.Mutex
+	lastFlush time.Time
+	lastError string
 }
 
 // NewSink builds a sink. Call Start to begin flushing.
@@ -40,21 +45,46 @@ func NewSink(settings Settings, client *Client, spool *Spool) *Sink {
 
 // Stats reports counters for the management API.
 type Stats struct {
-	Healthy   bool  `json:"healthy"`
-	Queued    int   `json:"queued"`
-	Inserted  int64 `json:"inserted"`
-	Spooled   int64 `json:"spooled"`
-	Dropped   int64 `json:"dropped"`
-	SpoolSize int64 `json:"spool_bytes"`
+	Healthy    bool   `json:"healthy"`
+	Queued     int    `json:"queued"`
+	Inserted   int64  `json:"inserted"`
+	Spooled    int64  `json:"spooled"`
+	Dropped    int64  `json:"dropped"`
+	Failed     int64  `json:"failed"`
+	SpoolSize  int64  `json:"spool_bytes"`
+	SpoolFiles int    `json:"spool_files"`
+	LastFlush  string `json:"last_flush,omitempty"`
+	LastError  string `json:"last_error,omitempty"`
 }
 
 // Stats returns a snapshot of counters.
 func (s *Sink) Stats() Stats {
-	st := Stats{Healthy: s.healthy.Load(), Queued: len(s.queue), Inserted: s.inserted.Load(), Spooled: s.spooled.Load(), Dropped: s.dropped.Load()}
+	st := Stats{Healthy: s.healthy.Load(), Queued: len(s.queue), Inserted: s.inserted.Load(), Spooled: s.spooled.Load(), Dropped: s.dropped.Load(), Failed: s.failed.Load()}
 	if s.spool != nil {
 		st.SpoolSize = s.spool.Size()
+		st.SpoolFiles = len(s.spool.Files())
 	}
+	s.statusMu.Lock()
+	if !s.lastFlush.IsZero() {
+		st.LastFlush = s.lastFlush.UTC().Format(time.RFC3339)
+	}
+	st.LastError = s.lastError
+	s.statusMu.Unlock()
 	return st
+}
+
+func (s *Sink) noteInsertOK() {
+	s.statusMu.Lock()
+	s.lastFlush = s.now()
+	s.lastError = ""
+	s.statusMu.Unlock()
+}
+
+func (s *Sink) noteInsertError(err error) {
+	s.failed.Add(1)
+	s.statusMu.Lock()
+	s.lastError = err.Error()
+	s.statusMu.Unlock()
 }
 
 // Enqueue adds a row without blocking; rows are dropped (and counted) when the queue is full.
@@ -182,13 +212,17 @@ func (s *Sink) flushBatch(ctx context.Context, rows []*Row) {
 		return
 	}
 	if s.client != nil {
-		if errInsert := s.client.InsertJSONEachRow(ctx, tableRequests, payload); errInsert == nil {
+		errInsert := s.client.InsertJSONEachRow(ctx, tableRequests, payload)
+		if errInsert == nil {
 			s.inserted.Add(int64(len(rows)))
+			s.noteInsertOK()
 			if !s.healthy.Swap(true) {
 				log.Info("agentic clickhouse: connected")
 			}
 			return
-		} else if s.healthy.Swap(false) {
+		}
+		s.noteInsertError(errInsert)
+		if s.healthy.Swap(false) {
 			log.Warnf("agentic clickhouse: insert failed, spooling: %v", errInsert)
 		}
 	}
@@ -216,9 +250,11 @@ func (s *Sink) replaySpool(ctx context.Context) {
 			continue
 		}
 		if errInsert := s.client.InsertJSONEachRow(ctx, tableRequests, payload); errInsert != nil {
+			s.noteInsertError(errInsert)
 			s.healthy.Store(false)
 			return
 		}
+		s.noteInsertOK()
 		s.healthy.Store(true)
 		_ = s.spool.Remove(path)
 	}

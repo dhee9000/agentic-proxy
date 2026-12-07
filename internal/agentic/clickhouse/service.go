@@ -88,11 +88,19 @@ func (s *Service) Close() {
 }
 
 // RegisterRoutes mounts GET /agentic/clickhouse/status and POST /agentic/clickhouse/replay.
+// On a nil receiver (sink disabled) the status route still answers
+// {"enabled": false} so the panel can render a disabled state instead of a 404.
 func (s *Service) RegisterRoutes(group *gin.RouterGroup) {
+	if s == nil {
+		group.GET("/agentic/clickhouse/status", func(c *gin.Context) {
+			c.JSON(http.StatusOK, gin.H{"enabled": false})
+		})
+		return
+	}
 	group.GET("/agentic/clickhouse/status", func(c *gin.Context) {
 		pendingRows, pendingUsage := s.joiner.Pending()
 		c.JSON(http.StatusOK, gin.H{
-			"url": s.settings.URL, "database": s.settings.Database, "bodies": s.settings.Bodies,
+			"enabled": true, "url": s.settings.URL, "database": s.settings.Database, "bodies": s.settings.Bodies,
 			"sink": s.sink.Stats(), "pending_rows": pendingRows, "pending_usage": pendingUsage,
 		})
 	})

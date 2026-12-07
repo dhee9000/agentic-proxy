@@ -62,18 +62,9 @@ import { useQuotaActions } from './hooks/useQuotaActions';
 import { useQuotaBatchLoader } from './hooks/useQuotaBatchLoader';
 import { PooledQuotaSection } from './pooled/PooledQuotaSection';
 import { DEFAULT_POOL_QUERY, usePooledQuota, type PoolQuery } from './pooled/usePooledQuota';
+import { useShowEmails } from './pooled/showEmails';
 import { readQuotaUiState, writeQuotaUiState } from './uiState';
 import styles from './QuotaPage.module.scss';
-
-const SHOW_EMAILS_KEY = 'agentic.quota.showEmails';
-
-function readShowEmails(): boolean {
-  try {
-    return localStorage.getItem(SHOW_EMAILS_KEY) !== '0';
-  } catch {
-    return true;
-  }
-}
 
 const TAB_IDS: string[] = ['all', ...QUOTA_TAB_ORDER];
 const SKELETON_CARD_COUNT = 6;
@@ -109,18 +100,7 @@ export function QuotaPage() {
 
   /* ---------- agentic-proxy pooled view + privacy toggle ---------- */
 
-  const [showEmails, setShowEmails] = useState<boolean>(readShowEmails);
-  const toggleShowEmails = useCallback(() => {
-    setShowEmails((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem(SHOW_EMAILS_KEY, next ? '1' : '0');
-      } catch {
-        /* ignore storage failures */
-      }
-      return next;
-    });
-  }, []);
+  const [showEmails, toggleShowEmails] = useShowEmails();
   const [poolQuery, setPoolQuery] = useState<PoolQuery>(DEFAULT_POOL_QUERY);
   const pooled = usePooledQuota(connectionStatus === 'connected', poolQuery);
 

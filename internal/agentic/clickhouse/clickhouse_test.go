@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/MoeForge/moego/json"
+	"github.com/gin-gonic/gin"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/config"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/interfaces"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/logging"
@@ -329,4 +330,49 @@ func TestClassifyClientAndHelpers(t *testing.T) {
 	if got := truncateBody([]byte("abcdef"), 3); got != "abc\n...[truncated 3 bytes]" {
 		t.Fatalf("truncate = %q", got)
 	}
+}
+
+func TestStatusRouteWhenDisabled(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	router := gin.New()
+	var svc *Service
+	svc.RegisterRoutes(router.Group("/v8/management"))
+	rec := httptest.NewRecorder()
+	router.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/v8/management/agentic/clickhouse/status", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200", rec.Code)
+	}
+	var body map[string]any
+	if errUnmarshal := json.Unmarshal(rec.Body.Bytes(), &body); errUnmarshal != nil {
+		t.Fatalf("unmarshal: %v", errUnmarshal)
+	}
+	if enabled, ok := body["enabled"].(bool); !ok || enabled {
+		t.Fatalf("body = %s, want enabled=false", rec.Body.String())
+	}
+}
+
+func TestSinkStatsTrackFlushAndErrors(t *testing.T) {
+	fake := &fakeCH{fail: true}
+	server := httptest.NewServer(fake.handler())
+	defer server.Close()
+	settings := testSettings(t, server.URL)
+	spool, _ := NewSpool(settings.SpoolDir, settings.SpoolMaxBytes)
+	sink := NewSink(settings, NewClient(settings), spool)
+	fixed := time.Date(2026, 12, 7, 10, 0, 0, 0, time.UTC)
+	sink.now = func() time.Time { return fixed }
+	sink.Enqueue(&Row{RequestID: "a"})
+	sink.Flush(context.Background())
+	st := sink.Stats()
+	if st.Failed != 1 || st.LastError == "" || st.LastFlush != "" || st.SpoolFiles != 1 {
+		t.Fatalf("stats after failure = %#v", st)
+	}
+	fake.mu.Lock()
+	fake.fail = false
+	fake.mu.Unlock()
+	sink.ReplaySpool(context.Background())
+	st = sink.Stats()
+	if st.Failed != 1 || st.LastError != "" || st.LastFlush != "2026-12-07T10:00:00Z" || st.SpoolFiles != 0 {
+		t.Fatalf("stats after replay = %#v", st)
+	}
+	sink.Close()
 }
