@@ -1,0 +1,314 @@
+@use '../../styles/mixins' as *;
+
+/* Insights page (agentic-proxy). Shares cards, tables and filters with the
+ * Requests module; this file holds the KPI row, charts and legends. */
+
+.kpiRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-primary);
+  min-width: 0;
+}
+
+.kpiLabel {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-tertiary);
+}
+
+.kpiValue {
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.kpiContext {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+  @include text-ellipsis;
+}
+
+.deltaUp {
+  color: var(--viz-success);
+  font-weight: 600;
+}
+
+.deltaDown {
+  color: var(--viz-failure);
+  font-weight: 600;
+}
+
+.deltaFlat {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.compareToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  font-size: 12.5px;
+  color: var(--text-primary);
+  cursor: pointer;
+  user-select: none;
+
+  input {
+    accent-color: var(--primary-color);
+  }
+}
+
+/* ---------- stacked area chart ---------- */
+
+.chartFigure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.chart {
+  display: block;
+  width: 100%;
+  height: clamp(200px, 28vw, 300px);
+  overflow: visible;
+  cursor: crosshair;
+}
+
+.gridLine {
+  stroke: var(--border-color);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.axisLabel {
+  fill: var(--text-tertiary);
+  font-size: 12px;
+  font-family: $font-mono;
+}
+
+.hoverLine {
+  stroke: var(--text-quaternary);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-secondary);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  i {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+  }
+}
+
+.legendMuted {
+  color: var(--text-tertiary);
+}
+
+.tooltip {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--floating-surface, var(--bg-secondary));
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow);
+  font-size: 12px;
+  line-height: 16px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.tooltipTitle {
+  font-weight: 600;
+  margin-bottom: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tooltipRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+
+  i {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  span {
+    flex: 1;
+    @include text-ellipsis;
+    max-width: 170px;
+  }
+
+  b {
+    font-weight: 600;
+  }
+}
+
+/* ---------- composition bar ---------- */
+
+.composition {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.compositionBar {
+  display: flex;
+  height: 16px;
+  gap: 2px;
+  border-radius: 4px;
+  overflow: hidden;
+
+  > span {
+    flex-basis: 0;
+    min-width: 2px;
+    display: block;
+    height: 100%;
+    border-radius: 2px;
+  }
+}
+
+.compositionEmpty {
+  flex: 1;
+  background: var(--bg-tertiary);
+}
+
+.compositionLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+  line-height: 20px;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  i {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  b {
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+}
+
+.legendLabel {
+  color: var(--text-secondary);
+}
+
+.legendShare {
+  color: var(--text-tertiary);
+}
+
+/* ---------- breakdown / failures ---------- */
+
+.keyCell {
+  max-width: 280px;
+  @include text-ellipsis;
+}
+
+.shareCol {
+  width: 180px;
+}
+
+.shareBar {
+  display: inline-block;
+  vertical-align: middle;
+  width: 100px;
+  height: 6px;
+  margin-right: 8px;
+  border-radius: 3px;
+  background: var(--bg-tertiary);
+  overflow: hidden;
+
+  > span {
+    display: block;
+    height: 100%;
+    background: var(--primary-color);
+    border-radius: 3px;
+  }
+}
+
+.shareValue {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.bad {
+  color: var(--viz-failure);
+  font-weight: 600;
+}
+
+.sample {
+  display: inline-block;
+  max-width: 320px;
+  margin-left: 8px;
+  vertical-align: middle;
+  font-family: $font-mono;
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+  @include text-ellipsis;
+}
+
+@include mobile {
+  .shareCol {
+    width: auto;
+  }
+
+  .shareBar {
+    width: 60px;
+  }
+}
