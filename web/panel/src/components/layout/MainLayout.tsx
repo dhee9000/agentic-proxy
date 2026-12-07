@@ -675,6 +675,18 @@ export function MainLayout() {
           icon: sidebarIcons.observability,
         },
         {
+          path: '/requests',
+          labelKey: 'requests.nav_label',
+          metaKey: 'requests.nav_meta',
+          icon: sidebarIcons.logs,
+        },
+        {
+          path: '/insights',
+          labelKey: 'insights.nav_label',
+          metaKey: 'insights.nav_meta',
+          icon: sidebarIcons.dashboard,
+        },
+        {
           path: '/logs',
           labelKey: 'nav.logs',
           metaKey: 'nav_meta.logs',
