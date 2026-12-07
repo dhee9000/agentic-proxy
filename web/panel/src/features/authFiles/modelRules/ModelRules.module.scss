@@ -529,10 +529,9 @@
 .ledgerHead {
   padding-block: 0 6px;
   font-family: $font-mono;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: normal;
   color: var(--text-tertiary);
 
   /* 与输入框内的文字左对齐 */

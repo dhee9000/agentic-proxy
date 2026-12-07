@@ -278,8 +278,7 @@ button.quotaMessageAction {
   font-family: $font-mono;
   font-size: $quota-font-size;
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: normal;
   color: var(--text-tertiary);
 }
 
@@ -298,8 +297,7 @@ button.quotaMessageAction {
   font-family: $font-mono;
   font-size: $quota-font-size;
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: normal;
   color: var(--text-tertiary);
 }
 

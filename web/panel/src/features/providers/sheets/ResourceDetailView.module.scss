@@ -86,10 +86,9 @@
 
 .healthLabel {
   font-family: $font-mono;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: normal;
   color: var(--text-tertiary);
 }
 
@@ -127,10 +126,9 @@
   align-items: center;
   gap: 10px;
   font-family: $font-mono;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: normal;
   color: var(--text-tertiary);
 
   &::after {
@@ -204,10 +202,9 @@
 
 .endpointName {
   font-family: $font-mono;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: normal;
   color: var(--text-tertiary);
 }
 

@@ -100,7 +100,7 @@ describe('CodexQuotaBody', () => {
   });
 
   test.each([
-    ['en', 'Credit balance', 'Unlimited'],
+    ['en', 'Credit Balance', 'Unlimited'],
     ['zh-CN', 'Credit 余额', '无限额'],
     ['zh-TW', 'Credit 餘額', '無限額'],
     ['ru', 'Остаток кредитов', 'Без ограничений'],

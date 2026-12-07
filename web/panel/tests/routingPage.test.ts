@@ -163,7 +163,7 @@ describe('routing board rendering', () => {
     const attr = (tag: string, name: string) =>
       tag.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1] ?? '';
     expect(tips.map((tip) => attr(tip, 'aria-label'))).toEqual([
-      'More information about Gateway policy',
+      'More information about Gateway Policy',
       'More information about Within a tier',
       'More information about Session affinity',
       'More information about Retry rounds',

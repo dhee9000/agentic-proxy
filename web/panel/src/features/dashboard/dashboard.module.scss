@@ -262,10 +262,9 @@
 
 .heroPanelLabel {
   font-family: $font-mono;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: normal;
   color: var(--text-tertiary);
 }
 
@@ -278,10 +277,9 @@
   border: 1px solid color-mix(in srgb, var(--viz-success) 35%, transparent);
   background: color-mix(in srgb, var(--viz-success) 8%, transparent);
   font-family: $font-mono;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: normal;
   color: var(--success-badge-text);
 }
 
@@ -831,10 +829,9 @@
   th {
     height: 36px;
     font-family: $font-mono;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    letter-spacing: normal;
     color: var(--text-tertiary);
     border-bottom: 1px solid var(--border-color);
   }

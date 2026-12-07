@@ -56,7 +56,7 @@ describe('Devin OAuth login UI', () => {
 
     const idle = renderDialog({});
     expect(idle).toContain('Devin OAuth');
-    expect(idle).toContain('Start Devin Login');
+    expect(idle).toContain('Start Devin login');
     // The provider sentence no longer sits at the top of the dialog.
     expect(idle).not.toContain('five minutes');
     expect(idle).not.toContain('auth_login.devin_');

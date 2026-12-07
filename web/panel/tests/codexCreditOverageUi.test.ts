@@ -49,7 +49,7 @@ describe('CodexCreditOverageRow', () => {
   test('defaults to an honest unknown state with a named dialog trigger', () => {
     const markup = render();
 
-    expect(markup).toContain('Credits after limit');
+    expect(markup).toContain('Credits After Limit');
     expect(markup).toContain('data-state="unknown"');
     expect(markup).toContain('>Unknown<');
     expect(markup).toContain('aria-haspopup="dialog"');

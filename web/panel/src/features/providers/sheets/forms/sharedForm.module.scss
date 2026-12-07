@@ -28,10 +28,9 @@
   align-items: center;
   gap: 10px;
   font-family: $font-mono;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: normal;
   color: var(--text-tertiary);
 
   /* 标题后的发丝线把分区切开，不再需要卡片边框 */
