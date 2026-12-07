@@ -3,7 +3,7 @@
 import { maskIdentity } from '@/features/quota/pooled/mask';
 import type { AgenticRequestRow } from '@/services/api/agenticRequests';
 
-export { formatCompact, formatPercent } from '@/features/observability/format';
+export { formatCompact, formatPercent } from '@/utils/agenticFormat';
 
 export function formatMs(ms: number | null | undefined): string {
   if (ms === null || ms === undefined || !Number.isFinite(ms) || ms <= 0) return '—';

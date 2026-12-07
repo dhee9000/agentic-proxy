@@ -8,9 +8,9 @@ import { IconRefreshCw } from '@/components/ui/icons';
 import { useNow } from '@/hooks/useNow';
 import { parseAgenticTime } from '@/services/api/agenticQuota';
 import type { AgenticClickHouseStatus } from '@/services/api/agenticObservability';
-import type { SectionState } from './useObservability';
-import { formatBytes, formatCompact, formatRelativePast, hostOf } from './format';
-import styles from './Observability.module.scss';
+import type { SectionState } from '@/hooks/useAgenticSection';
+import { formatBytes, formatCompact, formatRelativePast, hostOf } from '@/utils/agenticFormat';
+import styles from './HubHealth.module.scss';
 
 export interface ClickHouseCardProps {
   state: SectionState<AgenticClickHouseStatus>;
@@ -27,17 +27,17 @@ export function ClickHouseCard({ state, replaying, disableControls, onReplay }: 
   const sink = status?.sink;
 
   let pillClass = styles.pillMuted;
-  let pillLabel = t('observability.ch_disabled');
+  let pillLabel = t('health.ch_disabled');
   if (enabled && sink) {
     if (sink.healthy) {
       pillClass = styles.pillOk;
-      pillLabel = t('observability.ch_connected');
+      pillLabel = t('health.ch_connected');
     } else if (sink.inserted > 0 || sink.last_error) {
       pillClass = styles.pillBad;
-      pillLabel = t('observability.ch_disconnected');
+      pillLabel = t('health.ch_disconnected');
     } else {
       pillClass = styles.pillWarn;
-      pillLabel = t('observability.ch_connecting');
+      pillLabel = t('health.ch_connecting');
     }
   }
 
@@ -45,10 +45,10 @@ export function ClickHouseCard({ state, replaying, disableControls, onReplay }: 
   const spoolHasData = (sink?.spool_files ?? 0) > 0 || (sink?.spool_bytes ?? 0) > 0;
 
   return (
-    <section className={styles.card} aria-label={t('observability.ch_section')}>
+    <section className={styles.card} aria-label={t('health.ch_section')}>
       <header className={styles.cardHeader}>
         <div className={styles.cardTitle}>
-          <h2>{t('observability.ch_section')}</h2>
+          <h2>{t('health.ch_section')}</h2>
           <span className={pillClass}>{pillLabel}</span>
           {enabled && status && (
             <span className={styles.cardSub}>
@@ -67,10 +67,10 @@ export function ClickHouseCard({ state, replaying, disableControls, onReplay }: 
               className={styles.button}
               onClick={onReplay}
               disabled={disableControls || replaying || !spoolHasData}
-              title={spoolHasData ? undefined : t('observability.ch_spool_empty')}
+              title={spoolHasData ? undefined : t('health.ch_spool_empty')}
             >
               <IconRefreshCw size={13} className={replaying ? styles.spinning : undefined} />
-              {t('observability.ch_replay')}
+              {t('health.ch_replay')}
             </button>
           </div>
         )}
@@ -83,13 +83,13 @@ export function ClickHouseCard({ state, replaying, disableControls, onReplay }: 
       )}
 
       {state.available === null && !state.error && (
-        <div className={styles.loadingNote}>{t('observability.loading')}</div>
+        <div className={styles.loadingNote}>{t('health.loading')}</div>
       )}
 
       {state.available !== null && !enabled && !state.error && (
         <div className={styles.disabledNote}>
-          {t('observability.ch_disabled_title')}
-          <span>{t('observability.ch_disabled_desc')}</span>
+          {t('health.ch_disabled_title')}
+          <span>{t('health.ch_disabled_desc')}</span>
         </div>
       )}
 
@@ -97,51 +97,51 @@ export function ClickHouseCard({ state, replaying, disableControls, onReplay }: 
         <>
           <dl className={styles.kpis}>
             <div className={sink.queued > 5000 ? styles.kpiBad : undefined}>
-              <dt>{t('observability.ch_queue')}</dt>
+              <dt>{t('health.ch_queue')}</dt>
               <dd>{formatCompact(sink.queued)}</dd>
             </div>
             <div className={spoolHasData ? styles.kpiBad : undefined}>
-              <dt>{t('observability.ch_spool')}</dt>
+              <dt>{t('health.ch_spool')}</dt>
               <dd>
                 {formatBytes(sink.spool_bytes)}{' '}
                 <span className={styles.kpiNote}>
-                  {t('observability.ch_spool_files', { count: sink.spool_files })}
+                  {t('health.ch_spool_files', { count: sink.spool_files })}
                 </span>
               </dd>
             </div>
             <div>
-              <dt>{t('observability.ch_last_flush')}</dt>
-              <dd>{lastFlush ? formatRelativePast(lastFlush, nowMs) : t('observability.never')}</dd>
+              <dt>{t('health.ch_last_flush')}</dt>
+              <dd>{lastFlush ? formatRelativePast(lastFlush, nowMs) : t('health.never')}</dd>
             </div>
             <div>
-              <dt>{t('observability.ch_rows_sent')}</dt>
+              <dt>{t('health.ch_rows_sent')}</dt>
               <dd>{formatCompact(sink.inserted)}</dd>
             </div>
             <div>
-              <dt>{t('observability.ch_rows_spooled')}</dt>
+              <dt>{t('health.ch_rows_spooled')}</dt>
               <dd>{formatCompact(sink.spooled)}</dd>
             </div>
             <div className={sink.dropped > 0 ? styles.kpiBad : undefined}>
-              <dt>{t('observability.ch_rows_dropped')}</dt>
+              <dt>{t('health.ch_rows_dropped')}</dt>
               <dd>{formatCompact(sink.dropped)}</dd>
             </div>
             <div className={sink.failed > 0 && !sink.healthy ? styles.kpiBad : undefined}>
-              <dt>{t('observability.ch_failures')}</dt>
+              <dt>{t('health.ch_failures')}</dt>
               <dd>{formatCompact(sink.failed)}</dd>
             </div>
             <div>
-              <dt>{t('observability.ch_pending')}</dt>
+              <dt>{t('health.ch_pending')}</dt>
               <dd>
                 {formatCompact(status?.pending_rows ?? 0)}{' '}
                 <span className={styles.kpiNote}>
-                  {t('observability.ch_pending_usage', { count: status?.pending_usage ?? 0 })}
+                  {t('health.ch_pending_usage', { count: status?.pending_usage ?? 0 })}
                 </span>
               </dd>
             </div>
           </dl>
           {sink.last_error && (
             <div className={styles.errorLine} title={sink.last_error}>
-              {t('observability.ch_last_error')}: {sink.last_error}
+              {t('health.ch_last_error')}: {sink.last_error}
             </div>
           )}
         </>

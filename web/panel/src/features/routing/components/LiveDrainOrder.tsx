@@ -1,22 +1,26 @@
 /**
- * Routing plan: the soonest-reset-first drain order per provider, as the
- * selector would rank credentials right now.
+ * Live Drain Order: the soonest-reset-first ranking per provider, as the
+ * selector would pick credentials right now. Read-only; sits above the
+ * editable tier ladder on the Routing page.
  */
 
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNow } from '@/hooks/useNow';
+import { useAgenticSection } from '@/hooks/useAgenticSection';
 import { maskIdentity } from '@/features/quota/pooled/mask';
 import { parseAgenticTime } from '@/services/api/agenticQuota';
-import type { AgenticRoutingCandidate, AgenticRoutingPlan } from '@/services/api/agenticObservability';
-import { ROUTING_PROVIDERS, type RoutingProvider, type SectionState } from './useObservability';
-import { formatDuration, formatRelativePast } from './format';
-import styles from './Observability.module.scss';
+import {
+  agenticObservabilityApi,
+  type AgenticRoutingCandidate,
+  type AgenticRoutingPlan,
+} from '@/services/api/agenticObservability';
+import { formatDuration, formatRelativePast } from '@/utils/agenticFormat';
+import styles from './LiveDrainOrder.module.scss';
 
-export interface RoutingPlanSectionProps {
-  state: SectionState<Partial<Record<RoutingProvider, AgenticRoutingPlan>>>;
-  showEmails: boolean;
-}
+export const ROUTING_PROVIDERS = ['claude', 'codex'] as const;
+export type RoutingProvider = (typeof ROUTING_PROVIDERS)[number];
+type PlanByProvider = Partial<Record<RoutingProvider, AgenticRoutingPlan>>;
 
 const PROVIDER_LABELS: Record<RoutingProvider, string> = {
   claude: 'Claude',
@@ -28,33 +32,62 @@ const PROVIDER_COLORS: Record<RoutingProvider, string> = {
   codex: '#6ea8ff',
 };
 
+const fetchPlans = (): Promise<PlanByProvider> =>
+  Promise.all(
+    ROUTING_PROVIDERS.map((provider) =>
+      agenticObservabilityApi.routingPlan(provider).then((plan) => [provider, plan] as const)
+    )
+  ).then((entries) => {
+    const out: PlanByProvider = {};
+    entries.forEach(([provider, plan]) => {
+      out[provider] = plan;
+    });
+    return out;
+  });
+
 function candidateName(candidate: AgenticRoutingCandidate, showEmails: boolean): string {
   if (candidate.nickname) return candidate.nickname;
   const raw = candidate.email || candidate.auth_id;
   return showEmails ? raw : maskIdentity(raw);
 }
 
-export function RoutingPlanSection({ state, showEmails }: RoutingPlanSectionProps) {
+export interface LiveDrainOrderProps {
+  connected: boolean;
+  showEmails: boolean;
+  /** Bumped by the page when the board reloads so the plan follows. */
+  reloadToken: number;
+}
+
+export function LiveDrainOrder({ connected, showEmails, reloadToken }: LiveDrainOrderProps) {
   const { t } = useTranslation();
   const nowMs = useNow();
   const [provider, setProvider] = useState<RoutingProvider>('claude');
+  const [state, reload] = useAgenticSection(connected, fetchPlans);
+
+  useEffect(() => {
+    void reload();
+  }, [reload, reloadToken]);
+
+  // A stock backend has no plan endpoint; the board stands alone.
+  if (state.available === false) return null;
+
   const plan = state.data?.[provider];
   const candidates = plan?.candidates ?? [];
 
   return (
     <section
       className={styles.card}
-      aria-label={t('observability.routing_section')}
+      aria-label={t('routing.drain_title')}
       style={{ '--plan-color': PROVIDER_COLORS[provider] } as CSSProperties}
     >
       <header className={styles.cardHeader}>
         <div className={styles.cardTitle}>
-          <h2>{t('observability.routing_section')}</h2>
+          <h2>{t('routing.drain_title')}</h2>
           {state.updatedAt > 0 && (
             <span className={styles.cardSub}>{formatRelativePast(state.updatedAt, nowMs)}</span>
           )}
         </div>
-        <div className={styles.segment} role="tablist" aria-label={t('observability.routing_provider')}>
+        <div className={styles.segment} role="tablist" aria-label={t('routing.drain_provider')}>
           {ROUTING_PROVIDERS.map((id) => (
             <button
               key={id}
@@ -72,32 +105,29 @@ export function RoutingPlanSection({ state, showEmails }: RoutingPlanSectionProp
 
       {state.error && (
         <div className={styles.errorLine} role="alert">
-          {state.error}
+          {t('routing.drain_error', { message: state.error })}
         </div>
       )}
-      {state.available === false && (
-        <div className={styles.disabledNote}>{t('observability.unavailable')}</div>
-      )}
       {state.available === null && !state.error && (
-        <div className={styles.loadingNote}>{t('observability.loading')}</div>
+        <div className={styles.loadingNote}>{t('routing.drain_loading')}</div>
       )}
 
       {plan && (
         <>
           <div className={styles.planHeader}>
             <span>
-              {t('observability.routing_strategy')}: <strong>{plan.strategy}</strong>
+              {t('routing.drain_strategy')}: <strong>{plan.strategy}</strong>
             </span>
             <span>
-              {t('observability.routing_headroom')}: <strong>{Math.round(plan.headroom)}%</strong>
+              {t('routing.drain_headroom')}: <strong>{Math.round(plan.headroom)}%</strong>
             </span>
-            <span>{t('observability.routing_candidates', { count: candidates.length })}</span>
+            <span>{t('routing.drain_candidates', { count: candidates.length })}</span>
           </div>
 
           <ol className={styles.planList}>
             {candidates.length === 0 && (
               <li className={styles.planRow}>
-                <span className={styles.muted}>{t('observability.routing_empty')}</span>
+                <span className={styles.muted}>{t('routing.drain_empty')}</span>
               </li>
             )}
             {candidates.map((candidate) => {
@@ -123,11 +153,11 @@ export function RoutingPlanSection({ state, showEmails }: RoutingPlanSectionProp
                           <span style={{ width: `${pct}%` }} />
                         </span>
                         <span className={pct < 10 ? styles.remainingLow : styles.remainingValue}>
-                          {t('observability.routing_remaining', { percent: pct })}
+                          {t('routing.drain_remaining', { percent: pct })}
                         </span>
                       </>
                     ) : (
-                      <span className={styles.muted}>{t('observability.routing_unknown')}</span>
+                      <span className={styles.muted}>{t('routing.drain_unknown')}</span>
                     )}
                   </span>
                   <span className={styles.mono}>{candidate.window_id || '—'}</span>

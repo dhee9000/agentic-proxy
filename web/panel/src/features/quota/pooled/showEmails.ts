@@ -1,6 +1,6 @@
 /**
- * Persisted "Show emails" privacy preference shared by the Quota and
- * Observability pages (agentic-proxy). Stored in localStorage; defaults on.
+ * Persisted "Show emails" privacy preference shared by the Quota, Requests,
+ * Routing and Hub Health pages (agentic-proxy). Stored in localStorage; defaults on.
  */
 
 import { useCallback, useState } from 'react';

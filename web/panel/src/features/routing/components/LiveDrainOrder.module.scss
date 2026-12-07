@@ -1,0 +1,244 @@
+@use '../../../styles/mixins' as *;
+
+/* Live Drain Order panel on the Routing page: a bordered card on the
+ * DESIGN.md grid (20px padding, 10px radius, Title Case labels). */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-primary);
+  min-width: 0;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.cardTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+
+  h2 {
+    margin: 0;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+}
+
+.cardSub {
+  font-family: $font-mono;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.segment {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 8px;
+  background: var(--bg-secondary);
+}
+
+.segmentButton,
+.segmentActive {
+  @include button-reset;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-hover, 160ms) ease,
+    color var(--dur-hover, 160ms) ease;
+
+  &:hover:not(:disabled) {
+    color: var(--text-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 1px;
+  }
+}
+
+.segmentActive {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  box-shadow: var(--shadow);
+}
+
+.errorLine {
+  padding: 8px 12px;
+  border: 1px solid var(--warning-border);
+  border-radius: 6px;
+  background: var(--bg-error-light);
+  color: var(--danger-color);
+  font-size: 12px;
+  line-height: 18px;
+  word-break: break-word;
+}
+
+.loadingNote {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text-tertiary);
+}
+
+.planHeader {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+
+  strong {
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+}
+
+.planList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.planRow {
+  display: grid;
+  grid-template-columns: 32px minmax(140px, 1.4fr) minmax(150px, 1fr) minmax(90px, 0.7fr) minmax(90px, 0.7fr) minmax(160px, 1.6fr);
+  align-items: center;
+  gap: 8px 12px;
+  min-height: 40px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  @include mobile {
+    grid-template-columns: 32px 1fr;
+
+    > :nth-child(n + 3) {
+      grid-column: 2;
+    }
+  }
+}
+
+.planRowDim {
+  opacity: 0.45;
+}
+
+.rankBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-family: $font-mono;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.rankBadgeTop {
+  background: var(--primary-solid);
+  color: var(--primary-contrast);
+}
+
+.credName {
+  display: inline-block;
+  max-width: 220px;
+  font-weight: 600;
+  @include text-ellipsis;
+}
+
+.remainingCell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.meter {
+  position: relative;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--bg-tertiary);
+  overflow: hidden;
+
+  > span {
+    display: block;
+    height: 100%;
+    background: var(--plan-color, var(--primary-color));
+    border-radius: 2px;
+  }
+}
+
+.remainingValue {
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.remainingLow {
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--danger-color);
+}
+
+.mono {
+  font-family: $font-mono;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.muted {
+  color: var(--text-tertiary);
+}
+
+.reason {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-tertiary);
+  @include text-ellipsis;
+}
+
+@include mobile {
+  .card {
+    padding: 16px;
+  }
+}

@@ -17,7 +17,7 @@ import { SystemPage } from '@/pages/SystemPage';
 import { useAuthStore } from '@/stores';
 
 // agentic-proxy: loaded on demand so the stock pages do not pay for it.
-const ObservabilityPage = lazy(() => import('@/features/observability/ObservabilityPage'));
+const HubHealthPage = lazy(() => import('@/features/health/HubHealthPage'));
 const PlaygroundPage = lazy(() => import('@/features/playground/PlaygroundPage'));
 const RequestsPage = lazy(() => import('@/features/requests/RequestsPage'));
 const InsightsPage = lazy(() => import('@/features/insights/InsightsPage'));
@@ -36,14 +36,6 @@ const createMainRoutes = (supportsPlugin: boolean) => [
   { path: '/oauth', element: <OAuthPage /> },
   { path: '/routing', element: <RoutingPage /> },
   { path: '/quota', element: <QuotaPage /> },
-  {
-    path: '/observability',
-    element: (
-      <Suspense fallback={null}>
-        <ObservabilityPage />
-      </Suspense>
-    ),
-  },
   {
     path: '/requests',
     element: (
@@ -74,6 +66,16 @@ const createMainRoutes = (supportsPlugin: boolean) => [
         { path: '/plugin-store', element: <Navigate to="/" replace /> },
       ]),
   { path: '/config', element: <ConfigPage /> },
+  {
+    path: '/health',
+    element: (
+      <Suspense fallback={null}>
+        <HubHealthPage />
+      </Suspense>
+    ),
+  },
+  // The Observability page was split into Routing, Requests and Hub Health.
+  { path: '/observability', element: <Navigate to="/health" replace /> },
   { path: '/logs', element: <LogsPage /> },
   { path: '/system', element: <SystemPage /> },
   { path: '*', element: <Navigate to="/" replace /> },

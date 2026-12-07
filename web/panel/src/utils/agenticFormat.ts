@@ -1,4 +1,4 @@
-/** Formatting helpers for the Observability page (agentic-proxy). */
+/** Formatting helpers shared by the agentic-proxy pages (Hub Health, Requests, Routing). */
 
 export function formatDuration(ms: number): string {
   if (ms <= 0) return '0m';

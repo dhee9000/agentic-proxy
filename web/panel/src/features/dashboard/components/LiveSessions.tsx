@@ -9,7 +9,7 @@ import { formatCompactNumber } from '@/utils/format';
 import { maskIdentity } from '@/features/quota/pooled/mask';
 import type { AgenticSession } from '@/services/api/agenticObservability';
 import { parseAgenticTime } from '@/services/api/agenticQuota';
-import { formatRelativePast } from '@/features/observability/format';
+import { formatRelativePast } from '@/utils/agenticFormat';
 import styles from '../dashboard.module.scss';
 
 export interface LiveSessionsProps {

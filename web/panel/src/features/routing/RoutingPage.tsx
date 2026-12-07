@@ -12,6 +12,9 @@ import { AutocompleteInput } from '@/components/ui/AutocompleteInput';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { IconEye, IconEyeOff } from '@/components/ui/icons';
+import { useShowEmails } from '@/features/quota/pooled/showEmails';
+import agenticStyles from '@/features/quota/components/QuotaHeaderAgentic.module.scss';
 import { useHeaderRefresh } from '@/hooks/useHeaderRefresh';
 import { useRevealGroup } from '@/hooks/motion';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
@@ -46,6 +49,7 @@ import {
   stepMember,
 } from './logic';
 import { ChangeReviewDialog } from './components/ChangeReviewDialog';
+import { LiveDrainOrder } from './components/LiveDrainOrder';
 import { PolicyPanel } from './components/PolicyPanel';
 import { RoutingSaveBar } from './components/RoutingSaveBar';
 import { usePageTransitionLayer } from '@/components/common/PageTransitionLayer';
@@ -92,6 +96,9 @@ export function RoutingPage() {
   const [saving, setSaving] = useState(false);
   const [weightEdit, setWeightEdit] = useState<{ key: string; session: number } | null>(null);
   const [weightOpen, setWeightOpen] = useState(false);
+  const [showEmails, toggleShowEmails] = useShowEmails();
+  // Each board load also refreshes the live drain order.
+  const [planToken, setPlanToken] = useState(0);
   const requestRef = useRef(0);
   const catalogRef = useRef<RoutingModelCatalog>(EMPTY_CATALOG);
 
@@ -137,6 +144,7 @@ export function RoutingPage() {
     setWeightOpen(false);
     setReviewOpen(false);
     setError(null);
+    setPlanToken((token) => token + 1);
     try {
       const [config, files] = await Promise.all([fetchConfig(true), routingApi.listCredentials()]);
       if (!isCurrent()) return;
@@ -387,7 +395,20 @@ export function RoutingPage() {
         <h1 className={styles.title} data-reveal>
           {t('routing.title')}
         </h1>
+        <div className={styles.headerActions} data-reveal>
+          <button
+            type="button"
+            className={agenticStyles.secondaryAction}
+            aria-pressed={showEmails}
+            onClick={toggleShowEmails}
+          >
+            {showEmails ? <IconEyeOff size={14} /> : <IconEye size={14} />}
+            {t(showEmails ? 'quota_management.hide_emails' : 'quota_management.show_emails')}
+          </button>
+        </div>
       </header>
+
+      <LiveDrainOrder connected={connected} showEmails={showEmails} reloadToken={planToken} />
 
       {renderBody()}
 

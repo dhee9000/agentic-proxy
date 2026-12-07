@@ -28,7 +28,7 @@ import {
   IconSidebarDashboard,
   IconSidebarLogs,
   IconSidebarOauth,
-  IconSidebarObservability,
+  IconSidebarHealth,
   IconSidebarPlayground,
   IconSidebarPlugins,
   IconSidebarProviders,
@@ -65,7 +65,7 @@ const sidebarIcons: Record<string, ReactNode> = {
   authFiles: <IconSidebarAuthFiles size={18} />,
   oauth: <IconSidebarOauth size={18} />,
   quota: <IconSidebarQuota size={18} />,
-  observability: <IconSidebarObservability size={18} />,
+  health: <IconSidebarHealth size={18} />,
   routing: <IconSidebarRouting size={18} />,
   plugins: <IconSidebarPlugins size={18} />,
   config: <IconSidebarConfig size={18} />,
@@ -669,12 +669,6 @@ export function MainLayout() {
           icon: sidebarIcons.quota,
         },
         {
-          path: '/observability',
-          labelKey: 'nav.observability',
-          metaKey: 'nav_meta.observability',
-          icon: sidebarIcons.observability,
-        },
-        {
           path: '/requests',
           labelKey: 'requests.nav_label',
           metaKey: 'requests.nav_meta',
@@ -703,6 +697,12 @@ export function MainLayout() {
           labelKey: 'nav.config_management',
           metaKey: 'nav_meta.config_management',
           icon: sidebarIcons.config,
+        },
+        {
+          path: '/health',
+          labelKey: 'nav.health',
+          metaKey: 'nav_meta.health',
+          icon: sidebarIcons.health,
         },
         ...(supportsPlugin
           ? [
