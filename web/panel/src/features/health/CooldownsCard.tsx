@@ -12,7 +12,7 @@ import { maskIdentity } from '@/features/quota/pooled/mask';
 import { useNotificationStore } from '@/stores';
 import type { AuthFileCooldown, AuthFileItem } from '@/types/authFile';
 import { getErrorMessage } from '@/utils/helpers';
-import { formatDuration } from '@/utils/agenticFormat';
+import { formatCountdown } from '@/utils/agenticFormat';
 import styles from './HubHealth.module.scss';
 
 export interface CooldownsCardProps {
@@ -132,7 +132,7 @@ export function CooldownsCard({ state, showEmails, nowMs, clearingIndex, disable
                     <td>{t(cooldownReasonKey(row.record.reason))}</td>
                     <td className={`${styles.num} ${styles.mono}`}>{row.record.httpStatus || '—'}</td>
                     <td className={styles.num} title={row.record.retryAt}>
-                      {formatDuration(row.remainingSeconds * 1000)}
+                      {formatCountdown(row.remainingSeconds)}
                     </td>
                     <td className={styles.actionCell}>
                       <button

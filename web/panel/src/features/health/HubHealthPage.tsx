@@ -88,6 +88,7 @@ export function HubHealthPage() {
       <div className={styles.sections}>
         <ClickHouseCard
           state={data.clickhouse}
+          archive={data.archive}
           replaying={data.replaying}
           disableControls={!connected}
           onReplay={() => void data.replaySpool()}

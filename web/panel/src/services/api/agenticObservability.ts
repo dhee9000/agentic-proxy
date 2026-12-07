@@ -22,6 +22,21 @@ export interface AgenticClickHouseSink {
   last_error?: string;
 }
 
+/** One minute of sink activity. */
+export interface AgenticThroughputPoint {
+  at: string;
+  inserted: number;
+  bytes: number;
+  spooled: number;
+  dropped: number;
+  failed: number;
+}
+
+export interface AgenticThroughput {
+  bucket: string;
+  points: AgenticThroughputPoint[] | null;
+}
+
 export interface AgenticClickHouseStatus {
   enabled: boolean;
   url?: string;
@@ -30,6 +45,21 @@ export interface AgenticClickHouseStatus {
   sink?: AgenticClickHouseSink;
   pending_rows?: number;
   pending_usage?: number;
+  throughput?: AgenticThroughput;
+}
+
+/** Totals of the `requests` archive table, from the `archive_stats` query. */
+export interface AgenticArchiveStats {
+  rows: number;
+  bytes_on_disk: number;
+  /** Empty strings when the table is empty. */
+  oldest: string;
+  newest: string;
+}
+
+export interface AgenticArchiveStatsResponse {
+  enabled: boolean;
+  stats?: AgenticArchiveStats;
 }
 
 export interface AgenticSession {
@@ -94,6 +124,8 @@ export interface AgenticRoutingPlan {
 
 export const agenticObservabilityApi = {
   clickhouseStatus: () => apiClient.get<AgenticClickHouseStatus | string>('/agentic/clickhouse/status'),
+
+  archiveStats: () => apiClient.get<AgenticArchiveStatsResponse>('/agentic/clickhouse/query/archive_stats'),
 
   clickhouseReplay: () =>
     apiClient.post<{ status: string; sink: AgenticClickHouseSink }>('/agentic/clickhouse/replay'),

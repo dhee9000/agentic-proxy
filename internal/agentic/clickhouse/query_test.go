@@ -135,6 +135,18 @@ func TestBuildQuery(t *testing.T) {
 			wantParams: map[string]string{"id": "0193-abc"},
 		},
 		{name: "request without id", in: QueryInput{Name: "request"}, wantErr: true},
+		{name: "archive stats without database", in: QueryInput{Name: "archive_stats"}, wantErr: true},
+		{
+			name: "archive stats binds the database",
+			in:   QueryInput{Name: "archive_stats", Database: "agentic'; DROP DATABASE x; --"},
+			wantSQL: []string{
+				"count() AS rows", "min(ts) AS oldest", "max(ts) AS newest",
+				"sum(bytes_on_disk) FROM system.parts WHERE database = {db:String} AND table = 'requests' AND active",
+				"FROM requests",
+			},
+			rejectSQL:  []string{"DROP DATABASE", "{from:", "{to:"},
+			wantParams: map[string]string{"db": "agentic'; DROP DATABASE x; --"},
+		},
 		{
 			name: "summary compares previous period",
 			in: func() QueryInput {

@@ -39,6 +39,7 @@ type QueryInput struct {
 	CursorTS string
 	CursorID string
 	By       string // insights_breakdown dimension
+	Database string // archive_stats: the sink database, bound for system.parts
 }
 
 const (
@@ -254,6 +255,13 @@ func BuildQuery(in QueryInput) (Query, error) {
 			" quantileIf(0.95)(latency_ms, ts >= {from:DateTime64(3)} AND latency_ms > 0) AS latency_p95" +
 			" FROM requests WHERE ts >= {prev_from:DateTime64(3)} AND ts < {to:DateTime64(3)}" + filterClause(in, params) +
 			" GROUP BY key ORDER BY tokens DESC, requests DESC LIMIT " + strconv.Itoa(breakdownLimit), Params: params}, nil
+	case "archive_stats":
+		if in.Database == "" {
+			return Query{}, fmt.Errorf("database is required")
+		}
+		return Query{SQL: "SELECT count() AS rows, min(ts) AS oldest, max(ts) AS newest," +
+			" (SELECT sum(bytes_on_disk) FROM system.parts WHERE database = {db:String} AND table = 'requests' AND active) AS bytes_on_disk" +
+			" FROM requests", Params: map[string]string{"db": in.Database}}, nil
 	case "insights_failures":
 		return Query{SQL: "SELECT f.model AS model, f.provider AS provider, f.cause AS cause, f.count AS count, t.total AS total, f.sample AS sample" +
 			" FROM (SELECT model, provider, if(failure_code != '', failure_code, toString(if(upstream_status > 0, upstream_status, status))) AS cause," +

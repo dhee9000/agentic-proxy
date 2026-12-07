@@ -12,7 +12,7 @@ import (
 // queryNames is the allowlist served by GET /agentic/clickhouse/query/:name.
 var queryNames = map[string]bool{
 	"requests": true, "request": true, "insights_summary": true, "insights_series": true,
-	"insights_breakdown": true, "insights_failures": true,
+	"insights_breakdown": true, "insights_failures": true, "archive_stats": true,
 }
 
 // RegisterQueryRoutes mounts the named-query endpoint. A nil service answers
@@ -39,6 +39,7 @@ func (s *Service) RunQuery(ctx context.Context, name string, values url.Values, 
 	if errParse != nil {
 		return gin.H{"error": "bad_request", "message": errParse.Error()}, http.StatusBadRequest
 	}
+	in.Database = s.client.settings.Database
 	q, errBuild := BuildQuery(in)
 	if errBuild != nil {
 		return gin.H{"error": "bad_request", "message": errBuild.Error()}, http.StatusBadRequest
@@ -96,6 +97,19 @@ func (s *Service) RunQuery(ctx context.Context, name string, values url.Values, 
 		out["by"] = in.By
 		out["total_tokens"] = total
 		out["rows"] = rows
+	case "archive_stats":
+		stats := map[string]any{"rows": 0.0, "bytes_on_disk": 0.0, "oldest": "", "newest": ""}
+		if len(rows) > 0 {
+			count := asFloat(rows[0]["rows"])
+			stats["rows"] = count
+			stats["bytes_on_disk"] = asFloat(rows[0]["bytes_on_disk"])
+			// min/max of an empty table come back as the epoch; hide them.
+			if count > 0 {
+				stats["oldest"] = asString(rows[0]["oldest"])
+				stats["newest"] = asString(rows[0]["newest"])
+			}
+		}
+		out["stats"] = stats
 	case "insights_failures":
 		for _, row := range rows {
 			total := asFloat(row["total"])

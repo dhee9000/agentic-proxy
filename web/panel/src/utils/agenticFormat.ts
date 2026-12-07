@@ -12,6 +12,17 @@ export function formatDuration(ms: number): string {
   return `${minutes}m`;
 }
 
+/** Short countdown with seconds: 45s, 3m 20s, 1h 05m. */
+export function formatCountdown(seconds: number): string {
+  const total = Math.max(0, Math.round(seconds));
+  if (total < 60) return `${total}s`;
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const rest = total % 60;
+  if (hours > 0) return `${hours}h ${String(minutes).padStart(2, '0')}m`;
+  return `${minutes}m ${String(rest).padStart(2, '0')}s`;
+}
+
 export function formatRelativePast(ms: number, nowMs: number): string {
   const delta = nowMs - ms;
   if (delta < 60000) return 'just now';

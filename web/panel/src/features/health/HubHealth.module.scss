@@ -434,11 +434,32 @@
 
 /* ---------- throughput chart ---------- */
 
+.chartFigure {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 4px 0 0;
+  min-width: 0;
+}
+
 .chart {
   display: block;
   width: 100%;
-  height: 120px;
+  height: 96px;
   overflow: visible;
+}
+
+.chartGrid {
+  stroke: var(--border-color);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+  vector-effect: non-scaling-stroke;
+}
+
+.chartBaseline {
+  stroke: var(--border-color);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
 }
 
 .chartAxis {
