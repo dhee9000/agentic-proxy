@@ -327,3 +327,26 @@ threads once E2 lands.
 1. Chart library for the panel (uPlot vs hand-rolled SVG). Default: uPlot.
 2. Whether to keep the `cli-proxy-api` binary name for installer
    compatibility or rename to `agentic-proxy`. Default: keep.
+
+## Decision 2026-12-07: Oh My CPA vs. the embedded panel
+
+Evaluated [WizisCool/oh-my-cpa](https://github.com/WizisCool/oh-my-cpa) (separate Go+React
+console on :8080, SQLite usage store, OpenRouter pricing, plugin store that runs
+third-party code with the management credential, MCP agent). Decision: do not deploy it.
+It would add a second service and a second usage store next to ClickHouse, and its plugin
+store widens the attack surface on a box that holds every subscription token. We stay on
+Theo's shape: one hub binary, embedded panel, ClickHouse as the only archive, the
+`cliproxy-data` skill as the agent-facing data path.
+
+Borrow from it selectively, inside the embedded panel (E9):
+
+1. **Observability page**: ClickHouse status (connected, queue, spool, last flush, replay),
+   sessions audit (`/agentic/sessions`), routing plan (`/agentic/routing/plan`).
+2. **Request explorer**: canned, allowlisted ClickHouse queries served by the hub
+   (`/v8/management/agentic/clickhouse/query/<name>`), with filters by model, provider,
+   key, status, and day. Insights-style aggregates reuse the same endpoint. No raw SQL
+   from the browser.
+3. **Cost estimate** for metered providers only (Vertex, xAI) from a static price table.
+   Subscriptions stay quota-only, as Theo shows them.
+
+Out of scope: plugins, marketplace, MCP agent chat, SQLite shadow store.
