@@ -1,41 +1,150 @@
 @use '../../styles/mixins' as *;
 
-/* Dashboard (agentic-proxy). Instrument panel per docs/agentic-proxy/DESIGN.md:
- * 4px grid, 16px card gap, 24px section gap, no decorative surfaces. */
+/* Dashboard (agentic-proxy). The stock hero (ambient wash, verdict title,
+ * glass panel, LiveWire pulse) is the page's signature; below it sits the
+ * dense information layer on the same card vocabulary. Visualisation and
+ * motion tokens (--viz-*, --ease-out-strong, --dur-*) live in themes.scss. */
 
 .page {
+  position: relative;
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: 24px;
-  width: 100%;
+}
+
+/* ---------- ambient layer ---------- */
+
+/* The page is clipped by .page-transition (overflow: hidden), so the ambient
+ * layer never extends past the top: intensity rises from zero via mask. */
+.ambient {
+  position: absolute;
+  inset: 0 -40px auto;
+  height: 560px;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* A faint green wash at the top: green only ever means live traffic. */
+.washTop {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(960px, 96vw);
+  height: 480px;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse 75% 70% at 50% 18%,
+    color-mix(in srgb, var(--viz-success) 10%, transparent),
+    transparent 70%
+  );
+  mask-image: linear-gradient(to bottom, transparent, #000 26%, #000 62%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 26%, #000 62%, transparent);
+}
+
+.gridWash {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--border-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border-color) 1px, transparent 1px);
+  background-size: 72px 72px;
+  opacity: 0.24;
+  mask-image:
+    linear-gradient(to bottom, transparent, #000 48px),
+    radial-gradient(ellipse 70% 60% at 50% 0%, #000 0%, transparent 78%);
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent, #000 48px),
+    radial-gradient(ellipse 70% 60% at 50% 0%, #000 0%, transparent 78%);
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+}
+
+/* ---------- hero ---------- */
+
+.hero {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+  gap: clamp($spacing-lg, 4vw, 56px);
+  align-items: center;
+  padding-top: clamp($spacing-md, 3vh, 40px);
+  /* Room for the pulse line to breathe. */
+  padding-bottom: clamp(64px, 11vh, 120px);
+
+  @media (max-width: 900px) {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: clamp(48px, 8vh, 72px);
+  }
+}
+
+/* Signature element: the live traffic pulse across the bottom of the hero. */
+.heroWire {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -10px;
+  height: clamp(88px, 15vh, 160px);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.heroCopy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $spacing-md;
   min-width: 0;
 }
 
-/* ---------- header ---------- */
-
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 16px;
-  flex-wrap: wrap;
-  min-height: 56px;
-}
-
-.title {
+/* Verdict title: computed from live state, short, so it can be large. */
+.heroTitle {
   margin: 0;
-  font-size: 22px;
-  line-height: 28px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: clamp(44px, 6.2vw, 80px);
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.035em;
   color: var(--text-primary);
+  text-wrap: balance;
 }
 
-.controls {
+/* The full stop is the status light; colour is injected per severity. */
+.heroPeriod {
+  display: inline;
+  margin-inline-start: clamp(4px, 0.08em, 7px);
+  letter-spacing: 0;
+}
+
+.heroPeriodLive {
+  animation: periodBreath 3.2s ease-in-out 1.8s infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.heroMeta {
+  margin: 0;
+  font-family: $font-mono;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Period selector, client filter and actions live here: one header. */
+.heroActions {
   display: flex;
-  align-items: center;
-  gap: 8px;
   flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-sm;
+  margin-top: $spacing-xs;
 }
 
 .segment {
@@ -44,18 +153,20 @@
   height: 32px;
   padding: 2px;
   gap: 2px;
-  border: 1px solid var(--border-color);
-  border-radius: 6px;
-  background: var(--bg-secondary);
+  border: 1px solid var(--glass-border);
+  border-radius: $radius-full;
+  background: var(--glass-bg-secondary);
+  backdrop-filter: var(--glass-backdrop-filter);
+  -webkit-backdrop-filter: var(--glass-backdrop-filter);
 }
 
 .segmentButton {
   @include button-reset;
   height: 26px;
-  padding: 0 10px;
-  border-radius: 4px;
+  padding: 0 12px;
+  border-radius: $radius-full;
   font-size: 12.5px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--text-secondary);
   cursor: pointer;
   white-space: nowrap;
@@ -76,9 +187,8 @@
 }
 
 .segmentActive {
-  background: var(--bg-primary);
-  color: var(--text-primary);
-  box-shadow: var(--shadow);
+  background: var(--primary-solid);
+  color: var(--primary-contrast);
 }
 
 .clientSelect {
@@ -92,15 +202,14 @@
   justify-content: center;
   width: 32px;
   height: 32px;
-  border: 1px solid var(--border-color);
-  border-radius: 6px;
-  background: var(--bg-primary);
+  border: 1px solid var(--glass-border);
+  border-radius: $radius-full;
+  background: var(--glass-bg-secondary);
   color: var(--text-secondary);
   cursor: pointer;
 
   &:hover:not(:disabled) {
     color: var(--text-primary);
-    background: var(--bg-hover, var(--bg-secondary));
   }
 
   &:disabled {
@@ -122,18 +231,148 @@
   animation: spin 1s linear infinite;
 }
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
+/* Glass panel floating above the pulse line. */
+.heroPanel {
+  --glass-blur: 14px;
+
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-xs;
+  padding: clamp($spacing-lg, 2.5vw, 28px);
+  border-radius: 20px;
+  border: 1px solid var(--glass-border);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--bg-primary) 90%, transparent),
+    color-mix(in srgb, var(--bg-secondary) 74%, transparent)
+  );
+  backdrop-filter: var(--glass-backdrop-filter);
+  -webkit-backdrop-filter: var(--glass-backdrop-filter);
+  box-shadow: var(--shadow-lg);
+}
+
+.heroPanelTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-sm;
+}
+
+.heroPanelLabel {
+  font-family: $font-mono;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.liveBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: $radius-full;
+  border: 1px solid color-mix(in srgb, var(--viz-success) 35%, transparent);
+  background: color-mix(in srgb, var(--viz-success) 8%, transparent);
+  font-family: $font-mono;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--success-badge-text);
+}
+
+.liveDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--viz-success);
+  animation: livePing 2s ease-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
   }
 }
 
+/* Telemetry numbers are mono: this is a CLI proxy. */
+.heroFigure {
+  font-family: $font-mono;
+  font-size: clamp(42px, 5.6vw, 62px);
+  line-height: 1.05;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.heroPanelMeta {
+  font-family: $font-mono;
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.ratioBar {
+  display: flex;
+  gap: 2px;
+  height: 6px;
+  margin-top: $spacing-sm;
+}
+
+.ratioSegment {
+  display: block;
+  min-width: 4px;
+  border-radius: 3px;
+}
+
+.heroSplit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-md;
+  padding-top: $spacing-sm;
+  border-top: 1px solid var(--border-color);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.heroSplitItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  b {
+    font-family: $font-mono;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.splitSwatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  flex: none;
+}
+
+.splitSuccess {
+  background: var(--viz-success);
+}
+
+.splitFailure {
+  background: var(--viz-failure);
+}
+
 .notice {
+  position: relative;
+  z-index: 1;
   margin: 0;
   padding: 10px 12px;
   border: 1px solid var(--border-color);
-  border-radius: 6px;
-  background: var(--bg-secondary);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg-primary) 82%, transparent);
   font-size: 13px;
   line-height: 20px;
   color: var(--text-secondary);
@@ -145,76 +384,94 @@
 
 /* ---------- KPI row ---------- */
 
-.kpiRow {
+.statsRow {
+  position: relative;
+  z-index: 1;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: $spacing-md;
 
-  @media (max-width: 1024px) {
+  @media (max-width: 1100px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @media (max-width: 760px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  @media (max-width: 560px) {
+  @media (max-width: 460px) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-.kpi {
+.statTile {
   display: flex;
   flex-direction: column;
   gap: 6px;
   padding: 16px;
+  border-radius: 14px;
   border: 1px solid var(--border-color);
-  border-radius: 10px;
-  background: var(--bg-primary);
+  background: color-mix(in srgb, var(--bg-primary) 82%, transparent);
   min-width: 0;
+  transition: border-color $transition-fast;
+
+  /* Severity accent in the top-left corner, injected via --tile-accent. */
+  &::before {
+    content: '';
+    width: 28px;
+    height: 3px;
+    margin-bottom: 2px;
+    border-radius: $radius-full;
+    background: var(--tile-accent, var(--border-hover));
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      border-color: var(--border-hover);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 }
 
-.kpiLabel {
+.statLabel {
   font-size: 12px;
-  line-height: 16px;
-  color: var(--text-tertiary);
+  font-weight: 600;
+  color: var(--text-secondary);
 }
 
-.kpiValueRow {
+.statValueRow {
   display: flex;
   align-items: baseline;
   gap: 8px;
+  min-width: 0;
 }
 
-.kpiValue {
-  font-size: 20px;
-  line-height: 24px;
+.statValue {
+  font-family: $font-mono;
+  font-size: 24px;
+  line-height: 1.1;
   font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
 }
 
-.tone_good {
-  color: var(--text-primary);
-}
-
-.tone_warning {
-  color: var(--warning-color);
-}
-
-.tone_critical {
-  color: var(--error-color);
-}
-
-.kpiDelta {
+.statDelta {
+  font-family: $font-mono;
   font-size: 12px;
-  line-height: 16px;
   color: var(--text-tertiary);
   font-variant-numeric: tabular-nums;
 }
 
-.kpiDeltaNotable {
-  color: var(--warning-color);
-  font-weight: 600;
+.statDeltaNotable {
+  color: var(--amber-color);
+  font-weight: 700;
 }
 
-.kpiContext {
+.statContext {
   font-size: 12px;
   line-height: 16px;
   color: var(--text-secondary);
@@ -222,35 +479,44 @@
   @include text-ellipsis;
 }
 
-/* ---------- cards ---------- */
+.statMeter {
+  margin-top: auto;
+  padding-top: 4px;
+}
 
-.card {
+/* ---------- panels ---------- */
+
+.panel {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: $spacing-md;
   padding: 20px;
+  border-radius: 16px;
   border: 1px solid var(--border-color);
-  border-radius: 10px;
-  background: var(--bg-primary);
+  background: color-mix(in srgb, var(--bg-primary) 82%, transparent);
   min-width: 0;
 }
 
-.cardHead {
+.panelHead {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
 }
 
-.cardTitle {
+.panelTitle {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 20px;
-  font-weight: 600;
+  font-weight: 650;
+  letter-spacing: -0.01em;
   color: var(--text-primary);
 }
 
-.cardMeta {
+.panelMeta {
+  font-family: $font-mono;
   font-size: 12px;
   line-height: 16px;
   color: var(--text-tertiary);
@@ -258,10 +524,10 @@
   white-space: nowrap;
 }
 
-.cardLink {
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--primary-color);
+.panelLink {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--primary-active);
   text-decoration: none;
   white-space: nowrap;
 
@@ -271,9 +537,11 @@
 }
 
 .mainGrid {
+  position: relative;
+  z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
-  gap: 16px;
+  grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+  gap: $spacing-md;
 
   @media (max-width: 1024px) {
     grid-template-columns: minmax(0, 1fr);
@@ -281,9 +549,11 @@
 }
 
 .secondaryGrid {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: $spacing-md;
 
   @media (max-width: 1024px) {
     grid-template-columns: minmax(0, 1fr);
@@ -292,7 +562,8 @@
 
 .empty {
   margin: 0;
-  padding: 24px 0;
+  padding: $spacing-lg 0;
+  text-align: center;
   font-size: 13px;
   line-height: 20px;
   color: var(--text-tertiary);
@@ -318,9 +589,10 @@
   padding: 0 0 8px;
   margin-bottom: -1px;
   border-bottom: 2px solid transparent;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 20px;
-  font-weight: 600;
+  font-weight: 650;
+  letter-spacing: -0.01em;
   color: var(--text-tertiary);
   cursor: pointer;
 
@@ -350,13 +622,13 @@
 
 .shareRow {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 40px;
+  grid-template-columns: minmax(0, 1fr) 64px auto 40px;
   grid-template-areas:
-    'name value percent'
-    'bar bar bar';
+    'name spark value percent'
+    'bar bar bar bar';
   column-gap: 10px;
   row-gap: 4px;
-  align-items: baseline;
+  align-items: center;
   font-size: 13px;
   line-height: 20px;
 }
@@ -367,8 +639,14 @@
   @include text-ellipsis;
 }
 
+.shareSpark {
+  grid-area: spark;
+  height: 20px;
+}
+
 .shareValue {
   grid-area: value;
+  font-family: $font-mono;
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 }
@@ -376,6 +654,7 @@
 .sharePercent {
   grid-area: percent;
   text-align: right;
+  font-family: $font-mono;
   color: var(--text-tertiary);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
@@ -448,11 +727,11 @@
 }
 
 .state_serving {
-  background: var(--success-color);
+  background: var(--viz-success);
 }
 
 .state_blocked {
-  background: var(--error-color);
+  background: var(--viz-failure);
 }
 
 .state_disabled {
@@ -480,6 +759,7 @@
   grid-template-columns: 18px minmax(0, 1fr) 34px 46px;
   gap: 6px;
   align-items: center;
+  font-family: $font-mono;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
@@ -508,7 +788,7 @@
 }
 
 .quotaFillBlocked {
-  background: var(--error-color);
+  background: var(--viz-failure);
 }
 
 .quotaPercent {
@@ -525,21 +805,36 @@
 
 .liveTable {
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
   font-size: 13px;
   line-height: 20px;
 
   th,
   td {
-    padding: 0 12px;
+    padding: 0 8px;
     text-align: left;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  th:nth-child(3),
+  th:nth-child(4) {
+    width: 64px;
+  }
+
+  th:nth-child(5) {
+    width: 76px;
   }
 
   th {
     height: 36px;
-    font-size: 12px;
-    font-weight: 500;
+    font-family: $font-mono;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--text-tertiary);
     border-bottom: 1px solid var(--border-color);
   }
@@ -568,11 +863,11 @@
 
 .num {
   text-align: right !important;
+  font-family: $font-mono;
 }
 
 .cellModel,
 .cellAccount {
-  max-width: 220px;
   @include text-ellipsis;
 }
 
@@ -585,6 +880,36 @@
 }
 
 .cellFailed {
-  color: var(--error-color);
+  color: var(--viz-failure);
   font-size: 12px;
+}
+
+/* ---------- motion ---------- */
+
+@keyframes periodBreath {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes livePing {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--viz-success) 40%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 6px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }

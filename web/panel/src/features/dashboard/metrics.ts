@@ -6,6 +6,7 @@
 import type { AgenticAccount, AgenticWindow } from '@/services/api/agenticQuota';
 import { parseAgenticTime } from '@/services/api/agenticQuota';
 import type { AgenticSession } from '@/services/api/agenticObservability';
+import type { UsageTrendPoint } from '@/services/api/dashboardUsage';
 
 /** Relative change in percent; null when there is no prior value to compare. */
 export function deltaPercent(current: number, previous: number): number | null {
@@ -110,4 +111,14 @@ export function formatTimeLeft(targetMs: number | null, nowMs: number): string {
   if (days > 0) return `${days}d ${hours}h`;
   if (hours > 0) return `${hours}h ${String(mins).padStart(2, '0')}m`;
   return `${Math.max(1, mins)}m`;
+}
+
+/** Per-bucket tokens for one Models/Clients row; request counts when unattributed. */
+export function rowSeries(trend: UsageTrendPoint[], tab: 'models' | 'clients', name: string): number[] {
+  return trend.map((point) => {
+    const source = tab === 'models' ? point.models : point.clients;
+    if (source && name in source) return source[name];
+    if (tab === 'models' && name in point.tokens) return point.tokens[name];
+    return source ? 0 : point.requests;
+  });
 }
