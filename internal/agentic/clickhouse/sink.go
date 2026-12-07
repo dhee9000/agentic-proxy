@@ -35,6 +35,12 @@ type Sink struct {
 	statusMu  sync.Mutex
 	lastFlush time.Time
 	lastError string
+	ring      throughputRing
+}
+
+// Throughput returns per-minute sink activity for the last `minutes` minutes.
+func (s *Sink) Throughput(minutes int) Throughput {
+	return s.ring.snapshot(s.now(), minutes)
 }
 
 // NewSink builds a sink. Call Start to begin flushing.
@@ -215,6 +221,7 @@ func (s *Sink) flushBatch(ctx context.Context, rows []*Row) {
 		errInsert := s.client.InsertJSONEachRow(ctx, tableRequests, payload)
 		if errInsert == nil {
 			s.inserted.Add(int64(len(rows)))
+			s.ring.add(s.now(), int64(len(rows)), int64(len(payload)), 0, 0, 0)
 			s.noteInsertOK()
 			if !s.healthy.Swap(true) {
 				log.Info("agentic clickhouse: connected")
@@ -222,20 +229,24 @@ func (s *Sink) flushBatch(ctx context.Context, rows []*Row) {
 			return
 		}
 		s.noteInsertError(errInsert)
+		s.ring.add(s.now(), 0, 0, 0, 0, 1)
 		if s.healthy.Swap(false) {
 			log.Warnf("agentic clickhouse: insert failed, spooling: %v", errInsert)
 		}
 	}
 	if s.spool == nil {
 		s.dropped.Add(int64(len(rows)))
+		s.ring.add(s.now(), 0, 0, 0, int64(len(rows)), 0)
 		return
 	}
 	if errSpool := s.spool.Put(payload); errSpool != nil {
 		log.Warnf("agentic clickhouse: spool write failed: %v", errSpool)
 		s.dropped.Add(int64(len(rows)))
+		s.ring.add(s.now(), 0, 0, 0, int64(len(rows)), 0)
 		return
 	}
 	s.spooled.Add(int64(len(rows)))
+	s.ring.add(s.now(), 0, 0, int64(len(rows)), 0, 0)
 }
 
 // replaySpool re-sends spooled batches oldest first, stopping at the first failure.

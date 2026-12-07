@@ -102,6 +102,7 @@ func (s *Service) RegisterRoutes(group *gin.RouterGroup) {
 		c.JSON(http.StatusOK, gin.H{
 			"enabled": true, "url": s.settings.URL, "database": s.settings.Database, "bodies": s.settings.Bodies,
 			"sink": s.sink.Stats(), "pending_rows": pendingRows, "pending_usage": pendingUsage,
+			"throughput": s.sink.Throughput(60),
 		})
 	})
 	group.POST("/agentic/clickhouse/replay", func(c *gin.Context) {
