@@ -89,6 +89,19 @@ tooltips ("Replay spool", "No requests in this period yet."). Product and
 proper nouns keep their own casing (ClickHouse, OAuth, Codex, agent-proxy).
 Never all caps.
 
+## Dashboard signature
+
+The stock dashboard's hero is kept as the one memorable element of the page:
+the grid wash with its soft radial glow, the title with the breathing live
+period dot, the glass panel with the big requests figure, and the LiveWire
+pulse line across the bottom with the breathing end point. Below it sits the
+dense information layer (period selector with deltas, KPI row, token trend by
+model, models and clients, credential quota strip, live sessions). The
+stock Meter (severity-toned thin bar) carries success rate and cache rate
+inside KPI cards; the stock Sparkline sits beside each provider and model
+row. The hero's single page-load reveal is the only non-user-triggered
+motion on the page.
+
 ## Principles
 
 1. One memorable element per page: the pooled chart on Quota, the token-trend
