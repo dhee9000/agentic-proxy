@@ -350,3 +350,32 @@ Borrow from it selectively, inside the embedded panel (E9):
    Subscriptions stay quota-only, as Theo shows them.
 
 Out of scope: plugins, marketplace, MCP agent chat, SQLite shadow store.
+
+## E10 (2026-12-07): panel overhaul after the OMC review
+
+Design spec: `DESIGN.md`. Branches run in parallel, merged by hand.
+
+- **E10a Whitelabel and onboarding.** Wordmark + mark, no logo image; remove
+  the APIKEY.FUN quick start, sponsor cards and bundles, the Kimi register
+  prompt and "quick connect"; README sponsor block out. Providers and
+  Accounts pages gain embedded per-provider connect guidance with deep links
+  (Anthropic, OpenAI/Codex, Google Vertex service account, AI Studio, Kimi
+  Code console, xAI, Antigravity) and a service-account JSON upload for
+  Vertex. Rename nav to Connect / Observe / Control groups.
+- **E10b Dashboard.** Keep the native dashboard; add period selector with
+  comparison deltas, token breakdown (input/output/cache read/reasoning),
+  success rate, RPM/TPM, cache rate, token trend by model, models and clients
+  breakdown, credential quota strip, live sessions. Works without ClickHouse.
+- **E10c Requests and Insights (E9 step 2).** Hub serves allowlisted
+  ClickHouse queries; panel gets a Requests page (filters, timeline, detail
+  drawer with bodies) and an Insights page (period compare, tokens by model
+  and day, breakdown by model/client/key/provider, latency P50/P95, failure
+  causes). Disabled state when the sink is off.
+- **E10d Playground.** Send a prompt through the hub to any catalog model,
+  streamed, with the serving credential and token usage shown. Replaces the
+  curl-based testing we had to do for Vertex.
+- **E10e Design pass.** After merges: spacing, sizing, type scale and empty
+  states per `DESIGN.md` on every page, light and dark.
+
+Not adopted from OMC: plugins and store, community ranking, agent chat,
+OpenRouter pricing sync (cost stays a static table for metered providers).
