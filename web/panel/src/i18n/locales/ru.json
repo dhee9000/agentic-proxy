@@ -70,7 +70,7 @@
     "login": "Центр управления CLI Proxy API"
   },
   "splash": {
-    "subtitle": "Центр управления"
+    "subtitle": "Подключение к вашему хабу…"
   },
   "login": {
     "connection_current": "Текущий URL",

@@ -70,7 +70,7 @@
     "login": "agentic-proxy"
   },
   "splash": {
-    "subtitle": "管理中心"
+    "subtitle": "正在連接你的 hub…"
   },
   "login": {
     "connection_current": "目前位址",

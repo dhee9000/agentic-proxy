@@ -70,7 +70,7 @@
     "login": "CLI Proxy API 관리 센터"
   },
   "splash": {
-    "subtitle": "관리 센터"
+    "subtitle": "허브에 연결하는 중…"
   },
   "login": {
     "connection_current": "현재 URL",

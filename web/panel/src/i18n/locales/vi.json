@@ -70,7 +70,7 @@
     "login": "Trung tâm Quản lý CLI Proxy API"
   },
   "splash": {
-    "subtitle": "Trung tâm Quản lý"
+    "subtitle": "Đang kết nối tới hub của bạn…"
   },
   "login": {
     "connection_current": "URL hiện tại",

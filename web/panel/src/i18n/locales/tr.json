@@ -70,7 +70,7 @@
     "login": "CLIProxyAPI Yönetim Merkezi"
   },
   "splash": {
-    "subtitle": "Yönetim Merkezi"
+    "subtitle": "Hub’ınıza bağlanılıyor…"
   },
   "login": {
     "connection_current": "Geçerli URL",

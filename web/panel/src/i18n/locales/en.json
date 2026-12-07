@@ -70,7 +70,7 @@
     "login": "agentic-proxy"
   },
   "splash": {
-    "subtitle": "agentic-proxy"
+    "subtitle": "Connecting to your hub…"
   },
   "login": {
     "connection_current": "Current URL",
