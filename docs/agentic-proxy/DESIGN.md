@@ -16,7 +16,7 @@ with detail.
 
 ## Identity
 
-- Name: `agent-proxy`, lowercase, always hyphenated. No logo image.
+- Name: `agentic-proxy`, lowercase, always hyphenated. No logo image.
 - Wordmark: Bricolage Grotesque 700, `letter-spacing: -0.02em`, lowercase.
   Load from Google Fonts with `display=swap`; fall back to the UI stack. The
   wordmark is the one typographic flourish in the product.
@@ -51,7 +51,7 @@ Line length under 80 characters for any prose.
 
 ```
 ┌ sidebar 236 ┬──────────────────────────────────────────────┐
-│ ◇ agent-proxy │ Title                         [filters] [actions] │  56
+│ ◇ agentic-proxy │ Title                       [filters] [actions] │  56
 │             ├──────────────────────────────────────────────┤
 │ Operate     │ ┌ KPI ┐ ┌ KPI ┐ ┌ KPI ┐ ┌ KPI ┐                   │
 │  Dashboard  │ └─────┘ └─────┘ └─────┘ └─────┘                   │
@@ -86,7 +86,7 @@ and card headings, table column headers, tab labels, dialog titles
 ("ClickHouse Sink", "Routing Plan", "Sessions Audit", "Cache Rate"). Sentence
 case for anything that speaks: buttons, hints, empty states, errors, toasts,
 tooltips ("Replay spool", "No requests in this period yet."). Product and
-proper nouns keep their own casing (ClickHouse, OAuth, Codex, agent-proxy).
+proper nouns keep their own casing (ClickHouse, OAuth, Codex, agentic-proxy).
 Never all caps.
 
 ## Dashboard signature

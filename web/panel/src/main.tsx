@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import '@/styles/global.scss';
 import App from './App.tsx';
 
-document.title = 'agent-proxy';
+document.title = 'agentic-proxy';
 document.documentElement.setAttribute('translate', 'no');
 document.documentElement.classList.add('notranslate');
 

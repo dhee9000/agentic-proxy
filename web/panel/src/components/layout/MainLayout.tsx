@@ -1186,7 +1186,7 @@ export function MainLayout() {
             {showSidebarLabels ? (
               <Brand markSize={20} className="sidebar-brand" />
             ) : (
-              <span className="sidebar-brand" title="agent-proxy">
+              <span className="sidebar-brand" title="agentic-proxy">
                 <BrandMark size={20} />
               </span>
             )}

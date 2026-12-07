@@ -2,7 +2,7 @@ import type { SVGProps } from 'react';
 import styles from './Brand.module.scss';
 
 /** Product name: lowercase, hyphenated, never localised. */
-export const BRAND_NAME = 'agent-proxy';
+export const BRAND_NAME = 'agentic-proxy';
 
 /** Lucide "waypoints" in the primary colour: three nodes joined by a path. */
 export function BrandMark({ size = 20, ...props }: { size?: number } & SVGProps<SVGSVGElement>) {
