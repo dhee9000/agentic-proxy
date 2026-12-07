@@ -379,7 +379,13 @@ Design spec: `DESIGN.md`. Branches run in parallel, merged by hand.
   dark. Also rehome the Observability sections: Routing Plan becomes a
   "Live Drain Order" panel on the Routing page; Sessions Audit becomes a
   Sessions tab on the Requests page; what remains (ClickHouse Sink, quota
-  poller status, cooldowns) is renamed Hub Health under Control.
+  poller status, cooldowns) is renamed Hub Health under Control. The
+  ClickHouse card becomes a throughput view: rows per minute for the last
+  hour (status endpoint now returns `throughput`), archive size and row
+  count from ClickHouse, retention, and health facts (queue, spool, dropped,
+  failures, last error) shown only when non-zero; Replay spool appears only
+  when the spool holds data. Also fix the stock all-caps stat labels on
+  these cards (DESIGN.md: never all caps).
 
 Not adopted from OMC: plugins and store, community ranking, agent chat,
 OpenRouter pricing sync (cost stays a static table for metered providers).
