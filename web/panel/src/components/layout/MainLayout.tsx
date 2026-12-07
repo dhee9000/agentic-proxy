@@ -28,6 +28,7 @@ import {
   IconSidebarDashboard,
   IconSidebarLogs,
   IconSidebarOauth,
+  IconSidebarObservability,
   IconSidebarPlugins,
   IconSidebarProviders,
   IconSidebarQuickStart,
@@ -67,6 +68,7 @@ const sidebarIcons: Record<string, ReactNode> = {
   authFiles: <IconSidebarAuthFiles size={18} />,
   oauth: <IconSidebarOauth size={18} />,
   quota: <IconSidebarQuota size={18} />,
+  observability: <IconSidebarObservability size={18} />,
   routing: <IconSidebarRouting size={18} />,
   plugins: <IconSidebarPlugins size={18} />,
   config: <IconSidebarConfig size={18} />,
@@ -676,6 +678,12 @@ export function MainLayout() {
           labelKey: 'nav.quota_management',
           metaKey: 'nav_meta.quota_management',
           icon: sidebarIcons.quota,
+        },
+        {
+          path: '/observability',
+          labelKey: 'nav.observability',
+          metaKey: 'nav_meta.observability',
+          icon: sidebarIcons.observability,
         },
         {
           path: '/logs',
