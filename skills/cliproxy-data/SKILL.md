@@ -40,6 +40,23 @@ Bodies are large: never `SELECT *`; select the columns you need and `LIMIT`.
 | `quota_signals` | JSON of rate-limit headers observed on this response |
 | `usage_joined` | 1 when token accounting was attached |
 
+## Canned queries over the management API
+
+The hub serves the same canned queries without direct ClickHouse access, as
+allowlisted, parameterised SQL (no raw SQL from the caller):
+`GET /v8/management/agentic/clickhouse/query/<name>` with the management key.
+Names: `requests` (filters `period`/`from`/`to`, `model`, `provider`, `auth`,
+`key`, `client`, `status` = `2xx|4xx|5xx|failed|ok`, `session`, `limit` <= 200,
+`cursor` from `next_cursor`), `request?id=<request_id>` (one row with bodies),
+`insights_summary`, `insights_series`, `insights_breakdown?by=model|provider|client|key|status`,
+`insights_failures`. `{"enabled":false}` means the sink is off; 503 means
+ClickHouse is unreachable. These back the panel's Requests and Insights pages.
+
+```bash
+curl -s -H "Authorization: Bearer $MANAGEMENT_KEY" \
+  "http://127.0.0.1:8317/v8/management/agentic/clickhouse/query/insights_breakdown?period=7d&by=model"
+```
+
 ## Canned queries
 
 Tokens by category (the stacked bar Theo shows):
