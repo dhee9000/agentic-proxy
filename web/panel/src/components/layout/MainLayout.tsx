@@ -29,6 +29,7 @@ import {
   IconSidebarLogs,
   IconSidebarOauth,
   IconSidebarHealth,
+  IconSidebarLive,
   IconSidebarPlayground,
   IconSidebarPlugins,
   IconSidebarProviders,
@@ -61,6 +62,7 @@ import type { Theme } from '@/types';
 
 const sidebarIcons: Record<string, ReactNode> = {
   dashboard: <IconSidebarDashboard size={18} />,
+  live: <IconSidebarLive size={18} />,
   aiProviders: <IconSidebarProviders size={18} />,
   authFiles: <IconSidebarAuthFiles size={18} />,
   oauth: <IconSidebarOauth size={18} />,
@@ -614,6 +616,12 @@ export function MainLayout() {
           labelKey: 'nav.dashboard',
           metaKey: 'nav_meta.dashboard',
           icon: sidebarIcons.dashboard,
+        },
+        {
+          path: '/live',
+          labelKey: 'live.nav_label',
+          metaKey: 'live.nav_meta',
+          icon: sidebarIcons.live,
         },
         {
           path: '/playground',

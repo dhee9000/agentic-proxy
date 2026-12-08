@@ -1,0 +1,188 @@
+@use '../../styles/mixins' as *;
+
+/* Live page (agentic-proxy). The flow graph is the memorable element; the
+ * rail reuses the Requests table vocabulary. Everything sits on the 4px grid. */
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+  gap: 16px;
+  align-items: start;
+
+  @media (max-width: 1100px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.graphCard,
+.railCard {
+  min-width: 0;
+}
+
+.cardMeta {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The live chip breathes once per period; the only non-user motion on the page
+ * besides the pulses, and both stop under reduced motion. */
+.liveChip {
+  position: relative;
+  padding-left: 18px;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 7px;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin-top: -3px;
+    border-radius: 9999px;
+    background: currentColor;
+    animation: breathe 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* ---------- graph ---------- */
+
+.graph {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: inherit;
+}
+
+.columnTitle {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--text-tertiary);
+}
+
+.graphEmpty {
+  font-size: 13px;
+  fill: var(--text-tertiary);
+}
+
+.edge {
+  transition:
+    stroke-width 400ms ease,
+    stroke-opacity 400ms ease;
+}
+
+.nodeBox {
+  fill: var(--bg-secondary);
+  stroke: var(--border-color);
+  stroke-width: 1;
+}
+
+.nodeLabel {
+  font-size: 12.5px;
+  font-weight: 500;
+  fill: var(--text-primary);
+}
+
+.badge {
+  fill: var(--bg-primary);
+  stroke: var(--border-color);
+  stroke-width: 1;
+}
+
+.badgeFailed {
+  fill: var(--failure-badge-bg);
+  stroke: var(--failure-badge-border);
+  stroke-width: 1;
+}
+
+.badgeText {
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  fill: var(--text-secondary);
+}
+
+.pulse {
+  stroke: var(--bg-primary);
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liveChip::before {
+    animation: none;
+  }
+
+  .edge {
+    transition: none;
+  }
+}
+
+/* ---------- rail ---------- */
+
+.railScroll {
+  overflow: auto;
+  max-height: 640px;
+}
+
+.railTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  line-height: 20px;
+
+  th,
+  td {
+    height: 40px;
+    padding: 0 12px;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-primary);
+  }
+
+  th {
+    height: 36px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-tertiary);
+    position: sticky;
+    top: 0;
+    background: var(--bg-primary);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+}
+
+.num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.cellTime,
+.cellMono {
+  font-family: $font-mono;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.cellModel,
+.cellAccount {
+  max-width: 160px;
+  @include text-ellipsis;
+}
