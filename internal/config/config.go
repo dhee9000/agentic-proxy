@@ -76,6 +76,9 @@ type Config struct {
 	// ClickHouse configures the agentic-proxy request/response sink (v8 path: observability.clickhouse).
 	ClickHouse *ClickHouseConfig `yaml:"clickhouse,omitempty" json:"clickhouse,omitempty"`
 
+	// Pricing overrides the agentic-proxy list-price table used for cost estimates (v8 path: observability.pricing).
+	Pricing []PricingConfig `yaml:"pricing,omitempty" json:"pricing,omitempty"`
+
 	// Discovery configures local network mDNS / DNS-SD service advertising.
 	Discovery DiscoveryConfig `yaml:"discovery" json:"discovery"`
 

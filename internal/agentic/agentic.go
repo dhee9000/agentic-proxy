@@ -12,6 +12,7 @@ import (
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/agentic/audit"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/agentic/clickhouse"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/agentic/panel"
+	"github.com/router-for-me/CLIProxyAPI/v8/internal/agentic/pricing"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/agentic/quota"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/agentic/stats"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/api"
@@ -39,6 +40,8 @@ type Extensions struct {
 // with a logged warning so the proxy still starts.
 func New(cfg *config.Config) *Extensions {
 	ext := &Extensions{Sessions: audit.NewSessionTracker(0), Stats: stats.NewTracker(0)}
+	// Cost estimates read the list-price table plus observability.pricing overrides.
+	pricing.Configure(cfg)
 	if panel.Enabled(cfg) {
 		ext.Panel = panel.Bytes()
 		// The embedded asset replaces the GitHub download, so never auto-update it.
@@ -106,6 +109,7 @@ func (e *Extensions) ServerOptions() []api.ServerOption {
 			}
 			// Nil-safe: a disabled sink still serves the status route.
 			e.ClickHouse.RegisterRoutes(group)
+			pricing.RegisterRoutes(group)
 		}),
 	}
 	if e.ClickHouse != nil {
