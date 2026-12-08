@@ -52,6 +52,11 @@ observability:
     logs-max-total-size-mb: 512
     request-log: false
   usage:
+    # Upstream has no durable usage store: this toggle only feeds the short-lived
+    # usage queue (/v0/management/usage-queue, 60 s retention) and the fork's
+    # in-memory trackers. agentic-proxy snapshots those trackers to
+    # <auth-dir>/agentic-stats.json and agentic-sessions.json every 60 s and on
+    # shutdown; long-term history is the ClickHouse sink below.
     usage-statistics-enabled: true
   # agentic-proxy addition: ClickHouse sink (see PLAN.md E5). Disabled until the host is up.
   clickhouse:

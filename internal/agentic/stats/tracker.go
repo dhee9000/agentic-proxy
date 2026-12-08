@@ -1,6 +1,9 @@
-// Package stats keeps a bounded in-memory, hourly aggregate of request and
-// token usage by model and client key so the dashboard can answer "how much,
-// how well, which model, which client" for a period without ClickHouse.
+// Package stats keeps a bounded hourly aggregate of request and token usage
+// by model and client key so the dashboard can answer "how much, how well,
+// which model, which client" for a period without ClickHouse. The aggregate
+// lives in memory and is snapshotted to agentic-stats.json (see persist.go)
+// so a hub restart does not zero the dashboard; when the ClickHouse sink is
+// up, the summary is served from the archive instead (see provider.go).
 package stats
 
 import (
@@ -60,6 +63,12 @@ type Tracker struct {
 	hours     map[int64]map[cellKey]*Counters
 	lastPrune int64
 	now       func() time.Time
+	// path is the snapshot file; empty disables persistence. dirty marks
+	// unsaved changes so the flush loop only writes when something moved.
+	path  string
+	dirty bool
+	// provider, when set, answers summaries from ClickHouse ahead of memory.
+	provider SummaryProvider
 }
 
 // NewTracker builds a tracker; retention <= 0 selects the default (61 days).
@@ -138,6 +147,7 @@ func (t *Tracker) HandleUsage(_ context.Context, record usage.Record) {
 		cells[key] = c
 	}
 	c.add(&delta)
+	t.dirty = true
 	t.pruneLocked(t.now())
 }
 
@@ -211,7 +221,15 @@ type Summary struct {
 	ClientOptions []string     `json:"client_options"`
 	Series        []string     `json:"series"`
 	Trend         []TrendPoint `json:"trend"`
+	// Source names the backing store that answered: "clickhouse" or "memory".
+	Source string `json:"source"`
 }
+
+// Summary sources.
+const (
+	SourceMemory     = "memory"
+	SourceClickHouse = "clickhouse"
+)
 
 // Range resolves a period to [from, to) plus the equal-length previous range.
 func Range(period Period, now time.Time, offsetMinutes int) (from, to, prevFrom, prevTo time.Time, bucket string) {
@@ -242,6 +260,33 @@ func Range(period Period, now time.Time, offsetMinutes int) (from, to, prevFrom,
 // Summarize aggregates the tracked hours for q.
 func (t *Tracker) Summarize(q Query) Summary {
 	now := t.now()
+	t.mu.Lock()
+	cells := make([]Cell, 0, len(t.hours))
+	for hour, byKey := range t.hours {
+		for key, c := range byKey {
+			cells = append(cells, Cell{Hour: hour, Provider: key.provider, Model: key.model, Client: key.client, Counters: *c})
+		}
+	}
+	t.mu.Unlock()
+	out := SummarizeCells(cells, q, now)
+	out.Source = SourceMemory
+	return out
+}
+
+// Cell is one hourly aggregate for a (provider, model, client) triple. It is
+// the unit both the in-memory tracker and the ClickHouse adapter feed into
+// SummarizeCells so the two sources answer with identical semantics.
+type Cell struct {
+	Hour     int64
+	Provider string
+	Model    string
+	Client   string
+	Counters
+}
+
+// SummarizeCells aggregates hourly cells for q as of now. Cells outside the
+// current and previous windows are ignored, so callers may pass a superset.
+func SummarizeCells(cells []Cell, q Query, now time.Time) Summary {
 	from, to, prevFrom, prevTo, bucket := Range(q.Period, now, q.OffsetMinutes)
 	out := Summary{Period: q.Period, From: from, To: to, PreviousFrom: prevFrom, PreviousTo: prevTo, Bucket: bucket}
 	if out.Period == "" {
@@ -265,14 +310,17 @@ func (t *Tracker) Summarize(q Query) Summary {
 	trend := map[int64]*TrendPoint{}
 	modelTokens := map[string]int64{}
 
-	t.mu.Lock()
-	for hour, cells := range t.hours {
+	for i := range cells {
+		cell := &cells[i]
+		hour := cell.Hour
 		inCurrent := hour >= fromHour && hour < to.Unix()
 		inPrevious := hour >= prevFromHour && hour < prevTo.Unix()
 		if !inCurrent && !inPrevious {
 			continue
 		}
-		for key, c := range cells {
+		{
+			key := cellKey{provider: cell.Provider, model: cell.Model, client: cell.Client}
+			c := &cell.Counters
 			if inCurrent {
 				options[key.client] = struct{}{}
 			}
@@ -312,7 +360,6 @@ func (t *Tracker) Summarize(q Query) Summary {
 			p.Clients[key.client] += c.TotalTokens
 		}
 	}
-	t.mu.Unlock()
 
 	out.Models = sortShares(models)
 	out.Clients = sortShares(clients)

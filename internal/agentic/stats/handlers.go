@@ -36,7 +36,7 @@ func (t *Tracker) handleSummary(c *gin.Context) {
 		}
 		offset = parsed
 	}
-	c.JSON(http.StatusOK, t.Summarize(Query{
+	c.JSON(http.StatusOK, t.SummarizeWithFallback(c.Request.Context(), Query{
 		Period:        period,
 		OffsetMinutes: offset,
 		Client:        strings.TrimSpace(c.Query("client")),

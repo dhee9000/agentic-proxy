@@ -1,5 +1,6 @@
 // Package agentic bootstraps the agentic-proxy fork extensions (quota store,
-// soonest-reset-first routing, ClickHouse logging) on top of the upstream
+// soonest-reset-first routing, ClickHouse logging, persisted usage and session
+// aggregates) on top of the upstream
 // service without scattering wiring through cmd/ and sdk/.
 package agentic
 
@@ -13,6 +14,7 @@ import (
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/agentic/clickhouse"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/agentic/panel"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/agentic/quota"
+	"github.com/router-for-me/CLIProxyAPI/v8/internal/agentic/snapshot"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/agentic/stats"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/api"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/config"
@@ -39,6 +41,16 @@ type Extensions struct {
 // with a logged warning so the proxy still starts.
 func New(cfg *config.Config) *Extensions {
 	ext := &Extensions{Sessions: audit.NewSessionTracker(0), Stats: stats.NewTracker(0)}
+	// Dashboard and Sessions aggregates live in memory; restore the last
+	// snapshot so a restart does not zero the panel.
+	ext.Stats.SetPath(stats.FilePath(cfg))
+	if errLoad := ext.Stats.Load(); errLoad != nil {
+		log.Warnf("agentic: usage stats snapshot ignored: %v", errLoad)
+	}
+	ext.Sessions.SetPath(audit.FilePath(cfg))
+	if errLoad := ext.Sessions.Load(); errLoad != nil {
+		log.Warnf("agentic: sessions snapshot ignored: %v", errLoad)
+	}
 	if panel.Enabled(cfg) {
 		ext.Panel = panel.Bytes()
 		// The embedded asset replaces the GitHub download, so never auto-update it.
@@ -60,6 +72,9 @@ func New(cfg *config.Config) *Extensions {
 	} else if ch != nil {
 		ext.ClickHouse = ch
 		log.Infof("agentic: clickhouse sink -> %s/%s", ch.Settings().URL, ch.Settings().Database)
+		// The dashboard summary prefers the durable archive and falls back to
+		// the in-memory tracker when ClickHouse is unreachable.
+		ext.Stats.SetProvider(ch.SummaryProvider(cfg.APIKeys))
 	}
 	return ext
 }
@@ -145,9 +160,11 @@ func (e *Extensions) Start(ctx context.Context) {
 	}
 	if e.Sessions != nil {
 		usage.RegisterNamedPlugin("agentic-sessions", e.Sessions)
+		go e.Sessions.Run(ctx, snapshot.DefaultInterval)
 	}
 	if e.Stats != nil {
 		usage.RegisterNamedPlugin("agentic-stats", e.Stats)
+		go e.Stats.Run(ctx, snapshot.DefaultInterval)
 	}
 	if e.ClickHouse != nil {
 		e.ClickHouse.Start(ctx)
@@ -155,10 +172,18 @@ func (e *Extensions) Start(ctx context.Context) {
 	}
 }
 
-// Close releases resources.
+// Close flushes the in-memory aggregates and releases resources. The flush
+// loops also write on context cancellation; this covers the case where Close
+// runs before they get scheduled.
 func (e *Extensions) Close() {
 	if e == nil {
 		return
+	}
+	if errFlush := e.Stats.Flush(); errFlush != nil {
+		log.Warnf("agentic: %v", errFlush)
+	}
+	if errFlush := e.Sessions.Flush(); errFlush != nil {
+		log.Warnf("agentic: %v", errFlush)
 	}
 	if e.ClickHouse != nil {
 		e.ClickHouse.Close()

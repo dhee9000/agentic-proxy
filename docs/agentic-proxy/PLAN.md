@@ -402,3 +402,42 @@ poll 10 s after any 429) runs `ReconcileCooldown`, which calls
 window shows remaining share above `headroom-percent` or has passed its reset.
 Auth failures and non-quota cooldowns are left alone. The refresh endpoint now
 returns the credential's remaining cooldowns so the UI can say what it did.
+
+### Persistence (2026-12-08)
+
+Numbers on several panel pages went to zero after a hub restart because the
+fork's aggregators were memory only. Audit of what backs each page:
+
+| Store | Pages | State after restart |
+| --- | --- | --- |
+| `quota` bbolt (`<auth-dir>/agentic-quota.db`, snapshots + samples) | Routing, Accounts, quota strip | durable (unchanged) |
+| `stats.Tracker` hourly cells (`GET /v8/management/agentic/usage/summary`) | Dashboard | **now durable**: snapshot to `<auth-dir>/agentic-stats.json` |
+| `audit.SessionTracker` (`GET /v8/management/agentic/sessions`) | Requests > Sessions tab | **now durable**: snapshot to `<auth-dir>/agentic-sessions.json` |
+| `clickhouse` throughput ring (120 one-minute buckets) | Hub Health card | volatile by design: a live view of the sink's last 2 h |
+| `clickhouse` spool (`spool-dir`) | none directly | durable (unchanged); replays into ClickHouse |
+| upstream `coreauth.Auth` recent-request buckets (20 x 10 min) | Providers, stock dashboard fallback (`api-key-usage`) | volatile upstream state, 200 min horizon, not worth persisting |
+| upstream usage queue (`/v0/management/usage-queue`) | T3 Code poller | volatile by design, 60 s retention; upstream has no persistence option, so `usage-statistics-enabled` just stays on |
+
+How the two new snapshots work (`internal/agentic/snapshot` is the shared
+helper): the tracker marks itself dirty on every record, a loop started from
+`Extensions.Start` flushes every 60 s when dirty and once more when the run
+context is cancelled, and `Extensions.Close` flushes again before the quota
+store closes. Files are versioned JSON (`{"version":1,...}`) written through a
+temp file + rename; a version mismatch or corrupt file is logged and ignored
+rather than guessed at. On load the stats tracker drops hours older than its
+61-day retention and the session tracker re-applies its LRU bound. Kept as
+separate JSON files rather than the quota bbolt handle so they work with the
+quota subsystem disabled and stay greppable. Both trackers bound their state:
+stats is 61 days x (provider, model, client) cells, sessions is 2000 entries,
+so the files stay in the hundreds of KB.
+
+Dashboard summary source: when the ClickHouse sink is enabled,
+`clickhouse.Service.SummaryProvider` answers `usage/summary` from the archive
+(one grouped query per request over the period plus its comparison window,
+by hour, model and `api_key_hash`, mapped back to the masked client label via
+the configured `api-keys`; keys no longer in the config show as `key…<hash>`).
+The rows go through the same `stats.SummarizeCells` the tracker uses, so
+periods, viewer offset, client filter and trend buckets are identical. If the
+sink is disabled, unreachable, or the query fails, the handler falls back to
+the in-memory tracker. The response gains `source: "clickhouse" | "memory"`;
+nothing else in the shape changed, so the panel needs no update.

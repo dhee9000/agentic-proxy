@@ -46,6 +46,10 @@ type SessionTracker struct {
 	order    *list.List
 	sessions map[string]*list.Element
 	now      func() time.Time
+	// path is the snapshot file; empty disables persistence. dirty marks
+	// unsaved changes so the flush loop only writes when something moved.
+	path  string
+	dirty bool
 }
 
 type entry struct {
@@ -116,6 +120,7 @@ func (t *SessionTracker) HandleUsage(_ context.Context, record usage.Record) {
 	st.LastSeen = now
 	st.LastLatencyMS = record.Latency.Milliseconds()
 	st.LastTTFTMS = record.TTFT.Milliseconds()
+	t.dirty = true
 }
 
 // Sessions returns tracked sessions, most recently active first.
