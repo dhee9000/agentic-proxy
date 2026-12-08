@@ -21,13 +21,21 @@ const HubHealthPage = lazy(() => import('@/features/health/HubHealthPage'));
 const PlaygroundPage = lazy(() => import('@/features/playground/PlaygroundPage'));
 const RequestsPage = lazy(() => import('@/features/requests/RequestsPage'));
 const InsightsPage = lazy(() => import('@/features/insights/InsightsPage'));
+const ApiKeysPage = lazy(() => import('@/features/apiKeys/ApiKeysPage'));
 
 const createMainRoutes = (supportsPlugin: boolean) => [
   { path: '/', element: <DashboardPage /> },
   { path: '/dashboard', element: <DashboardPage /> },
   { path: '/playground', element: <Suspense fallback={null}><PlaygroundPage /></Suspense> },
   { path: '/settings', element: <Navigate to="/config" replace /> },
-  { path: '/api-keys', element: <Navigate to="/config" replace /> },
+  {
+    path: '/api-keys',
+    element: (
+      <Suspense fallback={null}>
+        <ApiKeysPage />
+      </Suspense>
+    ),
+  },
   { path: '/ai-providers', element: <ProvidersWorkbenchPage /> },
   { path: '/ai-providers/*', element: <Navigate to="/ai-providers" replace /> },
   { path: '/auth-files', element: <AuthFilesPage /> },

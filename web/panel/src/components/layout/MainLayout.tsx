@@ -36,6 +36,7 @@ import {
   IconSidebarRouting,
   IconSidebarSystem,
   IconChevronDown,
+  IconKey,
 } from '@/components/ui/icons';
 import { Brand, BrandMark } from '@/components/common/Brand';
 import {
@@ -62,6 +63,7 @@ import type { Theme } from '@/types';
 const sidebarIcons: Record<string, ReactNode> = {
   dashboard: <IconSidebarDashboard size={18} />,
   aiProviders: <IconSidebarProviders size={18} />,
+  apiKeys: <IconKey size={18} />,
   authFiles: <IconSidebarAuthFiles size={18} />,
   oauth: <IconSidebarOauth size={18} />,
   quota: <IconSidebarQuota size={18} />,
@@ -632,6 +634,12 @@ export function MainLayout() {
           labelKey: 'nav.ai_providers',
           metaKey: 'nav_meta.ai_providers',
           icon: sidebarIcons.aiProviders,
+        },
+        {
+          path: '/api-keys',
+          labelKey: 'nav.api_keys',
+          metaKey: 'nav_meta.api_keys',
+          icon: sidebarIcons.apiKeys,
         },
         {
           path: '/auth-files',

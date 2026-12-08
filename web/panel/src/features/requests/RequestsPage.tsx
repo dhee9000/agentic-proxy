@@ -4,8 +4,9 @@
  * a row opens the drawer.
  */
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 import { IconEye, IconEyeOff, IconRefreshCw, IconSearch } from '@/components/ui/icons';
 import { Select } from '@/components/ui/Select';
 import { useHeaderRefresh } from '@/hooks/useHeaderRefresh';
@@ -41,8 +42,19 @@ export function RequestsPage() {
   const connected = connectionStatus === 'connected';
   const [showEmails, toggleShowEmails] = useShowEmails();
   const [period, setPeriod] = useState<PeriodSelection>(DEFAULT_PERIOD);
-  const [filters, setFilters] = useState<RequestFilters>({});
-  const [draft, setDraft] = useState<RequestFilters>({});
+  // `?key=<api_key_hash prefix>` deep-links from the API Keys page; it is the only URL-backed filter.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialKey = searchParams.get('key')?.trim() ?? '';
+  const [filters, setFilters] = useState<RequestFilters>(initialKey ? { key: initialKey } : {});
+  const [draft, setDraft] = useState<RequestFilters>(initialKey ? { key: initialKey } : {});
+  const filterKey = filters.key?.trim() ?? '';
+  useEffect(() => {
+    if ((searchParams.get('key') ?? '') === filterKey) return;
+    const next = new URLSearchParams(searchParams);
+    if (filterKey) next.set('key', filterKey);
+    else next.delete('key');
+    setSearchParams(next, { replace: true });
+  }, [filterKey, searchParams, setSearchParams]);
   const [tab, setTab] = useState<Tab>('requests');
   const [sessionsToken, setSessionsToken] = useState(0);
   const { list, reload: reloadList, loadMore, selectedId, setSelectedId, detail } = useRequests(
@@ -90,7 +102,7 @@ export function RequestsPage() {
     }));
   };
 
-  const setText = (key: 'model' | 'auth' | 'client') => (event: React.ChangeEvent<HTMLInputElement>) => {
+  const setText = (key: 'model' | 'auth' | 'client' | 'key') => (event: React.ChangeEvent<HTMLInputElement>) => {
     setDraft((prev) => ({ ...prev, [key]: event.target.value }));
   };
 
@@ -229,6 +241,15 @@ export function RequestsPage() {
               aria-label={t('requests.filter_client')}
               value={draft.client ?? ''}
               onChange={setText('client')}
+              onBlur={applyDraft}
+              onKeyDown={onKeyDown}
+            />
+            <input
+              className={styles.filterInput}
+              placeholder={t('requests.filter_key')}
+              aria-label={t('requests.filter_key')}
+              value={draft.key ?? ''}
+              onChange={setText('key')}
               onBlur={applyDraft}
               onKeyDown={onKeyDown}
             />

@@ -387,6 +387,11 @@ Design spec: `DESIGN.md`. Branches run in parallel, merged by hand.
   failures, last error) shown only when non-zero; Replay spool appears only
   when the spool holds data. Also fix the stock all-caps stat labels on
   these cards (DESIGN.md: never all caps).
+- **E10f API Keys page** (2026-12-08, done). Dedicated Connect page for the
+  hub's access keys (`api-keys`): create/revoke straight to config, local
+  nicknames, strength, 24h traffic from the archive when on, deep link to
+  Requests by `api_key_hash`, and copy-ready Claude Code / Codex / OpenAI
+  snippets. Config → Access keeps its editor and links to the page.
 
 Not adopted from OMC: plugins and store, community ranking, agent chat,
 OpenRouter pricing sync (cost stays a static table for metered providers).
