@@ -13,7 +13,7 @@ complete. Companion docs:
 | Epic | State |
 | --- | --- |
 | E7 T3 compat tests | done (`t3code_compat_test.go`) |
-| E9/E10 panel overhaul | done 2026-12-07: Observability -> Hub Health, Requests/Insights over ClickHouse, Playground, hybrid Dashboard, whitelabel, design pass. Cost column and Kimi quota still open. |
+| E9/E10 panel overhaul | done 2026-12-07: Observability -> Hub Health, Requests/Insights over ClickHouse, Playground, hybrid Dashboard, whitelabel, design pass. Cost column and Kimi quota still open. 2026-12-08: Live page (`web/panel/src/features/live`, flow graph client -> model -> account with pulses) over the SSE stream `GET /v8/management/agentic/events` (`internal/agentic/events`, end events only). |
 | E1 ops templates | done (`ops/`) |
 | E2 quota store + poller | done (`internal/agentic/quota`) |
 | E3 soonest-reset-first | done (`sdk/cliproxy/auth/selector_soonest_reset.go`, oracle in quota) |

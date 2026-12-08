@@ -22,10 +22,12 @@ const PlaygroundPage = lazy(() => import('@/features/playground/PlaygroundPage')
 const RequestsPage = lazy(() => import('@/features/requests/RequestsPage'));
 const InsightsPage = lazy(() => import('@/features/insights/InsightsPage'));
 const ApiKeysPage = lazy(() => import('@/features/apiKeys/ApiKeysPage'));
+const LivePage = lazy(() => import('@/features/live/LivePage'));
 
 const createMainRoutes = (supportsPlugin: boolean) => [
   { path: '/', element: <DashboardPage /> },
   { path: '/dashboard', element: <DashboardPage /> },
+  { path: '/live', element: <Suspense fallback={null}><LivePage /></Suspense> },
   { path: '/playground', element: <Suspense fallback={null}><PlaygroundPage /></Suspense> },
   { path: '/settings', element: <Navigate to="/config" replace /> },
   {
