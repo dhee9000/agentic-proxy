@@ -25,6 +25,7 @@ import { authFilesApi, pluginsApi } from '@/services/api';
 import {
   IconSidebarAuthFiles,
   IconSidebarConfig,
+  IconSidebarCosts,
   IconSidebarDashboard,
   IconSidebarLogs,
   IconSidebarOauth,
@@ -71,6 +72,7 @@ const sidebarIcons: Record<string, ReactNode> = {
   config: <IconSidebarConfig size={18} />,
   logs: <IconSidebarLogs size={18} />,
   system: <IconSidebarSystem size={18} />,
+  costs: <IconSidebarCosts size={18} />,
 };
 
 interface SidebarNavLinkItem {
@@ -679,6 +681,12 @@ export function MainLayout() {
           labelKey: 'insights.nav_label',
           metaKey: 'insights.nav_meta',
           icon: sidebarIcons.dashboard,
+        },
+        {
+          path: '/costs',
+          labelKey: 'costs.nav_label',
+          metaKey: 'costs.nav_meta',
+          icon: sidebarIcons.costs,
         },
         {
           path: '/logs',

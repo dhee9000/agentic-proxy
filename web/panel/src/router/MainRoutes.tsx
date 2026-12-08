@@ -21,6 +21,7 @@ const HubHealthPage = lazy(() => import('@/features/health/HubHealthPage'));
 const PlaygroundPage = lazy(() => import('@/features/playground/PlaygroundPage'));
 const RequestsPage = lazy(() => import('@/features/requests/RequestsPage'));
 const InsightsPage = lazy(() => import('@/features/insights/InsightsPage'));
+const CostsPage = lazy(() => import('@/features/costs/CostsPage'));
 
 const createMainRoutes = (supportsPlugin: boolean) => [
   { path: '/', element: <DashboardPage /> },
@@ -49,6 +50,14 @@ const createMainRoutes = (supportsPlugin: boolean) => [
     element: (
       <Suspense fallback={null}>
         <InsightsPage />
+      </Suspense>
+    ),
+  },
+  {
+    path: '/costs',
+    element: (
+      <Suspense fallback={null}>
+        <CostsPage />
       </Suspense>
     ),
   },

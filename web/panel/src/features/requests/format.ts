@@ -54,6 +54,27 @@ export function keyLabel(hash: string): string {
   return hash.slice(0, 8);
 }
 
+/**
+ * USD estimate. Per-request costs are cents or less, so small values keep
+ * four decimals; totals round to cents and large totals to whole dollars.
+ */
+export function formatUsd(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return '—';
+  const abs = Math.abs(value);
+  const sign = value < 0 ? '−' : '';
+  if (abs === 0) return '$0.00';
+  if (abs < 0.01) return `${sign}$${abs.toFixed(4)}`;
+  if (abs < 1) return `${sign}$${abs.toFixed(3)}`;
+  if (abs < 1000) return `${sign}$${abs.toFixed(2)}`;
+  return `${sign}$${Math.round(abs).toLocaleString()}`;
+}
+
+/** Cost of one archived row, or null when the hub did not price it. */
+export function rowCost(row: Pick<AgenticRequestRow, 'cost_usd' | 'priced'>): number | null {
+  if (!row.priced || typeof row.cost_usd !== 'number') return null;
+  return row.cost_usd;
+}
+
 /** Percent change between periods; null when there is no baseline. */
 export function deltaRatio(current: number, previous: number): number | null {
   if (!Number.isFinite(current) || !Number.isFinite(previous) || previous <= 0) return null;
