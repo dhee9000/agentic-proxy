@@ -38,7 +38,7 @@ type QueryInput struct {
 	Limit    int
 	CursorTS string
 	CursorID string
-	By       string // insights_breakdown dimension
+	By       string // insights_breakdown / costs_breakdown dimension; costs_series group (also read from `group`)
 	Database string // archive_stats: the sink database, bound for system.parts
 }
 
@@ -89,6 +89,9 @@ func ParseQueryInput(name string, values url.Values, now time.Time) (QueryInput,
 		ID:       strings.TrimSpace(values.Get("id")),
 		By:       strings.ToLower(strings.TrimSpace(values.Get("by"))),
 		Limit:    defaultQueryLimit,
+	}
+	if in.By == "" {
+		in.By = strings.ToLower(strings.TrimSpace(values.Get("group")))
 	}
 	if raw := strings.TrimSpace(values.Get("limit")); raw != "" {
 		n, errAtoi := strconv.Atoi(raw)
@@ -255,6 +258,39 @@ func BuildQuery(in QueryInput) (Query, error) {
 			" quantileIf(0.95)(latency_ms, ts >= {from:DateTime64(3)} AND latency_ms > 0) AS latency_p95" +
 			" FROM requests WHERE ts >= {prev_from:DateTime64(3)} AND ts < {to:DateTime64(3)}" + filterClause(in, params) +
 			" GROUP BY key ORDER BY tokens DESC, requests DESC LIMIT " + strconv.Itoa(breakdownLimit), Params: params}, nil
+	case "costs_summary":
+		// Slices: 0 previous window, 1 current but older than 60m, 2 within 60m, 3 within 15m, 4 within 5m.
+		params["prev_from"] = formatTS(in.From.Add(-in.To.Sub(in.From)))
+		params["burn_60"] = formatTS(in.To.Add(-burnSlices[2]))
+		params["burn_15"] = formatTS(in.To.Add(-burnSlices[1]))
+		params["burn_5"] = formatTS(in.To.Add(-burnSlices[0]))
+		return Query{SQL: "SELECT multiIf(ts < {from:DateTime64(3)}, 0, ts < {burn_60:DateTime64(3)}, 1, ts < {burn_15:DateTime64(3)}, 2," +
+			" ts < {burn_5:DateTime64(3)}, 3, 4) AS slice, model, count() AS requests," +
+			" sum(input_tokens) AS input_tokens, sum(output_tokens) AS output_tokens, sum(cache_read_tokens) AS cache_read_tokens," +
+			" sum(cache_write_tokens) AS cache_write_tokens" +
+			" FROM requests WHERE ts >= {prev_from:DateTime64(3)} AND ts < {to:DateTime64(3)}" + filterClause(in, params) +
+			" GROUP BY slice, model ORDER BY slice, model", Params: params}, nil
+	case "costs_series":
+		column, ok := costGroupColumns[in.By]
+		if !ok || in.By == "provider" {
+			return Query{}, fmt.Errorf("invalid group %q", in.By)
+		}
+		seconds := bucketSeconds(in.To.Sub(in.From))
+		return Query{SQL: "SELECT toStartOfInterval(ts, INTERVAL " + strconv.Itoa(seconds) + " SECOND) AS bucket, " + column + " AS key, model," +
+			" count() AS requests, sum(input_tokens) AS input_tokens, sum(output_tokens) AS output_tokens," +
+			" sum(cache_read_tokens) AS cache_read_tokens, sum(cache_write_tokens) AS cache_write_tokens" +
+			" FROM requests WHERE " + window + filterClause(in, params) +
+			" GROUP BY bucket, key, model ORDER BY bucket, key, model", Params: params}, nil
+	case "costs_breakdown":
+		column, ok := costGroupColumns[in.By]
+		if !ok {
+			return Query{}, fmt.Errorf("invalid by %q", in.By)
+		}
+		return Query{SQL: "SELECT " + column + " AS key, model, count() AS requests," +
+			" sum(input_tokens) AS input_tokens, sum(output_tokens) AS output_tokens," +
+			" sum(cache_read_tokens) AS cache_read_tokens, sum(cache_write_tokens) AS cache_write_tokens" +
+			" FROM requests WHERE " + window + filterClause(in, params) +
+			" GROUP BY key, model", Params: params}, nil
 	case "archive_stats":
 		if in.Database == "" {
 			return Query{}, fmt.Errorf("database is required")

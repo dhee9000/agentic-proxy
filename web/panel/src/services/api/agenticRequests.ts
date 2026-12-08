@@ -60,6 +60,10 @@ export interface AgenticRequestRow {
   cache_write_tokens: number;
   total_tokens: number;
   usage_joined: number;
+  /** List-price estimate computed by the hub; 0 when the model is unpriced. */
+  cost_usd?: number;
+  /** 1 when the model was found in the price table. */
+  priced?: number;
 }
 
 export interface AgenticUpstreamExchange {
@@ -170,6 +174,85 @@ export interface AgenticInsightsFailures extends AgenticQueryEnvelope {
   rows: AgenticFailureRow[];
 }
 
+/* ---------- costs ---------- */
+
+export interface AgenticCostTotals {
+  total_usd: number;
+  requests: number;
+  priced_requests: number;
+  unpriced_requests: number;
+  tokens: number;
+}
+
+export interface AgenticBurnRate {
+  usd: number;
+  usd_per_hour: number;
+  requests: number;
+  /** Seconds the rate was measured over (clipped to the window). */
+  seconds: number;
+}
+
+/** Trailing windows the hub reports burn for, keyed by Go duration strings. */
+export type BurnWindow = '5m0s' | '15m0s' | '1h0m0s';
+
+export interface AgenticCostsSummary extends AgenticQueryEnvelope {
+  current: AgenticCostTotals;
+  previous: AgenticCostTotals;
+  previous_from: string;
+  pricing_as_of: string;
+  unpriced_models: { model: string; requests: number }[];
+  burn: Record<BurnWindow, AgenticBurnRate>;
+}
+
+export type CostGroup = 'model' | 'client' | 'key' | 'auth';
+export type CostDimension = CostGroup | 'provider';
+
+export interface AgenticCostSeriesRow {
+  bucket: string;
+  key: string;
+  usd: number;
+  requests: number;
+  tokens: number;
+  unpriced_requests: number;
+}
+
+export interface AgenticCostsSeries extends AgenticQueryEnvelope {
+  bucket_seconds: number;
+  group: CostGroup;
+  rows: AgenticCostSeriesRow[];
+}
+
+export interface AgenticCostBreakdownRow {
+  key: string;
+  usd: number;
+  requests: number;
+  tokens: number;
+  unpriced_requests: number;
+  models: number;
+  share: number;
+}
+
+export interface AgenticCostsBreakdown extends AgenticQueryEnvelope {
+  by: CostDimension;
+  total_usd: number;
+  rows: AgenticCostBreakdownRow[];
+}
+
+export interface AgenticPriceRow {
+  model: string;
+  input: number;
+  output: number;
+  cache_read: number;
+  cache_write: number;
+  origin?: 'default' | 'config';
+}
+
+export interface AgenticPricing {
+  as_of: string;
+  source: string;
+  rows: AgenticPriceRow[];
+}
+
 export type QueryResult<T> = T | AgenticQueryDisabled;
 
 export function isQueryDisabled<T>(value: QueryResult<T> | string | null | undefined): value is AgenticQueryDisabled {
@@ -247,4 +330,16 @@ export const agenticRequestsApi = {
 
   failures: (period: PeriodSelection, filters: RequestFilters = {}) =>
     query<AgenticInsightsFailures>('insights_failures', buildQueryString([periodParams(period), filterParams(filters)])),
+
+  costsSummary: (period: PeriodSelection, filters: RequestFilters = {}) =>
+    query<AgenticCostsSummary>('costs_summary', buildQueryString([periodParams(period), filterParams(filters)])),
+
+  costsSeries: (period: PeriodSelection, group: CostGroup, filters: RequestFilters = {}) =>
+    query<AgenticCostsSeries>('costs_series', buildQueryString([periodParams(period), filterParams(filters), { group }])),
+
+  costsBreakdown: (period: PeriodSelection, by: CostDimension, filters: RequestFilters = {}) =>
+    query<AgenticCostsBreakdown>('costs_breakdown', buildQueryString([periodParams(period), filterParams(filters), { by }])),
+
+  /** The effective list-price table and the date its prices were checked. */
+  pricing: () => apiClient.get<AgenticPricing>('/agentic/pricing'),
 };

@@ -17,8 +17,10 @@ import {
   formatClock,
   formatInt,
   formatMs,
+  formatUsd,
   keyLabel,
   prettyBody,
+  rowCost,
   statusTone,
 } from './format';
 import styles from './Requests.module.scss';
@@ -144,6 +146,10 @@ export function RequestDrawer({ open, onClose, state, showEmails, locale }: Requ
             <Meta label={t('requests.meta_cache_read')} value={formatInt(detail.cache_read_tokens)} />
             <Meta label={t('requests.meta_cache_write')} value={formatInt(detail.cache_write_tokens)} />
             <Meta label={t('requests.meta_total')} value={formatInt(detail.total_tokens)} />
+            <Meta
+              label={t('requests.meta_cost')}
+              value={rowCost(detail) === null ? t('requests.cost_unpriced') : formatUsd(rowCost(detail))}
+            />
           </dl>
 
           {detail.error && (

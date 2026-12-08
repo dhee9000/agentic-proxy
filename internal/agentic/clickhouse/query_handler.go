@@ -7,12 +7,14 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/router-for-me/CLIProxyAPI/v8/internal/agentic/pricing"
 )
 
 // queryNames is the allowlist served by GET /agentic/clickhouse/query/:name.
 var queryNames = map[string]bool{
 	"requests": true, "request": true, "insights_summary": true, "insights_series": true,
 	"insights_breakdown": true, "insights_failures": true, "archive_stats": true,
+	"costs_summary": true, "costs_series": true, "costs_breakdown": true,
 }
 
 // RegisterQueryRoutes mounts the named-query endpoint. A nil service answers
@@ -51,6 +53,9 @@ func (s *Service) RunQuery(ctx context.Context, name string, values url.Values, 
 	out := gin.H{"enabled": true, "from": in.From.UTC().Format(time.RFC3339Nano), "to": in.To.UTC().Format(time.RFC3339Nano)}
 	switch name {
 	case "requests":
+		for _, row := range rows {
+			annotateCost(row)
+		}
 		out["rows"] = rows
 		if len(rows) >= in.Limit && len(rows) > 0 {
 			last := rows[len(rows)-1]
@@ -66,6 +71,7 @@ func (s *Service) RunQuery(ctx context.Context, name string, values url.Values, 
 		row["upstream"] = upstreamExchanges(row)
 		delete(row, "upstream_request")
 		delete(row, "upstream_response")
+		annotateCost(row)
 		out["row"] = row
 	case "insights_summary":
 		var current, previous map[string]any
@@ -97,6 +103,21 @@ func (s *Service) RunQuery(ctx context.Context, name string, values url.Values, 
 		out["by"] = in.By
 		out["total_tokens"] = total
 		out["rows"] = rows
+	case "costs_summary":
+		for key, value := range reduceCostSummary(rows, in.To.Sub(in.From)) {
+			out[key] = value
+		}
+		out["previous_from"] = in.From.Add(-in.To.Sub(in.From)).UTC().Format(time.RFC3339Nano)
+		out["pricing_as_of"] = pricing.AsOf
+	case "costs_series":
+		out["bucket_seconds"] = bucketSeconds(in.To.Sub(in.From))
+		out["group"] = in.By
+		out["rows"] = reduceCostSeries(rows)
+	case "costs_breakdown":
+		reduced, total := reduceCostBreakdown(rows)
+		out["by"] = in.By
+		out["total_usd"] = total
+		out["rows"] = reduced
 	case "archive_stats":
 		stats := map[string]any{"rows": 0.0, "bytes_on_disk": 0.0, "oldest": "", "newest": ""}
 		if len(rows) > 0 {

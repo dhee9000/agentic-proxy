@@ -118,7 +118,7 @@ func buildV8Paths() []configPath {
 		{"error-logs-max-files", "observability.logs.error-logs-max-files"},
 		{"usage-statistics-enabled", "observability.usage.usage-statistics-enabled"},
 		{"redis-usage-queue-retention-seconds", "observability.usage.redis-usage-queue-retention-seconds"}, {"pprof", "observability.pprof"},
-		{"clickhouse", "observability.clickhouse"},
+		{"clickhouse", "observability.clickhouse"}, {"pricing", "observability.pricing"},
 	}
 	var out []configPath
 	var walk func(reflect.Type, string, []int)

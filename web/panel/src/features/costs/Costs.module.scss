@@ -1,0 +1,166 @@
+@use '../../styles/mixins' as *;
+
+/* Costs page (agentic-proxy). Cards, tables, filters and KPI tiles come from
+ * the Requests and Insights modules; this file holds what is specific to the
+ * burn chart, the live toggle and the attribution tables. */
+
+.liveToggle {
+  @include button-reset;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--bg-secondary);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 1px;
+  }
+}
+
+.liveDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-quaternary);
+  flex-shrink: 0;
+
+  .liveToggle[aria-pressed='true'] & {
+    background: var(--success-color);
+  }
+}
+
+.estimateNote {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-tertiary);
+}
+
+/* ---------- KPI extras ---------- */
+
+.kpiHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.burnSegment {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 2px;
+  gap: 2px;
+  border-radius: 6px;
+  background: var(--bg-secondary);
+}
+
+.burnButton,
+.burnActive {
+  @include button-reset;
+  height: 16px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--text-tertiary);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--text-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 1px;
+  }
+}
+
+.burnActive {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  box-shadow: var(--shadow);
+}
+
+.kpiLabelRow {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* ---------- burn chart ---------- */
+
+.chart {
+  display: block;
+  width: 100%;
+  height: clamp(260px, 34vw, 376px);
+  overflow: visible;
+  cursor: crosshair;
+}
+
+.legendLine {
+  height: 2px !important;
+  border-radius: 1px !important;
+  width: 14px !important;
+}
+
+.tooltipCumulative {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border-color);
+}
+
+/* ---------- tables ---------- */
+
+.unpricedMark {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 0 6px;
+  height: 18px;
+  line-height: 18px;
+  border-radius: 4px;
+  background: var(--bg-tertiary);
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 500;
+  vertical-align: middle;
+}
+
+.clientCell {
+  max-width: 160px;
+  @include text-ellipsis;
+}
+
+.sessionCell {
+  max-width: 120px;
+  @include text-ellipsis;
+}
+
+.failedChip {
+  margin-left: 8px;
+}
+
+.costCell {
+  font-weight: 600;
+}

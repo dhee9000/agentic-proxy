@@ -1404,3 +1404,14 @@ type ClickHouseConfig struct {
 	// MaxBodyBytes truncates any single captured payload. Default: 4 MiB.
 	MaxBodyBytes int `yaml:"max-body-bytes,omitempty" json:"max-body-bytes,omitempty"`
 }
+
+// PricingConfig overrides or extends one row of the agentic-proxy list-price
+// table (v8 path: observability.pricing). Prices are USD per million tokens.
+// Model is a prefix or glob pattern; the longest matching pattern wins.
+type PricingConfig struct {
+	Model      string  `yaml:"model" json:"model"`
+	Input      float64 `yaml:"input" json:"input"`
+	Output     float64 `yaml:"output" json:"output"`
+	CacheRead  float64 `yaml:"cache-read,omitempty" json:"cache-read,omitempty"`
+	CacheWrite float64 `yaml:"cache-write,omitempty" json:"cache-write,omitempty"`
+}

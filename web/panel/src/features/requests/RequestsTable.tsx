@@ -4,7 +4,7 @@
 
 import { useTranslation } from 'react-i18next';
 import { parseClickHouseTime, type AgenticRequestRow } from '@/services/api/agenticRequests';
-import { accountLabel, formatClock, formatCompact, formatMs, statusTone } from './format';
+import { accountLabel, formatClock, formatCompact, formatMs, formatUsd, rowCost, statusTone } from './format';
 import styles from './Requests.module.scss';
 
 interface RequestsTableProps {
@@ -86,7 +86,9 @@ export function RequestsTable({ rows, showEmails, selectedId, onSelect, withDate
                 <td className={styles.num} title={`${row.cache_read_tokens} read · ${row.cache_write_tokens} write`}>
                   {formatCompact(row.cache_read_tokens + row.cache_write_tokens)}
                 </td>
-                <td className={`${styles.num} ${styles.muted}`}>—</td>
+                <td className={`${styles.num} ${rowCost(row) === null ? styles.muted : ''}`}>
+                  {rowCost(row) === null ? '—' : formatUsd(rowCost(row))}
+                </td>
               </tr>
             );
           })}

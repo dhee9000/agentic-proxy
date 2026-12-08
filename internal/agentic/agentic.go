@@ -14,6 +14,7 @@ import (
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/agentic/clickhouse"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/agentic/events"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/agentic/panel"
+	"github.com/router-for-me/CLIProxyAPI/v8/internal/agentic/pricing"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/agentic/quota"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/agentic/snapshot"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/agentic/stats"
@@ -54,6 +55,8 @@ func New(cfg *config.Config) *Extensions {
 	if errLoad := ext.Sessions.Load(); errLoad != nil {
 		log.Warnf("agentic: sessions snapshot ignored: %v", errLoad)
 	}
+	// Cost estimates read the list-price table plus observability.pricing overrides.
+	pricing.Configure(cfg)
 	if panel.Enabled(cfg) {
 		ext.Panel = panel.Bytes()
 		// The embedded asset replaces the GitHub download, so never auto-update it.
@@ -127,6 +130,7 @@ func (e *Extensions) ServerOptions() []api.ServerOption {
 			if e.Events != nil {
 				events.NewHandler(e.Events, 0).RegisterRoutes(group)
 			}
+			pricing.RegisterRoutes(group)
 		}),
 	}
 	if e.ClickHouse != nil {

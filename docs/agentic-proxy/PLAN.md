@@ -13,7 +13,7 @@ complete. Companion docs:
 | Epic | State |
 | --- | --- |
 | E7 T3 compat tests | done (`t3code_compat_test.go`) |
-| E9/E10 panel overhaul | done 2026-12-07: Observability -> Hub Health, Requests/Insights over ClickHouse, Playground, hybrid Dashboard, whitelabel, design pass. Cost column and Kimi quota still open. 2026-12-08: Live page (`web/panel/src/features/live`, flow graph client -> model -> account with pulses) over the SSE stream `GET /v8/management/agentic/events` (`internal/agentic/events`, end events only). |
+| E9/E10 panel overhaul | done 2026-12-07: Observability -> Hub Health, Requests/Insights over ClickHouse, Playground, hybrid Dashboard, whitelabel, design pass. Costs page and cost column done 2026-12-08; Kimi quota still open. 2026-12-08: Live page (`web/panel/src/features/live`, flow graph client -> model -> account with pulses) over the SSE stream `GET /v8/management/agentic/events` (`internal/agentic/events`, end events only). |
 | E1 ops templates | done (`ops/`) |
 | E2 quota store + poller | done (`internal/agentic/quota`) |
 | E3 soonest-reset-first | done (`sdk/cliproxy/auth/selector_soonest_reset.go`, oracle in quota) |
@@ -395,6 +395,32 @@ Design spec: `DESIGN.md`. Branches run in parallel, merged by hand.
 
 Not adopted from OMC: plugins and store, community ranking, agent chat,
 OpenRouter pricing sync (cost stays a static table for metered providers).
+
+### Costs (2026-12-08)
+
+Realtime Costs page under Observe, driven by list-price estimates per
+request. `internal/agentic/pricing` holds one static table (USD per million
+tokens: input, output, cache read, cache write; keyed by model prefix or glob,
+longest match wins; `AsOf = 2026-12-08`) covering the Claude, OpenAI/Codex,
+Gemini, Kimi, Grok, DeepSeek, Qwen and GLM families the registry lists, plus
+`observability.pricing` overrides (`{model, input, output, cache-read,
+cache-write}`) and a `Billing(provider, authKind)` classifier (metered vs
+subscription). `GET /v8/management/agentic/pricing` returns the effective
+table. The ClickHouse query layer prices `requests` rows and the `request`
+detail in Go (`cost_usd`, `priced`) and adds `costs_summary` (window compare
+plus 5m/15m/60m burn), `costs_series` (bucket x model|client|key|auth) and
+`costs_breakdown` (model|client|key|auth|provider); SQL only sums tokens per
+model, Go applies the table, so prices change without touching stored rows.
+The panel page (`web/panel/src/features/costs`) has the period control
+(default 1h), a live toggle (10 s poll, paused while hidden), spend / burn /
+projection / unpriced KPIs, the burn chart (stacked USD by group with a
+cumulative-spend strip sharing the x axis), the attribution table, and the
+requests table with client / key / account / session / est. cost. The
+Requests page's cost column and drawer now show the same estimate.
+Subscription credentials are quota-billed, so every figure is labelled an
+estimate at list price; the pricing rows for models newer than the table's
+sources (gpt-5.5+, gpt-6, gemini-4, kimi-k3) carry the nearest sibling's
+price and are marked "assumed" in `table.go`.
 
 ### Cooldown recovery (2026-12-07)
 
