@@ -23,8 +23,10 @@
   stroke-width: 2px;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
+  /* The draw-in dash pattern lives only inside the keyframes: Safari computes
+     a pathLength dash array in screen space when the stroke is non-scaling,
+     which left the flat baseline rendered as dashes once the animation ended. */
+  stroke-dasharray: none;
   animation: wireDraw 1.3s cubic-bezier(0.25, 0.6, 0.35, 1) 0.55s backwards;
 }
 
@@ -55,9 +57,11 @@
 
 @keyframes wireDraw {
   from {
+    stroke-dasharray: 1;
     stroke-dashoffset: 1;
   }
   to {
+    stroke-dasharray: 1;
     stroke-dashoffset: 0;
   }
 }

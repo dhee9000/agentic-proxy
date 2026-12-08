@@ -1,6 +1,8 @@
 @use '../../../styles/mixins' as *;
 
-/* 分区卡片：自然高度，无固定高度/无滚动吸附（旧轮播已退役） */
+/* Section body: natural height, no outer card chrome. The tab strip above
+   already frames the section; a border and tinted background here only
+   added noise around fields that carry their own boxes. */
 
 .card {
   display: flex;
@@ -8,14 +10,10 @@
   gap: clamp(16px, 2vw, 22px);
   min-width: 0;
   box-sizing: border-box;
-  padding: clamp(20px, 2.4vw, 28px);
-  border: 1px solid var(--border-color);
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--bg-primary) 82%, transparent);
+  padding: 4px 0 0;
 
   @include mobile {
     gap: 14px;
-    padding: 16px;
   }
 }
 
