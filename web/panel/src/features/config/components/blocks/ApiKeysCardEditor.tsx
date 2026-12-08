@@ -1,23 +1,47 @@
-import { memo, useId, useMemo, useState } from 'react';
+import { memo, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link, useInRouterContext } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
-import { FieldLabel } from '@/components/ui/FieldLabel';
 import { useAuthStore, useNotificationStore } from '@/stores';
-import { apiKeyNameFingerprint, readApiKeyNames, saveApiKeyName } from '../../apiKeyNames';
+import { validateApiKeyInput, type ApiKeyInputError } from '@/features/apiKeys/apiKeyForm';
+import { ApiKeyValueField } from '@/features/apiKeys/components/ApiKeyValueField';
+import { useApiKeyNames } from '@/features/apiKeys/useApiKeyNames';
+import { apiKeyNameFingerprint } from '../../apiKeyNames';
 import { copyToClipboard } from '@/utils/clipboard';
 import { makeClientId } from '@/types/visualConfig';
-import { generateSecureApiKey } from '@/utils/apiKey';
 import { maskApiKey } from '@/utils/format';
-import { isValidApiKeyCharset } from '@/utils/validation';
-import { ApiKeyStrengthMeter } from './ApiKeyStrengthMeter';
 import styles from './Blocks.module.scss';
 
 interface ApiKeysCardEditorProps {
   value: string;
   disabled?: boolean;
   onChange: (nextValue: string) => void;
+}
+
+// The editor keeps its own copy; the duplicate case is allowed here as before.
+const ERROR_KEYS: Record<ApiKeyInputError, string | null> = {
+  empty: 'config_management.visual.api_keys.error_empty',
+  invalid: 'config_management.visual.api_keys.error_invalid',
+  duplicate: null,
+};
+
+/** Router link in the app; a plain anchor where the editor renders outside a router (tests). */
+function ManageLink({ className, children }: { className: string; children: ReactNode }) {
+  const inRouter = useInRouterContext();
+  if (inRouter) {
+    return (
+      <Link className={className} to="/api-keys">
+        {children}
+      </Link>
+    );
+  }
+  return (
+    <a className={className} href="#/api-keys">
+      {children}
+    </a>
+  );
 }
 
 export const ApiKeysCardEditor = memo(function ApiKeysCardEditor(props: ApiKeysCardEditorProps) {
@@ -31,7 +55,7 @@ function ScopedApiKeysCardEditor({
   onChange,
   apiBase,
 }: ApiKeysCardEditorProps & { apiBase: string }) {
-  const [names, setNames] = useState(() => readApiKeyNames(apiBase));
+  const names = useApiKeyNames(apiBase);
   const [nameValue, setNameValue] = useState('');
   const { t } = useTranslation();
   const showNotification = useNotificationStore((state) => state.showNotification);
@@ -43,10 +67,6 @@ function ScopedApiKeysCardEditor({
         .filter(Boolean),
     [value]
   );
-  const nameFingerprints = useMemo(
-    () => apiKeys.map((key) => apiKeyNameFingerprint(apiBase, key)),
-    [apiBase, apiKeys]
-  );
   const [apiKeyIds, setApiKeyIds] = useState(() => apiKeys.map(() => makeClientId()));
   const renderApiKeyIds = useMemo(() => {
     if (apiKeyIds.length === apiKeys.length) return apiKeyIds;
@@ -57,9 +77,6 @@ function ScopedApiKeysCardEditor({
     ];
   }, [apiKeyIds, apiKeys.length]);
 
-  const apiKeyInputId = useId();
-  const apiKeyHintId = `${apiKeyInputId}-hint`;
-  const apiKeyErrorId = `${apiKeyInputId}-error`;
   const [modalOpen, setModalOpen] = useState(false);
   const [editingApiKeyId, setEditingApiKeyId] = useState<string | null>(null);
   const [inputValue, setInputValue] = useState('');
@@ -75,11 +92,12 @@ function ScopedApiKeysCardEditor({
 
   const openEditModal = (apiKeyId: string) => {
     const editingIndex = renderApiKeyIds.findIndex((id) => id === apiKeyId);
-    const latestNames = readApiKeyNames(apiBase);
-    setNames(latestNames);
-    setNameValue(latestNames[nameFingerprints[editingIndex]] ?? '');
+    const key = apiKeys[editingIndex] ?? '';
+    // Re-read storage so a name saved on the API Keys page shows up here.
+    const latestNames = names.refresh();
+    setNameValue(key ? (latestNames[apiKeyNameFingerprint(apiBase, key)] ?? '') : '');
     setEditingApiKeyId(apiKeyId);
-    setInputValue(apiKeys[editingIndex] ?? '');
+    setInputValue(key);
     setFormError('');
     setModalOpen(true);
   };
@@ -104,12 +122,10 @@ function ScopedApiKeysCardEditor({
 
   const handleSave = () => {
     const trimmed = inputValue.trim();
-    if (!trimmed) {
-      setFormError(t('config_management.visual.api_keys.error_empty'));
-      return;
-    }
-    if (!isValidApiKeyCharset(trimmed)) {
-      setFormError(t('config_management.visual.api_keys.error_invalid'));
+    const code = validateApiKeyInput(trimmed);
+    const errorKey = code ? ERROR_KEYS[code] : null;
+    if (errorKey) {
+      setFormError(t(errorKey));
       return;
     }
 
@@ -120,11 +136,10 @@ function ScopedApiKeysCardEditor({
       editingApiKeyId === null
         ? [...apiKeys, trimmed]
         : apiKeys.map((key, idx) => (idx === editingIndex ? trimmed : key));
-    if (!saveApiKeyName(apiBase, trimmed, nameValue)) {
+    if (!names.rename(trimmed, nameValue)) {
       setFormError(t('config_management.visual.api_keys.name_save_error'));
       return;
     }
-    setNames(readApiKeyNames(apiBase));
     // Retain old fingerprints: configuration edits can still be discarded or fail to save.
     if (editingApiKeyId === null) {
       setApiKeyIds([...renderApiKeyIds, makeClientId()]);
@@ -141,18 +156,16 @@ function ScopedApiKeysCardEditor({
     );
   };
 
-  const handleGenerate = () => {
-    setInputValue(generateSecureApiKey());
-    setFormError('');
-  };
-
   return (
     <div className={styles.apiKeys}>
       <div className={styles.apiKeysHeader}>
         <span className={styles.apiKeysTitle}>{t('config_management.visual.api_keys.label')}</span>
-        <Button size="sm" onClick={openAddModal} disabled={disabled}>
-          {t('config_management.visual.api_keys.add')}
-        </Button>
+        <span className={styles.apiKeysHeaderActions}>
+          <ManageLink className={styles.apiKeysManageLink}>{t('api_keys.manage_link')}</ManageLink>
+          <Button size="sm" onClick={openAddModal} disabled={disabled}>
+            {t('config_management.visual.api_keys.add')}
+          </Button>
+        </span>
       </div>
 
       {apiKeys.length === 0 ? (
@@ -164,8 +177,7 @@ function ScopedApiKeysCardEditor({
               <span className={styles.apiKeyIndex}>#{index + 1}</span>
               <span className={styles.apiKeyMeta}>
                 <span className={styles.apiKeyName}>
-                  {names[nameFingerprints[index]] ??
-                    t('config_management.visual.api_keys.input_label')}
+                  {names.nameFor(key) ?? t('config_management.visual.api_keys.input_label')}
                 </span>
                 <span className={styles.apiKeyValue}>{maskApiKey(String(key || ''))}</span>
               </span>
@@ -222,7 +234,7 @@ function ScopedApiKeysCardEditor({
           </>
         }
       >
-        {/* 两条说明都收进标签后的 InfoTip，并以视觉隐藏副本留给 aria-describedby。 */}
+        {/* Both explanations live in the InfoTip after the label and in a visually hidden copy for aria-describedby. */}
         <Input
           label={t('config_management.visual.api_keys.name_label')}
           hint={t('config_management.visual.api_keys.name_hint')}
@@ -231,41 +243,18 @@ function ScopedApiKeysCardEditor({
           placeholder={t('config_management.visual.api_keys.name_placeholder')}
           disabled={disabled}
         />
-        <div className="form-group">
-          <FieldLabel
-            htmlFor={apiKeyInputId}
-            label={t('config_management.visual.api_keys.input_label')}
-            hint={t('config_management.visual.api_keys.input_hint')}
-            hintId={apiKeyHintId}
-          />
-          <div className={styles.apiKeyModalInputRow}>
-            <input
-              id={apiKeyInputId}
-              className="input"
-              placeholder={t('config_management.visual.api_keys.input_placeholder')}
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              disabled={disabled}
-              aria-describedby={formError ? `${apiKeyErrorId} ${apiKeyHintId}` : apiKeyHintId}
-              aria-invalid={Boolean(formError)}
-            />
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={handleGenerate}
-              disabled={disabled}
-            >
-              {t('config_management.visual.api_keys.generate')}
-            </Button>
-          </div>
-          <ApiKeyStrengthMeter value={inputValue} />
-          {formError && (
-            <div id={apiKeyErrorId} className="error-box">
-              {formError}
-            </div>
-          )}
-        </div>
+        <ApiKeyValueField
+          value={inputValue}
+          onChange={(next) => {
+            setInputValue(next);
+            setFormError('');
+          }}
+          label={t('config_management.visual.api_keys.input_label')}
+          hint={t('config_management.visual.api_keys.input_hint')}
+          placeholder={t('config_management.visual.api_keys.input_placeholder')}
+          error={formError}
+          disabled={disabled}
+        />
       </Modal>
     </div>
   );

@@ -119,7 +119,8 @@
     "health": "Hub Health",
     "logs": "Logs",
     "system_info": "System",
-    "playground": "Playground"
+    "playground": "Playground",
+    "api_keys": "API Keys"
   },
   "nav_groups": {
     "operate": "Operate",
@@ -140,7 +141,8 @@
     "config_management": "Gateway configuration",
     "health": "Sink, poller & cooldowns",
     "system_info": "Runtime and diagnostics",
-    "playground": "Test any model"
+    "playground": "Test any model",
+    "api_keys": "Client access to the hub"
   },
   "dashboard": {
     "hero_verdict_good": "All systems steady",
@@ -2825,7 +2827,8 @@
     "sessions_col_output": "Output",
     "sessions_col_cache_read": "Cache Read",
     "sessions_col_cache_write": "Cache Write",
-    "sessions_col_cache_hit": "Cache Hit"
+    "sessions_col_cache_hit": "Cache Hit",
+    "filter_key": "Key (hash prefix)"
   },
   "health": {
     "title": "Hub Health",
@@ -2945,5 +2948,61 @@
     "filter_provider": "Provider",
     "filter_model": "Model",
     "provider_all": "All providers"
+  },
+  "api_keys": {
+    "title": "API Keys",
+    "description": "Keys that Claude Code, Codex and T3 Code use to call the hub",
+    "create": "Create key",
+    "generate": "Generate",
+    "meta_count_one": "{{count}} key",
+    "meta_count_other": "{{count}} keys",
+    "meta_loading": "Loading keys",
+    "manage_link": "Manage on the API Keys page",
+    "empty_title": "No access keys yet.",
+    "empty_body": "An access key is what a client sends as its bearer token to call the hub. Create one and paste it into the client; the hub config is updated right away.",
+    "empty_attribution": "Give each client its own key so Requests and Insights can tell their traffic apart.",
+    "empty_clients": "Clients",
+    "error_load": "Could not load the keys: {{message}}",
+    "error_save": "Could not save to the hub: {{message}}",
+    "error_empty": "Enter or generate a key.",
+    "error_invalid": "A key can only contain visible ASCII characters.",
+    "error_duplicate": "This key is already on the hub.",
+    "name_untitled": "Untitled key",
+    "name_edit": "Rename",
+    "name_placeholder": "For example: Alice's laptop",
+    "name_save_error": "Could not save the name in this browser. Check the storage settings.",
+    "reveal": "Show key",
+    "hide": "Hide key",
+    "copy": "Copy key",
+    "strength_label": "Key strength",
+    "requests_24h_one": "{{count}} request · 24h",
+    "requests_24h_other": "{{count}} requests · 24h",
+    "view_requests": "View requests",
+    "view_requests_hint": "Requests archived under key hash {{hash}}",
+    "use_with": "Use with",
+    "use_with_title": "Use With",
+    "snippet_claude_code": "Claude Code",
+    "snippet_codex": "Codex",
+    "snippet_openai": "OpenAI-compatible",
+    "snippet_file": "Add to",
+    "snippet_shell": "Export in the shell that starts the client",
+    "copy_snippet": "Copy snippet",
+    "revoke": "Revoke",
+    "revoke_title": "Revoke Key",
+    "revoke_desc": "Clients using \"{{name}}\" stop working the moment it is removed from the hub config. This cannot be undone.",
+    "revoke_confirm": "Revoke key",
+    "revoked": "Key revoked",
+    "create_title": "Create Key",
+    "create_name_label": "Name",
+    "create_name_hint": "Saved in this browser only, separately for each hub. Not part of the hub config.",
+    "create_name_placeholder": "For example: Claude Code on the laptop",
+    "create_key_label": "Key",
+    "create_key_hint": "Generated keys are 51 characters. Paste your own if a client already has one.",
+    "create_key_placeholder": "sk-…",
+    "create_note": "Saving writes the key to the hub config immediately; the hub picks it up without a restart.",
+    "create_submit": "Save to hub",
+    "created_title": "Key Created",
+    "created_desc": "Copy it now. The list shows keys masked; you can reveal them later.",
+    "created_done": "Done"
   }
 }
